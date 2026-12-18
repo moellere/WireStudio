@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **README links the HardwareMCP listing** with its badge.
+
 ## [1.4.3] — 2026-11-27
 
 ### Added

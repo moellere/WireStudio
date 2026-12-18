@@ -1,5 +1,7 @@
 # wirestudio
 
+[![Listed on HardwareMCP](https://hardwaremcp.khanex.ai/badge.svg)](https://hardwaremcp.khanex.ai/servers/moellere-wirestudio/)
+
 Hardware design tool for microcontroller devices. A single `design.json`
 (board + components + connections) drives every artifact: solved pin
 assignments, electrical validation, firmware for the framework you pick
