@@ -284,3 +284,100 @@ def test_validate_endpoint_reports_protoboard():
     assert body["ok"] is True
     assert [w["code"] for w in body["warnings"] if w["code"].startswith("protoboard_")] == [
         "protoboard_net_split"]
+
+
+# --- auto-placement -----------------------------------------------------------
+
+_AUTO = Path(__file__).parent / "fixtures" / "protoboard" / "half-bridge-auto.json"
+_AUTO_GOLDEN = Path(__file__).parent / "golden" / "half-bridge-auto.svg"
+
+
+def _complete(raw: dict):
+    from wirestudio.generate.protoboard_place import complete
+    from wirestudio.migrate import load_design
+    return complete(load_design(raw), default_library())
+
+
+def test_lead_offsets():
+    from wirestudio.generate.protoboard_place import lead_offsets
+    assert lead_offsets("Package_TO_SOT_THT:TO-220-3_Vertical", 3) == [(0, 1, 2)]
+    assert lead_offsets("TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal", 2) \
+        == [(0, 2)]
+    assert lead_offsets("Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm", 2)[0] == (0, 2)
+    assert lead_offsets("Capacitor_THT:CP_Radial_D8.0mm_P3.50mm", 2)[0] == (0, 1)
+    assert (0, 3) in lead_offsets("Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal", 2)
+    assert lead_offsets("Resistor_SMD:R_0805_2012Metric", 2) == []
+    assert lead_offsets("Connector_PinHeader_1.27mm:PinHeader_1x05_P1.27mm_Vertical", 5) == []
+
+
+def test_lead_order():
+    from wirestudio.generate.protoboard_place import lead_order
+    lib = default_library()
+    assert lead_order(lib.component("grove-aht20"), None) == ["SCL", "SDA", "VCC", "GND"]
+    assert lead_order(lib.component("potentiometer"), None) == ["VCC", "WIPER", "GND"]
+    assert lead_order(lib.component("bh1750"), None) == ["VCC", "GND", "SDA", "SCL", "ADDR"]
+    assert lead_order(lib.component("ds18b20"), None) is None
+
+
+def test_auto_placement_checks_clean():
+    assert _codes(json.loads(_AUTO.read_text())) == []
+
+
+def test_auto_placement_is_complete_and_deterministic():
+    raw = json.loads(_AUTO.read_text())
+    filled, notes = _complete(raw)
+    assert notes == []
+    assert filled.module is not None and filled.module.usb == "left"
+    assert len(filled.parts) == 15 and filled.wires
+    assert _complete(raw)[0] == filled
+
+
+def test_auto_placement_keeps_pins():
+    raw = json.loads(_AUTO.read_text())
+    hand = _proto_raw()["protoboard"]
+    raw["protoboard"]["module"] = hand["module"]
+    raw["protoboard"]["parts"] = hand["parts"][:3]
+    filled, _ = _complete(raw)
+    assert filled.module.first_pin == "C1"
+    assert [p.model_dump() for p in filled.parts[:3]] == [
+        {**p, "off_board": p.get("off_board", False)} for p in hand["parts"][:3]]
+    assert _codes(raw) == []
+
+
+def test_auto_place_off_leaves_the_block_alone():
+    raw = json.loads(_AUTO.read_text())
+    raw["protoboard"]["auto_place"] = False
+    filled, notes = _complete(raw)
+    assert filled.parts == [] and filled.wires == [] and filled.module is None
+    assert [n.code for n in notes] == ["protoboard_unplaced", "protoboard_unplaced"]
+
+
+def test_auto_placement_notes_what_it_cannot_place():
+    raw = json.loads((BUNDLED.parent / "examples" / "air-quality-station.json").read_text())
+    raw["protoboard"] = {"board": "adafruit-perma-proto-half"}
+    _, notes = _complete(raw)
+    assert notes and {n.level for n in notes} == {"info"}
+    assert all("not placed" in n.text or "off the board" in n.text for n in notes)
+
+
+@pytest.mark.parametrize("board", ["adafruit-perma-proto-half", "adafruit-perma-proto-full"])
+def test_auto_placement_passes_its_own_check_on_every_example(board):
+    from wirestudio.generate.protoboard_gen import check_protoboard
+    from wirestudio.migrate import load_design
+    lib = default_library()
+    failures = []
+    for path in sorted((BUNDLED.parent / "examples").glob("*.json")):
+        raw = json.loads(path.read_text())
+        raw["protoboard"] = {"board": board}
+        failures += [(path.stem, w.code, w.text) for w in check_protoboard(load_design(raw), lib)
+                     if w.level != "info"]
+    assert failures == []
+
+
+def test_auto_sheet_golden():
+    from wirestudio.generate.protoboard_gen import render_svg
+    from wirestudio.migrate import load_design
+    svg = render_svg(load_design(json.loads(_AUTO.read_text())), default_library())
+    assert svg == _AUTO_GOLDEN.read_text(), (
+        "regenerate: python -m wirestudio.generate.protoboard_gen "
+        "tests/fixtures/protoboard/half-bridge-auto.json -o tests/golden/half-bridge-auto.svg")

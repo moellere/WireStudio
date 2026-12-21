@@ -325,9 +325,10 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["board"],
-      "description": "A hand-wired build on a solderable protoboard. Only the protoboard sheet and its connectivity check read it.",
+      "description": "A hand-wired build on a solderable protoboard. Only the protoboard sheet and its connectivity check read it. Whatever is not pinned is placed and wired by the generator unless auto_place is false.",
       "properties": {
         "board": { "type": "string", "description": "Protoboard profile id from library/protoboards/." },
+        "auto_place": { "type": "boolean", "default": true, "description": "Place and wire what the block does not pin. Off checks a hand layout as it stands." },
         "module": {
           "type": "object",
           "additionalProperties": false,

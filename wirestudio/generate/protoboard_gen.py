@@ -54,11 +54,11 @@ def _hole_at(profile: LibraryProtoboard, x: float, y: float) -> str | None:
     column = round((x - profile.first_column_x_mm) / profile.pitch_mm) + 1
     if not 1 <= column <= profile.columns:
         return None
+    if abs(profile.first_column_x_mm + (column - 1) * profile.pitch_mm - x) > _SNAP_MM:
+        return None
     for row in [*profile.rows, *profile.rails]:
-        hole = f"{row.name}{column}"
-        hx, hy = profile.hole_xy(hole)
-        if abs(hx - x) <= _SNAP_MM and abs(hy - y) <= _SNAP_MM:
-            return hole
+        if abs(row.y_mm - y) <= _SNAP_MM:
+            return f"{row.name}{column}"
     return None
 
 
@@ -196,12 +196,6 @@ def resolve(design: Design, library: Library) -> Layout | None:
             layout.pins.append(PinAt(label=f"{ref}.{pin}", hole=hole,
                                      net=net_of.get((ref, pin))))
 
-    unplaced = [p.ref for p in placed_parts(design, library)
-                if p.kicad is not None and p.key not in seen]
-    if unplaced:
-        _warn(layout, "unplaced", f"not on the board yet: {', '.join(unplaced)}", level="info")
-    if board is not None and board.header_layout is not None and spec.module is None:
-        _warn(layout, "unplaced", f"the {board.name} is not on the board yet", level="info")
     if layout.module is not None and not layout.module.socketed:
         for mh in profile.mount_holes:
             if _inside(layout.module.body, mh.x_mm, mh.y_mm):
@@ -302,18 +296,37 @@ def _connectivity(layout: Layout, design: Design) -> tuple[_Groups, dict[str, di
     return groups, nets_in
 
 
+def with_placement(design: Design, library: Library) -> tuple[Design, list[DesignWarning]] | None:
+    """The design with its protoboard completed by auto-placement, and the
+    notes on what could not be placed. None without a known protoboard."""
+    from wirestudio.generate.protoboard_place import complete
+
+    spec = design.protoboard
+    if spec is None:
+        return None
+    try:
+        library.protoboard(spec.board)
+    except FileNotFoundError:
+        return None
+    filled, notes = complete(design, library)
+    return design.model_copy(update={"protoboard": filled}), notes
+
+
 def check_protoboard(design: Design, library: Library) -> list[DesignWarning]:
-    """Permissive checks on `design.protoboard`: placement problems, then
-    connectivity against the netlist (a net in pieces, two nets joined, a
-    rail carrying the wrong polarity, a hole used twice)."""
+    """Permissive checks on `design.protoboard` after auto-placement fills
+    in what it does not pin: placement problems, then connectivity against
+    the netlist (a net in pieces, two nets joined, a rail carrying the
+    wrong polarity, a hole used twice)."""
     if design.protoboard is None:
         return []
-    layout = resolve(design, library)
-    if layout is None:
+    done = with_placement(design, library)
+    if done is None:
         return [DesignWarning(level="warn", code="protoboard_unknown_board",
                               text=f"no protoboard profile {design.protoboard.board!r}")]
+    design, notes = done
+    layout = resolve(design, library)
     _connectivity(layout, design)
-    return layout.warnings
+    return notes + layout.warnings
 
 
 _TOP, _UNDER = "#2e9b3e", "#8e44ad"
@@ -363,10 +376,13 @@ def render_svg(design: Design, library: Library) -> str:
     1:1 template), then the parts, wires, nets and check results."""
     import textwrap
 
-    layout = resolve(design, library)
-    if layout is None:
+    done = with_placement(design, library)
+    if done is None:
         raise ValueError("design has no protoboard block, or names an unknown protoboard")
+    design, notes = done
+    layout = resolve(design, library)
     groups, nets_in = _connectivity(layout, design)
+    layout.warnings[:0] = notes
     spec = design.protoboard
     profile = layout.profile
     ox, oy = _SIDE_MM, _SIDE_MM + 8

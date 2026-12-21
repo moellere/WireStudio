@@ -359,8 +359,12 @@ class ProtoWire(_Strict):
 
 class Protoboard(_Strict):
     """A hand-wired build on a solderable protoboard. Only the protoboard
-    sheet and its connectivity check read it."""
+    sheet and its connectivity check read it. Whatever is not pinned here
+    is placed and wired by the generator on every run, unless
+    `auto_place` is off: then the block is checked as it stands, the way
+    to verify a board already built by hand."""
     board: str
+    auto_place: bool = True
     module: Optional[ProtoModule] = None
     parts: list[ProtoPart] = Field(default_factory=list)
     wires: list[ProtoWire] = Field(default_factory=list)

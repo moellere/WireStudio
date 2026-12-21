@@ -29,6 +29,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   mounting hole on an unsocketed module. `python -m
   wirestudio.generate.protoboard_gen design.json` renders a 1:1 SVG
   sheet with the parts, wires and nets tables. The second step of #478.
+- **Protoboard auto-placement.** Whatever `design.protoboard` does not
+  pin is placed and wired on every run: the module where each of its
+  pins owns a strip and its USB end meets a board edge, then each
+  through-hole part along a row (headers, terminal blocks, TO-220, TO-92,
+  axial, radial and disc parts), kept clear of other bodies, sharing
+  strips with its nets where it can, then a minimum spanning tree of
+  wires per net that takes a rail where that is shorter. Parts the
+  library gives no lead order or lead pattern for (bare chips, DIPs)
+  are listed at info level. `auto_place: false` checks a hand layout as
+  it stands. The third step of #478.
 
 ### Changed
 

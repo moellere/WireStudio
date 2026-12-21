@@ -17,6 +17,7 @@
   ],
   "protoboard": {
     "board": "adafruit-perma-proto-half",
+    "auto_place": false,
     "module": {"first_pin": "C1", "usb": "left"},
     "parts": [
       {"part": "bridge.q_hi_a", "pins": {"G": "J16", "D": "J17", "S": "J18"}},

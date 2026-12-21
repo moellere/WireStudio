@@ -263,8 +263,20 @@ is drawn to scale, so printing it at 100% gives a 1:1 template:
 python -m wirestudio.generate.protoboard_gen design.json -o sheet.svg
 ```
 
-`tests/fixtures/protoboard/half-bridge.json` is a worked example: two
-MOSFET half-bridges and an S3 SuperMini on a half-size Perma-Proto.
+Whatever the block does not pin is placed by the generator on every run
+and never stored: the module first (each pin on a strip of its own, USB
+end at a board edge), then each through-hole part along a row, then the
+wires that join each net's strips, using a rail where that is shorter.
+A part's leads go on in the order its subcircuit lists its pins, or in
+pin-number order for a header; a part with neither (a chip symbol named
+by function, such as the DS18B20) or with an SMD footprint is listed as
+not placed. Set `auto_place: false` to check a board built by hand
+without anything added.
+
+`tests/fixtures/protoboard/half-bridge.json` is a worked example placed by
+hand: two MOSFET half-bridges and an S3 SuperMini on a half-size
+Perma-Proto. `half-bridge-auto.json` is the same design with nothing
+pinned.
 
 ## Promoting a community entry
 

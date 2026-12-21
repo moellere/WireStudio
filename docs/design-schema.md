@@ -134,8 +134,9 @@ and migrated on load (`wirestudio.migrate`); see
 | `enclosure` | object |  |  | How the generated enclosure is built. Only the enclosure generator reads it. |
 | `enclosure.board_orientation` | enum |  | `"face_up"`, `"face_down"` | face_down turns the board over onto the floor, header pins toward the lid, so Dupont jumpers plug in from the front. |
 | `enclosure.mount` | enum |  | `"desk"`, `"wall"` | wall adds keyhole slots to the base and hangs the box with the board's ports facing down. |
-| `protoboard` | object |  |  | A hand-wired build on a solderable protoboard. Only the protoboard sheet and its connectivity check read it. |
+| `protoboard` | object |  |  | A hand-wired build on a solderable protoboard. Only the protoboard sheet and its connectivity check read it. Whatever is not pinned is placed and wired by the generator unless auto_place is false. |
 | `protoboard.board` | string | yes |  | Protoboard profile id from library/protoboards/. |
+| `protoboard.auto_place` | boolean |  | default `true` | Place and wire what the block does not pin. Off checks a hand layout as it stands. |
 | `protoboard.module` | object |  |  | Where the dev board sits: the hole under the first pin of its first header_layout row, and which way its USB end points. |
 | `protoboard.module.first_pin` | string | yes |  | Hole under the first pin of the board's first header_layout row. |
 | `protoboard.module.usb` | enum | yes | `"up"`, `"down"`, `"left"`, `"right"` | Which way the USB end points on the board as drawn, component side up. |
