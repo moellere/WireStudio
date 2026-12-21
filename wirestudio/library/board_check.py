@@ -10,6 +10,7 @@ rendered to ESPHome YAML, the way a user's first design on it would be.
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
@@ -100,6 +101,7 @@ def check_board_yaml(text: str, library: Library) -> BoardCheck:
     _check_rails(board, report)
     _check_pins(board, report)
     _check_kicad(board, report)
+    _check_header_layout(board, report)
     _check_enclosure(board, library, report)
     _check_render(board, library, report)
     report.ok = not report.errors
@@ -296,6 +298,49 @@ def _check_kicad(board: LibraryBoard, report: BoardCheck) -> None:
             report.verified.append(f"KiCad footprint {ref.footprint} exists")
         else:
             report.errors.append(f"kicad.footprint {ref.footprint!r} not in the KiCad footprint library")
+
+
+_ODD_EVEN_RE = re.compile(r"^Conn_02x(\d+)_Odd_Even$")
+
+
+def _check_header_layout(board: LibraryBoard, report: BoardCheck) -> None:
+    layout = board.header_layout
+    if layout is None:
+        return
+    rails = {r.name for r in board.rails}
+    pin_map = board.kicad.pin_map if board.kicad else {}
+    known = set(board.gpio_capabilities) | rails | set(pin_map)
+    placed: dict[str, tuple[int, int]] = {}
+    for r, k, pin in layout.positions():
+        where = f"header_layout.rows[{r}][{k}]"
+        if pin not in known:
+            report.errors.append(f"{where}: {pin} is not a GPIO, rail or kicad.pin_map role")
+        elif pin in placed and pin not in rails:
+            report.errors.append(f"{where}: {pin} is already at rows[{placed[pin][0]}][{placed[pin][1]}]")
+        placed.setdefault(pin, (r, k))
+
+    steps = layout.row_spacing_mm / layout.pitch_mm
+    if abs(steps - round(steps)) > 0.02:
+        report.warnings.append(
+            f"header_layout.row_spacing_mm {layout.row_spacing_mm} is not a whole number of "
+            f"{layout.pitch_mm} mm pitches: the board does not fit a protoboard grid")
+    off = [g for g in board.gpio_capabilities if g not in placed]
+    if off:
+        report.warnings.append(
+            f"GPIOs not on header_layout rows, unreachable on a protoboard: {', '.join(off)}")
+
+    # A Conn_02xNN_Odd_Even symbol numbers its pads across the two rows:
+    # left-row position k is pad 2k+1, right-row position k is pad 2k+2.
+    m = _ODD_EVEN_RE.match(board.kicad.symbol) if board.kicad else None
+    if m and len(layout.rows) == 2:
+        mismatches = [
+            f"header_layout puts {pin} on pad {pad}, but kicad.pin_map says {pin_map[pin]}"
+            for r, k, pin in layout.positions()
+            if pin in pin_map and pin not in rails and pin_map[pin] != (pad := str(2 * k + 1 + r))
+        ]
+        report.errors.extend(mismatches)
+        if not mismatches:
+            report.verified.append("header_layout agrees with kicad.pin_map")
 
 
 def _check_enclosure(board: LibraryBoard, library: Library, report: BoardCheck) -> None:

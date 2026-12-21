@@ -92,3 +92,14 @@ kicad:
     3V3: "6"
     5V: "2"
     GND: "4"
+# Physical header order for protoboard placement, the same order as
+# pin_map above. Row spacing 0.6 in, from a pinout drawing, not measured:
+# test-fit the module before soldering sockets. Body size is the commonly
+# listed 22.52 x 18 mm, also not measured.
+header_layout:
+  rows:
+    - [GPIO43, GPIO44, GPIO1, GPIO2, GPIO3, GPIO4, GPIO5, GPIO6, GPIO7]
+    - [5V, GND, 3V3, GPIO13, GPIO12, GPIO11, GPIO10, GPIO9, GPIO8]
+  row_spacing_mm: 15.24
+  body_length_mm: 22.52
+  body_width_mm: 18.0

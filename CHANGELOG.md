@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Protoboard profiles.** A new library kind,
+  `wirestudio/library/protoboards/`, describes a solderable protoboard:
+  hole grid, strips, rails with their silkscreen polarity, and mounting
+  holes, with holes named as the silkscreen names them (`J16`, `TP30`).
+  `adafruit-perma-proto-half` (1609) and `adafruit-perma-proto-full`
+  (1606) ship first. The first step of the protoboard layout (#478).
+- **Board `header_layout`.** A board's physical header rows, pin order
+  and row spacing, for placing it on a protoboard. `board_check` checks
+  it against the board's pins and its `kicad.pin_map`.
+  `esp32-s3-supermini` carries one.
+
 ### Changed
 
 - **README links the HardwareMCP listing** with its badge.

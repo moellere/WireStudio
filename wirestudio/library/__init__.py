@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import re
 from pathlib import Path
 from collections.abc import Mapping
 from typing import Literal, Optional, Union
@@ -696,6 +697,32 @@ class BoardRevision(_Strict):
     radio: dict = Field(default_factory=dict)
 
 
+class HeaderLayout(_Strict):
+    """Where a dev board's pins sit physically, for placing it on a
+    protoboard. Viewed component side with the USB end up: `rows` run left
+    to right, and each lists its pins from the USB end. A pin is a board
+    role (a GPIO, a rail, or a `kicad.pin_map` key); None is a pad with no
+    role, such as RST. `row_spacing_mm` is the centre-to-centre distance
+    between neighbouring rows; the body is the board's outline, length
+    along the rows."""
+    rows: list[list[Optional[str]]] = Field(min_length=1)
+    row_spacing_mm: float = Field(gt=0)
+    pitch_mm: float = Field(default=2.54, gt=0)
+    body_length_mm: Optional[float] = Field(default=None, gt=0)
+    body_width_mm: Optional[float] = Field(default=None, gt=0)
+
+    @model_validator(mode="after")
+    def _rows_have_pins(self) -> "HeaderLayout":
+        if any(not row for row in self.rows):
+            raise ValueError("every header row needs at least one pin")
+        return self
+
+    def positions(self) -> list[tuple[int, int, str]]:
+        """(row index, position from the USB end, role) for every pad with a role."""
+        return [(r, k, pin) for r, row in enumerate(self.rows)
+                for k, pin in enumerate(row) if pin is not None]
+
+
 class LibraryBoard(_Strict):
     id: str
     name: str
@@ -722,6 +749,7 @@ class LibraryBoard(_Strict):
     kicad: Optional[KicadSymbolRef] = None
     radio: Optional[Radio] = None
     revisions: dict[str, BoardRevision] = Field(default_factory=dict)
+    header_layout: Optional[HeaderLayout] = None
 
     @property
     def has_radio(self) -> bool:
@@ -760,6 +788,121 @@ class LibraryBoard(_Strict):
             for name in self.revisions:
                 by_rev.setdefault(name, str(base.get(key)))
         return out
+
+
+class ProtoRow(_Strict):
+    name: str
+    y_mm: float
+
+
+class ProtoRail(_Strict):
+    """A power rail running the board's length, one hole per column. `name`
+    prefixes its hole labels (TP16); `polarity` is what the silkscreen marks."""
+    name: str
+    y_mm: float
+    polarity: Literal["+", "-"]
+
+
+class ProtoOutline(_Strict):
+    length_mm: float = Field(gt=0)
+    width_mm: float = Field(gt=0)
+
+
+class ProtoMountHole(_Strict):
+    x_mm: float
+    y_mm: float
+    diameter_mm: Optional[float] = Field(default=None, gt=0)
+
+
+_HOLE_RE = re.compile(r"^([A-Za-z]+)(\d+)$")
+
+
+class LibraryProtoboard(_Strict):
+    """A solderable protoboard: its holes and which of them are joined.
+
+    Coordinates are millimetres from the board's top-left corner, component
+    side up, with column 1 on the left. Every row and rail has one hole per
+    column. Holes are named as the silkscreen names them: row label plus
+    column (`J16`), or rail name plus column (`TP30`). `strips` lists the
+    groups of rows joined within one column; a row in no strip is a lone
+    pad, as on perfboard."""
+    id: str
+    name: str
+    part: Optional[str] = None
+    url: Optional[str] = None
+    outline: ProtoOutline
+    pitch_mm: float = Field(default=2.54, gt=0)
+    columns: int = Field(ge=1)
+    first_column_x_mm: float
+    rows: list[ProtoRow] = Field(min_length=1)
+    strips: list[list[str]] = Field(default_factory=list)
+    rails: list[ProtoRail] = Field(default_factory=list)
+    mount_holes: list[ProtoMountHole] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _consistent(self) -> "LibraryProtoboard":
+        labels = [r.name for r in self.rows] + [r.name for r in self.rails]
+        for label in labels:
+            if not label.isalpha():
+                raise ValueError(f"row or rail name {label!r} must be letters only")
+        dupes = sorted({x for x in labels if labels.count(x) > 1})
+        if dupes:
+            raise ValueError(f"row and rail names must be unique: {dupes}")
+        row_names = {r.name for r in self.rows}
+        seen: set[str] = set()
+        for strip in self.strips:
+            if not strip:
+                raise ValueError("a strip needs at least one row")
+            for name in strip:
+                if name not in row_names:
+                    raise ValueError(f"strip row {name!r} is not one of the rows")
+                if name in seen:
+                    raise ValueError(f"row {name!r} is in two strips")
+                seen.add(name)
+        last_x = self.first_column_x_mm + (self.columns - 1) * self.pitch_mm
+        ys = [r.y_mm for r in self.rows] + [r.y_mm for r in self.rails]
+        if self.first_column_x_mm <= 0 or last_x >= self.outline.length_mm \
+                or min(ys) <= 0 or max(ys) >= self.outline.width_mm:
+            raise ValueError("holes fall outside the outline")
+        for h in self.mount_holes:
+            if not (0 < h.x_mm < self.outline.length_mm and 0 < h.y_mm < self.outline.width_mm):
+                raise ValueError(f"mount hole at ({h.x_mm}, {h.y_mm}) is outside the outline")
+        return self
+
+    def parse_hole(self, hole: str) -> tuple[str, int]:
+        """(row or rail name, column) for a hole label; ValueError if the board has no such hole."""
+        m = _HOLE_RE.match(hole)
+        if not m:
+            raise ValueError(f"{hole!r} is not a hole label (row or rail name plus column)")
+        label, column = m.group(1), int(m.group(2))
+        if label not in {r.name for r in self.rows} | {r.name for r in self.rails}:
+            raise ValueError(f"{self.id} has no row or rail {label!r}")
+        if not 1 <= column <= self.columns:
+            raise ValueError(f"{self.id} has columns 1-{self.columns}, not {column}")
+        return label, column
+
+    def holes(self) -> list[str]:
+        return [f"{label}{c}" for label in [r.name for r in self.rails] + [r.name for r in self.rows]
+                for c in range(1, self.columns + 1)]
+
+    def hole_xy(self, hole: str) -> tuple[float, float]:
+        label, column = self.parse_hole(hole)
+        y = next(r.y_mm for r in [*self.rows, *self.rails] if r.name == label)
+        return round(self.first_column_x_mm + (column - 1) * self.pitch_mm, 3), y
+
+    def node(self, hole: str) -> str:
+        """The copper a hole is on: the rail name, the strip as `16J-F`, or
+        the hole itself for a lone pad. Two holes connect when their nodes match."""
+        label, column = self.parse_hole(hole)
+        if label in {r.name for r in self.rails}:
+            return label
+        for strip in self.strips:
+            if label in strip:
+                return f"{column}{strip[0]}-{strip[-1]}"
+        return hole
+
+    def rail_polarity(self, rail: str) -> str:
+        return next(r.polarity for r in self.rails if r.name == rail)
 
 
 class ModuleComponent(_Strict):
@@ -806,6 +949,7 @@ class Library:
         self._components: dict[str, LibraryComponent] = {}
         self._boards: dict[str, LibraryBoard] = {}
         self._modules: dict[str, LibraryModule] = {}
+        self._protoboards: dict[str, LibraryProtoboard] = {}
 
     def _source(self, kind: str, library_id: str) -> str:
         if (self.root / kind / f"{library_id}.yaml").exists():
@@ -929,6 +1073,20 @@ class Library:
 
     def list_modules(self) -> list[LibraryModule]:
         return [self.module(p.stem) for p in sorted((self.root / "modules").glob("*.yaml"))]
+
+
+    def protoboard(self, protoboard_id: str) -> LibraryProtoboard:
+        if protoboard_id not in self._protoboards:
+            path = self.root / "protoboards" / f"{protoboard_id}.yaml"
+            if not path.exists():
+                raise FileNotFoundError(f"Unknown protoboard '{protoboard_id}' (looked at {path})")
+            with path.open() as f:
+                data = yaml.safe_load(f)
+            self._protoboards[protoboard_id] = LibraryProtoboard.model_validate(data)
+        return self._protoboards[protoboard_id]
+
+    def list_protoboards(self) -> list[LibraryProtoboard]:
+        return [self.protoboard(p.stem) for p in sorted((self.root / "protoboards").glob("*.yaml"))]
 
 
 def default_library() -> Library:

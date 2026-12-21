@@ -27,6 +27,15 @@ design gets when `board.revision` is unset, and `validate` warns then,
 naming the pins that differ. The generators refuse a revision the file
 does not list, and `board_check` checks every revision's pins.
 
+A board that can sit on a protoboard carries `header_layout`: its header
+rows left to right, viewed component side with the USB end up, each row's
+pins from the USB end (`null` for a pad with no role, such as RST), plus
+`row_spacing_mm` and the body size. `board_check` checks every pin is a
+known role and, for a `Conn_02xNN_Odd_Even` symbol, that the order agrees
+with `kicad.pin_map`. It warns when the spacing is not a whole number of
+pitches, and lists the GPIOs that are on no header row. Only
+`esp32-s3-supermini` carries one so far.
+
 - `esp32-devkitc-v4` — ESP32 DevKitC V4 (ESP32-WROOM-32, 4MB flash)
 - `nodemcu-32s` — NodeMCU-32S (ESP32-WROOM-32, marks I2S-capable pins)
 - `ttgo-lora32-v1` — LilyGO TTGO LoRa32 V1 (ESP32 + onboard SX1276 + onboard SSD1306)
@@ -223,6 +232,24 @@ takes a component's.
 - `motion-light` — HC-SR501 PIR paired with an addressable status LED
 - `oled-knob-13` — 1.3-inch SH1106 OLED, EC11 rotary encoder and two push buttons on one board
 - `relay-4ch` — four independently switched relay / MOSFET outputs
+
+## Protoboards
+
+`wirestudio/library/protoboards/`
+
+A solderable protoboard: its outline, its hole grid, which rows each
+column joins into a strip, its rails with the polarity the silkscreen
+marks, and its mounting holes. Positions are millimetres from the
+top-left corner, component side up, column 1 on the left. Holes are
+named as the silkscreen names them: row plus column (`J16`), or rail plus
+column (`TP30`). `node(hole)` gives the copper a hole is on, so two holes
+connect when their nodes match. A row in no strip is a lone pad, as on
+perfboard. These are the boards the protoboard layout
+([#478](https://github.com/moellere/WireStudio/issues/478)) places a
+design on.
+
+- `adafruit-perma-proto-half` — Adafruit Perma-Proto half-sized (1609): 30 columns, 5-hole strips either side of the channel, four rails
+- `adafruit-perma-proto-full` — Adafruit Perma-Proto full-sized (1606): 60 columns, same layout; rail splits and mounting-hole positions not checked on a board
 
 ## Promoting a community entry
 

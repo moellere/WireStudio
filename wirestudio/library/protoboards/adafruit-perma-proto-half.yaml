@@ -1,0 +1,39 @@
+id: adafruit-perma-proto-half
+name: Adafruit Perma-Proto Half-sized
+part: Adafruit 1609
+url: https://www.adafruit.com/product/1609
+# 81 x 51 mm, 30 columns, 1.2 mm plated holes (product page). Each column
+# is two 5-hole strips, F-J and A-E, not joined across the 0.3 in channel.
+# Rail polarity read from the silkscreen in the product photo: top outer -,
+# top inner +, bottom inner -, bottom outer +. Hole positions are from a
+# to-scale layout of the desk-bike controller drawn against this board
+# (first column 1.45 pitches in) and agree with the page's 73.7 mm
+# mounting-hole spacing; not measured on a board with calipers. Rows are
+# symmetric about the channel's centre line at 25.5 mm.
+outline: {length_mm: 81.0, width_mm: 51.0}
+pitch_mm: 2.54
+columns: 30
+first_column_x_mm: 3.67
+rows:
+  - {name: J, y_mm: 11.53}
+  - {name: I, y_mm: 14.07}
+  - {name: H, y_mm: 16.61}
+  - {name: G, y_mm: 19.15}
+  - {name: F, y_mm: 21.69}
+  - {name: E, y_mm: 29.31}
+  - {name: D, y_mm: 31.85}
+  - {name: C, y_mm: 34.39}
+  - {name: B, y_mm: 36.93}
+  - {name: A, y_mm: 39.47}
+strips:
+  - [J, I, H, G, F]
+  - [E, D, C, B, A]
+rails:
+  - {name: TN, y_mm: 3.91, polarity: "-"}
+  - {name: TP, y_mm: 6.45, polarity: "+"}
+  - {name: BN, y_mm: 44.55, polarity: "-"}
+  - {name: BP, y_mm: 47.09, polarity: "+"}
+# In the channel at columns 1 and 30. Diameter not published.
+mount_holes:
+  - {x_mm: 3.67, y_mm: 25.5}
+  - {x_mm: 77.33, y_mm: 25.5}
