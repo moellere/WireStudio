@@ -24,6 +24,7 @@ from wirestudio.library.board_check import check_board_yaml, create_board
 from wirestudio.library.check import check_component_yaml, create_component
 from wirestudio.model import BUS_PIN_GROUPS, RESERVED_BUS_IDS, Design, generated_bus_id, missing_bus_pins
 from wirestudio.recommend.recommender import Constraints, recommend_components
+from wirestudio.generate.protoboard_gen import check_protoboard
 from wirestudio.validate import (
     check_board_flash, check_board_revision, check_electrical, check_esphome_ids, check_net_targets,
     check_part_overrides,
@@ -861,7 +862,8 @@ def _run_validate(design: dict, library: Library) -> dict:
     compat = check_pin_compatibility(design, library)
     board_warnings = (check_board_flash(d, library) + check_board_revision(d, library)
                       + check_part_overrides(d, library) + check_esphome_ids(d, library)
-                      + check_electrical(d, library) + check_net_targets(d, library))
+                      + check_electrical(d, library) + check_net_targets(d, library)
+                      + check_protoboard(d, library))
     # Strict blockers are surfaced regardless of mode so the caller can see
     # what *would* block; in strict mode their presence also flips ok=False.
     blockers = strict_blockers(design, library)

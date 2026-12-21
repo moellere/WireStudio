@@ -19,6 +19,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and row spacing, for placing it on a protoboard. `board_check` checks
   it against the board's pins and its `kicad.pin_map`.
   `esp32-s3-supermini` carries one.
+- **Protoboard placement, check and build sheet.** A design's optional
+  `protoboard` block names a profile and pins the dev board (by its
+  first header pin and USB direction), each part (pin to hole) and each
+  wire (top or solder side). `/design/validate` and the agent's validate
+  tool check it against the netlist: a net in pieces, two nets joined
+  (an unused module pin counts as its own net), a rail carrying the
+  wrong polarity, a hole used twice, a part under the module, a covered
+  mounting hole on an unsocketed module. `python -m
+  wirestudio.generate.protoboard_gen design.json` renders a 1:1 SVG
+  sheet with the parts, wires and nets tables. The second step of #478.
 
 ### Changed
 

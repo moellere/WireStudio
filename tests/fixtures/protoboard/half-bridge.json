@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "id": "half-bridge-proto",
+  "name": "Half-bridge protoboard",
+  "description": "Two discrete MOSFET half-bridges driving one motor from an ESP32-S3 SuperMini, hand-placed on a half-size Perma-Proto. Each bridge takes six columns; the second is the first shifted seven.",
+  "board": {"library_id": "esp32-s3-supermini", "mcu": "esp32", "framework": "arduino"},
+  "power": {"supply": "usb-5v", "rail_voltage_v": 5.0, "budget_ma": 2000},
+  "components": [
+    {"id": "bridge", "library_id": "hbridge_mosfet", "label": "Motor", "params": {}}
+  ],
+  "buses": [],
+  "connections": [
+    {"component_id": "bridge", "pin_role": "IN1", "target": {"kind": "gpio", "pin": "GPIO4"}},
+    {"component_id": "bridge", "pin_role": "IN2", "target": {"kind": "gpio", "pin": "GPIO5"}},
+    {"component_id": "bridge", "pin_role": "VM", "target": {"kind": "rail", "rail": "5V"}},
+    {"component_id": "bridge", "pin_role": "GND", "target": {"kind": "rail", "rail": "GND"}}
+  ],
+  "protoboard": {
+    "board": "adafruit-perma-proto-half",
+    "module": {"first_pin": "C1", "usb": "left"},
+    "parts": [
+      {"part": "bridge.q_hi_a", "pins": {"G": "J16", "D": "J17", "S": "J18"}},
+      {"part": "bridge.q_lo_a", "pins": {"G": "A16", "D": "A17", "S": "A18"}},
+      {"part": "bridge.q_drv_a", "pins": {"E": "C14", "B": "C15", "C": "C16"}},
+      {"part": "bridge.r_gate_a", "pins": {"1": "G18", "2": "G16"}},
+      {"part": "bridge.r_base_a", "pins": {"1": "D13", "2": "D15"}},
+      {"part": "bridge.r_pd_a", "pins": {"1": "E13", "2": "E14"}},
+      {"part": "bridge.q_hi_b", "pins": {"G": "J23", "D": "J24", "S": "J25"}},
+      {"part": "bridge.q_lo_b", "pins": {"G": "A23", "D": "A24", "S": "A25"}},
+      {"part": "bridge.q_drv_b", "pins": {"E": "C21", "B": "C22", "C": "C23"}},
+      {"part": "bridge.r_gate_b", "pins": {"1": "G25", "2": "G23"}},
+      {"part": "bridge.r_base_b", "pins": {"1": "D20", "2": "D22"}},
+      {"part": "bridge.r_pd_b", "pins": {"1": "E20", "2": "E21"}},
+      {"part": "bridge.c_bulk", "pins": {"1": "TP30", "2": "TN30"}},
+      {"part": "bridge.c_motor", "pins": {"1": "I17", "2": "I24"}},
+      {"part": "bridge.j_motor", "pins": {"1": "H17", "2": "H24"}, "off_board": true}
+    ],
+    "wires": [
+      {"holes": ["J1", "TP1"], "note": "module 5V"},
+      {"holes": ["J2", "TN2"], "note": "module GND"},
+      {"holes": ["B6", "B13"], "side": "under", "note": "IN1"},
+      {"holes": ["B7", "B20"], "side": "under", "note": "IN2"},
+      {"holes": ["E16", "F16"], "note": "gate A"},
+      {"holes": ["E17", "F17"], "heavy": true, "note": "out A"},
+      {"holes": ["E23", "F23"], "note": "gate B"},
+      {"holes": ["E24", "F24"], "heavy": true, "note": "out B"},
+      {"holes": ["J18", "TP18"], "side": "under", "heavy": true, "note": "Q1 source"},
+      {"holes": ["A18", "BN18"], "side": "under", "heavy": true, "note": "Q2 source"},
+      {"holes": ["J25", "TP25"], "side": "under", "heavy": true, "note": "Q4 source"},
+      {"holes": ["A25", "BN25"], "side": "under", "heavy": true, "note": "Q5 source"},
+      {"holes": ["A14", "BN14"], "note": "Q3 emitter"},
+      {"holes": ["A21", "BN21"], "note": "Q6 emitter"},
+      {"holes": ["TN27", "BN27"], "heavy": true, "note": "GND rails"},
+      {"holes": ["TP28", "BP28"], "heavy": true, "note": "5V rails"}
+    ]
+  }
+}

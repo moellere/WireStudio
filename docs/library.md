@@ -251,6 +251,21 @@ design on.
 - `adafruit-perma-proto-half` — Adafruit Perma-Proto half-sized (1609): 30 columns, 5-hole strips either side of the channel, four rails
 - `adafruit-perma-proto-full` — Adafruit Perma-Proto full-sized (1606): 60 columns, same layout; rail splits and mounting-hole positions not checked on a board
 
+A design places itself on one in its `protoboard` block (see
+[design-schema.md](design-schema.md)): the dev board by the hole under
+its first `header_layout` pin and the way its USB end points, each part
+by pin to hole (`bridge.q_hi_a` for a subcircuit part, the pin names its
+symbol uses), and each wire by its two holes. Validate checks the result
+against the netlist and reports `protoboard_*` warnings. The build sheet
+is drawn to scale, so printing it at 100% gives a 1:1 template:
+
+```
+python -m wirestudio.generate.protoboard_gen design.json -o sheet.svg
+```
+
+`tests/fixtures/protoboard/half-bridge.json` is a worked example: two
+MOSFET half-bridges and an S3 SuperMini on a half-size Perma-Proto.
+
 ## Promoting a community entry
 
 Components and boards shared to the community catalogue's `library/`

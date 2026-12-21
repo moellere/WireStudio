@@ -1,6 +1,7 @@
 """Protoboard profiles and the board header layouts placed on them."""
 from __future__ import annotations
 
+import json
 import math
 from itertools import pairwise
 from pathlib import Path
@@ -9,7 +10,7 @@ import pytest
 import yaml
 from pydantic import ValidationError
 
-from wirestudio.library import Library, LibraryProtoboard
+from wirestudio.library import Library, LibraryProtoboard, default_library
 from wirestudio.library.board_check import check_board_yaml
 
 BUNDLED = Path(__file__).resolve().parent.parent / "wirestudio" / "library"
@@ -135,3 +136,151 @@ def test_header_layout_unknown_and_repeated_pins(lib):
 def test_header_layout_off_the_grid_warns(lib):
     report = check_board_yaml(S3.replace("row_spacing_mm: 15.24", "row_spacing_mm: 16.0"), lib)
     assert any("not a whole number" in w for w in report.warnings)
+
+
+# --- design.protoboard: placement, connectivity check, build sheet -----------
+
+_FIXTURE = Path(__file__).parent / "fixtures" / "protoboard" / "half-bridge.json"
+_GOLDEN = Path(__file__).parent / "golden" / "half-bridge-proto.svg"
+
+
+def _proto_raw() -> dict:
+    return json.loads(_FIXTURE.read_text())
+
+
+def _codes(raw: dict) -> list[tuple[str, str]]:
+    from wirestudio.generate.protoboard_gen import check_protoboard
+    from wirestudio.migrate import load_design
+    return [(w.code, w.text) for w in check_protoboard(load_design(raw), default_library())]
+
+
+def test_fixture_matches_netlist():
+    assert _codes(_proto_raw()) == []
+
+
+def test_no_protoboard_block_is_silent():
+    from wirestudio.generate.protoboard_gen import check_protoboard
+    from wirestudio.migrate import load_design
+    raw = _proto_raw()
+    del raw["protoboard"]
+    assert check_protoboard(load_design(raw), default_library()) == []
+
+
+def test_unknown_protoboard():
+    raw = _proto_raw()
+    raw["protoboard"]["board"] = "nope"
+    assert [c for c, _ in _codes(raw)] == ["protoboard_unknown_board"]
+
+
+def test_module_lands_across_the_channel():
+    from wirestudio.generate.protoboard_gen import resolve
+    from wirestudio.migrate import load_design
+    layout = resolve(load_design(_proto_raw()), default_library())
+    holes = layout.module.holes
+    assert holes["C1"] == "GPIO43" and holes["C9"] == "GPIO7"
+    assert holes["G1"] == "5V" and holes["G2"] == "GND" and holes["G9"] == "GPIO8"
+
+
+def test_module_turned_up_misses_holes():
+    raw = _proto_raw()
+    raw["protoboard"]["module"]["usb"] = "up"
+    assert "protoboard_module_off_board" in [c for c, _ in _codes(raw)]
+
+
+def test_part_shifted_onto_wrong_strips_shorts_and_splits():
+    raw = _proto_raw()
+    r3 = next(p for p in raw["protoboard"]["parts"] if p["part"] == "bridge.r_pd_a")
+    r3["pins"] = {"1": "E14", "2": "E15"}
+    codes = [c for c, _ in _codes(raw)]
+    assert codes.count("protoboard_short") == 2
+    assert "protoboard_net_split" in codes
+
+
+def test_missing_jumper_splits_net():
+    raw = _proto_raw()
+    raw["protoboard"]["wires"] = [w for w in raw["protoboard"]["wires"] if w["holes"] != ["E16", "F16"]]
+    assert _codes(raw) == [(
+        "protoboard_net_split",
+        "bridge_gate_a is in 2 pieces: Q1.G, R1.2 | Q2.G, Q3.C",
+    )]
+
+
+def test_rail_polarity():
+    raw = _proto_raw()
+    swap = {"TN": "TP", "TP": "TN", "BN": "BP", "BP": "BN"}
+
+    def flip(hole: str) -> str:
+        return swap[hole[:2]] + hole[2:] if hole[:2] in swap else hole
+
+    for p in raw["protoboard"]["parts"]:
+        p["pins"] = {pin: flip(h) for pin, h in p["pins"].items()}
+    for w in raw["protoboard"]["wires"]:
+        w["holes"] = [flip(h) for h in w["holes"]]
+    assert _codes(raw) == [
+        ("protoboard_rail_polarity", "rail TN is marked - but carries +5V"),
+        ("protoboard_rail_polarity", "rail TP is marked + but carries GND"),
+        ("protoboard_rail_polarity", "rail BN is marked - but carries +5V"),
+        ("protoboard_rail_polarity", "rail BP is marked + but carries GND"),
+    ]
+
+
+def test_unused_module_pin_joined_is_a_short():
+    raw = _proto_raw()
+    raw["protoboard"]["wires"].append({"holes": ["B5", "B13"], "side": "under"})
+    texts = [t for c, t in _codes(raw) if c == "protoboard_short"]
+    assert texts and "M1 GPIO3 (unconnected)" in texts[0]
+
+
+def test_under_module_and_mount_hole():
+    raw = _proto_raw()
+    raw["protoboard"]["module"]["socketed"] = False
+    raw["protoboard"]["wires"].append({"holes": ["D4", "D30"]})
+    codes = [c for c, _ in _codes(raw)]
+    assert "protoboard_mount_hole_covered" in codes
+    assert "protoboard_under_module" in codes
+
+
+def test_hole_reuse_and_bad_input():
+    raw = _proto_raw()
+    parts = raw["protoboard"]["parts"]
+    parts[3]["pins"]["1"] = "J18"
+    parts[0]["pins"]["X"] = "J1"
+    parts.append({"part": "bridge.nope", "pins": {}})
+    parts.append({"part": "bridge.q_hi_a", "pins": {}})
+    raw["protoboard"]["wires"].append({"holes": ["Z1", "A1"]})
+    codes = [c for c, _ in _codes(raw)]
+    for code in ("protoboard_hole_reused", "protoboard_unknown_pin", "protoboard_unknown_part",
+                 "protoboard_duplicate_part", "protoboard_bad_hole"):
+        assert code in codes, code
+
+
+def test_unplaced_parts_are_info():
+    from wirestudio.generate.protoboard_gen import check_protoboard
+    from wirestudio.migrate import load_design
+    raw = _proto_raw()
+    raw["protoboard"]["parts"] = raw["protoboard"]["parts"][:1]
+    del raw["protoboard"]["module"]
+    ws = [w for w in check_protoboard(load_design(raw), default_library()) if w.code == "protoboard_unplaced"]
+    assert {w.level for w in ws} == {"info"}
+    assert "Q2" in ws[0].text and "Q1" not in ws[0].text.split(": ")[1].split(", ")
+
+
+def test_sheet_golden():
+    from wirestudio.generate.protoboard_gen import render_svg
+    from wirestudio.migrate import load_design
+    svg = render_svg(load_design(_proto_raw()), default_library())
+    assert svg == _GOLDEN.read_text(), (
+        "regenerate: python -m wirestudio.generate.protoboard_gen "
+        "tests/fixtures/protoboard/half-bridge.json -o tests/golden/half-bridge-proto.svg")
+
+
+def test_validate_endpoint_reports_protoboard():
+    from fastapi.testclient import TestClient
+
+    from wirestudio.api.app import create_app
+    raw = _proto_raw()
+    raw["protoboard"]["wires"] = raw["protoboard"]["wires"][1:]
+    body = TestClient(create_app()).post("/design/validate", json=raw).json()
+    assert body["ok"] is True
+    assert [w["code"] for w in body["warnings"] if w["code"].startswith("protoboard_")] == [
+        "protoboard_net_split"]

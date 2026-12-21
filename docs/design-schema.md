@@ -134,6 +134,25 @@ and migrated on load (`wirestudio.migrate`); see
 | `enclosure` | object |  |  | How the generated enclosure is built. Only the enclosure generator reads it. |
 | `enclosure.board_orientation` | enum |  | `"face_up"`, `"face_down"` | face_down turns the board over onto the floor, header pins toward the lid, so Dupont jumpers plug in from the front. |
 | `enclosure.mount` | enum |  | `"desk"`, `"wall"` | wall adds keyhole slots to the base and hangs the box with the board's ports facing down. |
+| `protoboard` | object |  |  | A hand-wired build on a solderable protoboard. Only the protoboard sheet and its connectivity check read it. |
+| `protoboard.board` | string | yes |  | Protoboard profile id from library/protoboards/. |
+| `protoboard.module` | object |  |  | Where the dev board sits: the hole under the first pin of its first header_layout row, and which way its USB end points. |
+| `protoboard.module.first_pin` | string | yes |  | Hole under the first pin of the board's first header_layout row. |
+| `protoboard.module.usb` | enum | yes | `"up"`, `"down"`, `"left"`, `"right"` | Which way the USB end points on the board as drawn, component side up. |
+| `protoboard.module.socketed` | boolean |  | default `true` | Plugged into header sockets: nothing may sit under it, and it may cover a mounting hole. |
+| `protoboard.parts` | array |  |  | Parts placed by hand. |
+| `protoboard.parts[]` | object |  |  |  |
+| `protoboard.parts[].part` | string | yes |  | Component id, or <component>.<part> for a subcircuit part (the part_overrides key). |
+| `protoboard.parts[].pins` | object | yes |  | Pin name to hole label. |
+| `protoboard.parts[].pins{}` | string |  |  |  |
+| `protoboard.parts[].off_board` | boolean |  | default `false` | A cable or pigtail whose conductors land on the holes; drawn as stubs. |
+| `protoboard.wires` | array |  |  | Jumpers and solder-side wires. |
+| `protoboard.wires[]` | object |  |  |  |
+| `protoboard.wires[].holes` | array | yes |  | The two holes the wire joins. |
+| `protoboard.wires[].holes[]` | string |  |  |  |
+| `protoboard.wires[].side` | enum |  | `"top"`, `"under"` | top: insulated jumper on the component side; under: wire on the solder side. |
+| `protoboard.wires[].heavy` | boolean |  | default `false` | Carries motor or supply current; drawn thicker. |
+| `protoboard.wires[].note` | string |  | default `""` | What the wire is for, shown in the sheet's table. |
 | `lorawan` | object |  |  |  |
 | `lorawan.region` | enum |  | `"US915"`, `"EU868"`, `"AU915"`, `"AS923"` |  |
 | `lorawan.sub_band` | integer |  | default `2` |  |
