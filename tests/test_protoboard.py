@@ -360,18 +360,62 @@ def test_auto_placement_notes_what_it_cannot_place():
     assert all("not placed" in n.text or "off the board" in n.text for n in notes)
 
 
+def _wire_overlaps(profile, wires) -> list[tuple[str, ...]]:
+    """Wire pairs that lie along each other, and wires over a mounting hole."""
+    def span(w):
+        (xa, ya), (xb, yb) = (profile.hole_xy(h) for h in w.holes)
+        if abs(ya - yb) < 0.01:
+            return ("row", round(ya, 2), min(xa, xb), max(xa, xb))
+        if abs(xa - xb) < 0.01:
+            return ("col", round(xa, 2), min(ya, yb), max(ya, yb))
+        return None
+
+    out = []
+    spans = [(w, span(w)) for w in wires]
+    for i, (w1, s1) in enumerate(spans):
+        for w2, s2 in spans[i + 1:]:
+            if s1 and s2 and s1[:2] == s2[:2] and min(s1[3], s2[3]) - max(s1[2], s2[2]) > 0.01:
+                out.append((*w1.holes, *w2.holes))
+        for mh in profile.mount_holes:
+            r = (mh.diameter_mm or 3.2) / 2
+            if s1 and s1[0] == "row" and abs(mh.y_mm - s1[1]) < r and s1[2] < mh.x_mm < s1[3]:
+                out.append((*w1.holes, "mount hole"))
+            if s1 and s1[0] == "col" and abs(mh.x_mm - s1[1]) < r and s1[2] < mh.y_mm < s1[3]:
+                out.append((*w1.holes, "mount hole"))
+    return out
+
+
 @pytest.mark.parametrize("board", ["adafruit-perma-proto-half", "adafruit-perma-proto-full"])
 def test_auto_placement_passes_its_own_check_on_every_example(board):
-    from wirestudio.generate.protoboard_gen import check_protoboard
+    from wirestudio.generate.protoboard_gen import check_protoboard, with_placement
     from wirestudio.migrate import load_design
     lib = default_library()
+    profile = lib.protoboard(board)
     failures = []
     for path in sorted((BUNDLED.parent / "examples").glob("*.json")):
         raw = json.loads(path.read_text())
         raw["protoboard"] = {"board": board}
-        failures += [(path.stem, w.code, w.text) for w in check_protoboard(load_design(raw), lib)
+        placed, notes = with_placement(load_design(raw), lib)
+        failures += [(path.stem, "overlap", *o) for o in _wire_overlaps(profile, placed.protoboard.wires)]
+        fixed = placed.model_copy(update={"protoboard": placed.protoboard.model_copy(update={"auto_place": False})})
+        failures += [(path.stem, w.code, w.text) for w in [*notes, *check_protoboard(fixed, lib)]
                      if w.level != "info"]
     assert failures == []
+
+
+def test_auto_wiring_runs_along_rows_and_columns():
+    from wirestudio.generate.protoboard_gen import with_placement
+    from wirestudio.migrate import load_design
+    lib = default_library()
+    placed, _ = with_placement(load_design(json.loads(_AUTO.read_text())), lib)
+    profile = lib.protoboard(placed.protoboard.board)
+    diagonal = []
+    for w in placed.protoboard.wires:
+        (xa, ya), (xb, yb) = (profile.hole_xy(h) for h in w.holes)
+        if abs(xa - xb) > 0.01 and abs(ya - yb) > 0.01:
+            diagonal.append(w.holes)
+    assert len(diagonal) <= 3, diagonal
+    assert _wire_overlaps(profile, placed.protoboard.wires) == []
 
 
 def test_auto_sheet_golden():

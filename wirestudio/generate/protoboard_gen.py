@@ -495,6 +495,30 @@ def render_svg(design: Design, library: Library) -> str:
                        'fill="none" stroke="#333" stroke-width="0.25"/>')
             svg.append(_text(x, y - 1.1, role.removeprefix("GPIO"), 1.0, "middle"))
 
+    bodies: list[tuple[float, float, float, float]] = []
+    for p, _, pins in placed:
+        if p.off_board:
+            continue
+        xs, ys = [xy(h)[0] for _, h in pins], [xy(h)[1] for _, h in pins]
+        m = 1.2 if len(pins) > 2 else 0.8
+        bodies.append((min(xs) - m, min(ys) - m, max(xs) + m, max(ys) + m))
+    labels: list[tuple[float, float, float, float]] = []
+
+    def label(ref: str, spots: list[tuple[float, float, str]]) -> str:
+        """The ref at the first spot clear of part bodies and other labels."""
+        w, size = 0.6 * 1.6 * len(ref), 1.6
+
+        def box(x: float, y: float, anchor: str) -> tuple[float, float, float, float]:
+            x0 = {"middle": x - w / 2, "end": x - w}.get(anchor, x)
+            return (x0, y - size * 0.8, x0 + w, y + size * 0.2)
+
+        def clear(b) -> bool:
+            return not any(b[0] < o[2] and o[0] < b[2] and b[1] < o[3] and o[1] < b[3] for o in bodies + labels)
+
+        x, y, anchor = next((spot for spot in spots if clear(box(*spot))), spots[0])
+        labels.append(box(x, y, anchor))
+        return _text(x, y, ref, size, anchor)
+
     for p, ref, pins in placed:
         if p.off_board:
             continue
@@ -508,8 +532,13 @@ def render_svg(design: Design, library: Library) -> str:
             w, h = (max(abs(x2 - x1) * 0.5, 1.6), 1.5) if horizontal else (1.5, max(abs(y2 - y1) * 0.5, 1.6))
             svg.append(f'<rect x="{_f(mx - w / 2)}" y="{_f(my - h / 2)}" width="{_f(w)}" height="{_f(h)}" '
                        'rx="0.4" fill="#efe3c4" stroke="#555" stroke-width="0.3"/>')
-            svg.append(_text(mx, my - 1.2, ref, 1.6, "middle") if horizontal
-                       else _text(mx + 1.2, my + 0.55, ref, 1.6))
+            if horizontal:
+                spots = [(mx, my - 1.2, "middle"), (mx, my + 2.4, "middle"),
+                         (min(x1, x2) - 0.8, my + 0.55, "end"), (max(x1, x2) + 0.8, my + 0.55, "start")]
+            else:
+                spots = [(mx + 1.2, my + 0.55, "start"), (mx - 1.2, my + 0.55, "end"),
+                         (mx, min(y1, y2) - 1.0, "middle"), (mx, max(y1, y2) + 2.0, "middle")]
+            svg.append(label(ref, spots))
         else:
             xs, ys = [x for x, _ in pts], [y for _, y in pts]
             svg.append(f'<rect x="{_f(min(xs) - 1.2)}" y="{_f(min(ys) - 1.2)}" '
@@ -519,7 +548,10 @@ def render_svg(design: Design, library: Library) -> str:
                 svg.append(f'<circle cx="{_f(x)}" cy="{_f(y)}" r="0.45" fill="#b08d3c"/>')
                 svg.append(_text(x, y + 1.0 if len(ys) == 1 or y == max(ys) else y - 0.6, pin, 0.9,
                                  "middle"))
-            svg.append(_text(min(xs) - 1.6, (min(ys) + max(ys)) / 2 + 0.55, ref, 1.6, "end"))
+            cy = (min(ys) + max(ys)) / 2 + 0.55
+            svg.append(label(ref, [(min(xs) - 1.6, cy, "end"), (max(xs) + 1.6, cy, "start"),
+                                   ((min(xs) + max(xs)) / 2, min(ys) - 1.6, "middle"),
+                                   ((min(xs) + max(xs)) / 2, max(ys) + 2.8, "middle")]))
 
     svg.extend(wire(w) for w in wires if w.side == "top")
 

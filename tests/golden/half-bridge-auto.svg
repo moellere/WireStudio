@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="200mm" height="284.9mm" viewBox="0 0 200 284.9">
-<rect width="200" height="284.9" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="200mm" height="305.3mm" viewBox="0 0 200 305.3">
+<rect width="200" height="305.3" fill="#ffffff"/>
 <text x="10" y="10" font-size="4" font-family="sans-serif" text-anchor="start" font-weight="bold" fill="#222">Half-bridge, auto-placed: Adafruit Perma-Proto Half-sized</text>
 <rect x="10" y="18" width="81" height="51" rx="1.5" fill="#f4efe1" stroke="#7a705a" stroke-width="0.4"/>
 <line x1="12.07" y1="21.91" x2="88.93" y2="21.91" stroke="#3a6fd8" stroke-width="1.6" stroke-opacity="0.35"/>
@@ -14,14 +14,18 @@
 <rect x="15.14" y="28.43" width="2.13" height="12.36" rx="0.6" fill="#5b8def" fill-opacity="0.45"/>
 <rect x="25.3" y="46.21" width="2.13" height="12.36" rx="0.6" fill="#e8d44d" fill-opacity="0.45"/>
 <rect x="27.84" y="46.21" width="2.13" height="12.36" rx="0.6" fill="#e8d44d" fill-opacity="0.45"/>
-<rect x="35.46" y="28.43" width="2.13" height="12.36" rx="0.6" fill="#5b8def" fill-opacity="0.45"/>
-<rect x="35.46" y="46.21" width="2.13" height="12.36" rx="0.6" fill="#8fd18f" fill-opacity="0.45"/>
-<rect x="38" y="28.43" width="2.13" height="12.36" rx="0.6" fill="#e8d44d" fill-opacity="0.45"/>
-<rect x="58.32" y="28.43" width="2.13" height="12.36" rx="0.6" fill="#8fd18f" fill-opacity="0.45"/>
-<rect x="63.4" y="28.43" width="2.13" height="12.36" rx="0.6" fill="#8fd18f" fill-opacity="0.45"/>
-<rect x="63.4" y="46.21" width="2.13" height="12.36" rx="0.6" fill="#e8d44d" fill-opacity="0.45"/>
-<rect x="65.94" y="28.43" width="2.13" height="12.36" rx="0.6" fill="#8fd18f" fill-opacity="0.45"/>
-<rect x="65.94" y="46.21" width="2.13" height="12.36" rx="0.6" fill="#5b8def" fill-opacity="0.45"/>
+<rect x="35.46" y="46.21" width="2.13" height="12.36" rx="0.6" fill="#5b8def" fill-opacity="0.45"/>
+<rect x="38" y="46.21" width="2.13" height="12.36" rx="0.6" fill="#8fd18f" fill-opacity="0.45"/>
+<rect x="40.54" y="28.43" width="2.13" height="12.36" rx="0.6" fill="#e06060" fill-opacity="0.45"/>
+<rect x="40.54" y="46.21" width="2.13" height="12.36" rx="0.6" fill="#e06060" fill-opacity="0.45"/>
+<rect x="43.08" y="28.43" width="2.13" height="12.36" rx="0.6" fill="#e8d44d" fill-opacity="0.45"/>
+<rect x="43.08" y="46.21" width="2.13" height="12.36" rx="0.6" fill="#e8d44d" fill-opacity="0.45"/>
+<rect x="60.86" y="28.43" width="2.13" height="12.36" rx="0.6" fill="#8fd18f" fill-opacity="0.45"/>
+<rect x="60.86" y="46.21" width="2.13" height="12.36" rx="0.6" fill="#8fd18f" fill-opacity="0.45"/>
+<rect x="63.4" y="28.43" width="2.13" height="12.36" rx="0.6" fill="#e8d44d" fill-opacity="0.45"/>
+<rect x="63.4" y="46.21" width="2.13" height="12.36" rx="0.6" fill="#8fd18f" fill-opacity="0.45"/>
+<rect x="65.94" y="28.43" width="2.13" height="12.36" rx="0.6" fill="#5b8def" fill-opacity="0.45"/>
+<rect x="65.94" y="46.21" width="2.13" height="12.36" rx="0.6" fill="#8fd18f" fill-opacity="0.45"/>
 <rect x="68.48" y="28.43" width="2.13" height="12.36" rx="0.6" fill="#e06060" fill-opacity="0.45"/>
 <rect x="68.48" y="46.21" width="2.13" height="12.36" rx="0.6" fill="#e06060" fill-opacity="0.45"/>
 <rect x="71.02" y="28.43" width="2.13" height="12.36" rx="0.6" fill="#8fd18f" fill-opacity="0.45"/>
@@ -494,16 +498,18 @@
 <text x="74.63" y="60.27" font-size="1.4" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#7a705a">25</text>
 <text x="87.33" y="27.93" font-size="1.4" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#7a705a">30</text>
 <text x="87.33" y="60.27" font-size="1.4" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#7a705a">30</text>
-<line x1="69.55" y1="49.85" x2="69.55" y2="39.69" stroke="#8e44ad" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="1.2 0.8" stroke-opacity="0.75"/>
 <line x1="87.33" y1="34.61" x2="87.33" y2="24.45" stroke="#8e44ad" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="1.2 0.8" stroke-opacity="0.75"/>
-<line x1="77.17" y1="54.93" x2="77.17" y2="32.07" stroke="#8e44ad" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="1.2 0.8" stroke-opacity="0.75"/>
-<line x1="39.07" y1="37.15" x2="26.37" y2="52.39" stroke="#8e44ad" stroke-width="0.45" stroke-linecap="round" stroke-dasharray="1.2 0.8" stroke-opacity="0.75"/>
-<line x1="64.47" y1="57.47" x2="28.91" y2="57.47" stroke="#8e44ad" stroke-width="0.45" stroke-linecap="round" stroke-dasharray="1.2 0.8" stroke-opacity="0.75"/>
-<line x1="36.53" y1="47.31" x2="74.63" y2="32.07" stroke="#8e44ad" stroke-width="0.45" stroke-linecap="round" stroke-dasharray="1.2 0.8" stroke-opacity="0.75"/>
+<line x1="77.17" y1="52.39" x2="77.17" y2="62.55" stroke="#8e44ad" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="1.2 0.8" stroke-opacity="0.75"/>
+<line x1="67.01" y1="32.07" x2="67.01" y2="21.91" stroke="#8e44ad" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="1.2 0.8" stroke-opacity="0.75"/>
+<line x1="77.17" y1="32.07" x2="77.17" y2="21.91" stroke="#8e44ad" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="1.2 0.8" stroke-opacity="0.75"/>
+<line x1="77.17" y1="49.85" x2="77.17" y2="34.61" stroke="#8e44ad" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="1.2 0.8" stroke-opacity="0.75"/>
+<line x1="64.47" y1="37.15" x2="44.15" y2="37.15" stroke="#8e44ad" stroke-width="0.45" stroke-linecap="round" stroke-dasharray="1.2 0.8" stroke-opacity="0.75"/>
+<line x1="44.15" y1="57.47" x2="26.37" y2="57.47" stroke="#8e44ad" stroke-width="0.45" stroke-linecap="round" stroke-dasharray="1.2 0.8" stroke-opacity="0.75"/>
+<line x1="39.07" y1="52.39" x2="74.63" y2="52.39" stroke="#8e44ad" stroke-width="0.45" stroke-linecap="round" stroke-dasharray="1.2 0.8" stroke-opacity="0.75"/>
 <line x1="72.09" y1="37.15" x2="82.25" y2="34.61" stroke="#8e44ad" stroke-width="0.45" stroke-linecap="round" stroke-dasharray="1.2 0.8" stroke-opacity="0.75"/>
-<line x1="72.09" y1="49.85" x2="82.25" y2="52.39" stroke="#8e44ad" stroke-width="0.45" stroke-linecap="round" stroke-dasharray="1.2 0.8" stroke-opacity="0.75"/>
-<line x1="59.39" y1="39.69" x2="79.71" y2="39.69" stroke="#8e44ad" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="1.2 0.8" stroke-opacity="0.75"/>
-<line x1="64.47" y1="29.53" x2="79.71" y2="47.31" stroke="#8e44ad" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="1.2 0.8" stroke-opacity="0.75"/>
+<line x1="72.09" y1="54.93" x2="82.25" y2="52.39" stroke="#8e44ad" stroke-width="0.45" stroke-linecap="round" stroke-dasharray="1.2 0.8" stroke-opacity="0.75"/>
+<line x1="61.93" y1="39.69" x2="79.71" y2="39.69" stroke="#8e44ad" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="1.2 0.8" stroke-opacity="0.75"/>
+<line x1="67.01" y1="49.85" x2="79.71" y2="57.47" stroke="#8e44ad" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="1.2 0.8" stroke-opacity="0.75"/>
 <rect x="12.57" y="30.69" width="22.52" height="18" rx="1" fill="#2b2b2b" fill-opacity="0.12" stroke="#333" stroke-width="0.35" stroke-dasharray="1.5 0.8"/>
 <rect x="11.07" y="35.19" width="1.5" height="9" fill="#999"/>
 <text x="23.83" y="40.39" font-size="2" font-family="sans-serif" text-anchor="middle" font-weight="bold" fill="#222">ESP32-S3 SuperMini</text>
@@ -559,74 +565,78 @@
 <circle cx="77.17" cy="39.69" r="0.45" fill="#b08d3c"/>
 <text x="77.17" y="40.69" font-size="0.9" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">S</text>
 <text x="75.57" y="40.24" font-size="1.6" font-family="sans-serif" text-anchor="end" font-weight="normal" fill="#222">Q2</text>
-<rect x="70.89" y="33.41" width="7.48" height="2.4" rx="0.5" fill="#dddddd" fill-opacity="0.85" stroke="#444" stroke-width="0.3"/>
-<circle cx="72.09" cy="34.61" r="0.45" fill="#b08d3c"/>
-<text x="72.09" y="35.61" font-size="0.9" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">C</text>
-<circle cx="74.63" cy="34.61" r="0.45" fill="#b08d3c"/>
-<text x="74.63" y="35.61" font-size="0.9" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">B</text>
-<circle cx="77.17" cy="34.61" r="0.45" fill="#b08d3c"/>
-<text x="77.17" y="35.61" font-size="0.9" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">E</text>
-<text x="70.49" y="35.16" font-size="1.6" font-family="sans-serif" text-anchor="end" font-weight="normal" fill="#222">Q3</text>
-<rect x="81.05" y="56.27" width="7.48" height="2.4" rx="0.5" fill="#dddddd" fill-opacity="0.85" stroke="#444" stroke-width="0.3"/>
-<circle cx="82.25" cy="57.47" r="0.45" fill="#b08d3c"/>
-<text x="82.25" y="58.47" font-size="0.9" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">G</text>
-<circle cx="84.79" cy="57.47" r="0.45" fill="#b08d3c"/>
-<text x="84.79" y="58.47" font-size="0.9" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">D</text>
-<circle cx="87.33" cy="57.47" r="0.45" fill="#b08d3c"/>
-<text x="87.33" y="58.47" font-size="0.9" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">S</text>
-<text x="80.65" y="58.02" font-size="1.6" font-family="sans-serif" text-anchor="end" font-weight="normal" fill="#222">Q4</text>
-<rect x="75.97" y="46.11" width="7.48" height="2.4" rx="0.5" fill="#dddddd" fill-opacity="0.85" stroke="#444" stroke-width="0.3"/>
+<rect x="70.89" y="28.33" width="7.48" height="2.4" rx="0.5" fill="#dddddd" fill-opacity="0.85" stroke="#444" stroke-width="0.3"/>
+<circle cx="72.09" cy="29.53" r="0.45" fill="#b08d3c"/>
+<text x="72.09" y="30.53" font-size="0.9" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">C</text>
+<circle cx="74.63" cy="29.53" r="0.45" fill="#b08d3c"/>
+<text x="74.63" y="30.53" font-size="0.9" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">B</text>
+<circle cx="77.17" cy="29.53" r="0.45" fill="#b08d3c"/>
+<text x="77.17" y="30.53" font-size="0.9" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">E</text>
+<text x="70.49" y="30.08" font-size="1.6" font-family="sans-serif" text-anchor="end" font-weight="normal" fill="#222">Q3</text>
+<rect x="81.05" y="46.11" width="7.48" height="2.4" rx="0.5" fill="#dddddd" fill-opacity="0.85" stroke="#444" stroke-width="0.3"/>
 <circle cx="82.25" cy="47.31" r="0.45" fill="#b08d3c"/>
 <text x="82.25" y="48.31" font-size="0.9" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">G</text>
-<circle cx="79.71" cy="47.31" r="0.45" fill="#b08d3c"/>
-<text x="79.71" y="48.31" font-size="0.9" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">D</text>
+<circle cx="84.79" cy="47.31" r="0.45" fill="#b08d3c"/>
+<text x="84.79" y="48.31" font-size="0.9" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">D</text>
+<circle cx="87.33" cy="47.31" r="0.45" fill="#b08d3c"/>
+<text x="87.33" y="48.31" font-size="0.9" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">S</text>
+<text x="80.65" y="47.86" font-size="1.6" font-family="sans-serif" text-anchor="end" font-weight="normal" fill="#222">Q4</text>
+<rect x="75.97" y="56.27" width="7.48" height="2.4" rx="0.5" fill="#dddddd" fill-opacity="0.85" stroke="#444" stroke-width="0.3"/>
+<circle cx="82.25" cy="57.47" r="0.45" fill="#b08d3c"/>
+<text x="82.25" y="58.47" font-size="0.9" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">G</text>
+<circle cx="79.71" cy="57.47" r="0.45" fill="#b08d3c"/>
+<text x="79.71" y="58.47" font-size="0.9" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">D</text>
+<circle cx="77.17" cy="57.47" r="0.45" fill="#b08d3c"/>
+<text x="77.17" y="58.47" font-size="0.9" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">S</text>
+<text x="75.57" y="58.02" font-size="1.6" font-family="sans-serif" text-anchor="end" font-weight="normal" fill="#222">Q5</text>
+<rect x="70.89" y="46.11" width="7.48" height="2.4" rx="0.5" fill="#dddddd" fill-opacity="0.85" stroke="#444" stroke-width="0.3"/>
+<circle cx="72.09" cy="47.31" r="0.45" fill="#b08d3c"/>
+<text x="72.09" y="48.31" font-size="0.9" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">C</text>
+<circle cx="74.63" cy="47.31" r="0.45" fill="#b08d3c"/>
+<text x="74.63" y="48.31" font-size="0.9" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">B</text>
 <circle cx="77.17" cy="47.31" r="0.45" fill="#b08d3c"/>
-<text x="77.17" y="48.31" font-size="0.9" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">S</text>
-<text x="75.57" y="47.86" font-size="1.6" font-family="sans-serif" text-anchor="end" font-weight="normal" fill="#222">Q5</text>
-<rect x="70.89" y="51.19" width="7.48" height="2.4" rx="0.5" fill="#dddddd" fill-opacity="0.85" stroke="#444" stroke-width="0.3"/>
-<circle cx="72.09" cy="52.39" r="0.45" fill="#b08d3c"/>
-<text x="72.09" y="53.39" font-size="0.9" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">C</text>
-<circle cx="74.63" cy="52.39" r="0.45" fill="#b08d3c"/>
-<text x="74.63" y="53.39" font-size="0.9" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">B</text>
-<circle cx="77.17" cy="52.39" r="0.45" fill="#b08d3c"/>
-<text x="77.17" y="53.39" font-size="0.9" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">E</text>
-<text x="70.49" y="52.94" font-size="1.6" font-family="sans-serif" text-anchor="end" font-weight="normal" fill="#222">Q6</text>
+<text x="77.17" y="48.31" font-size="0.9" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">E</text>
+<text x="70.49" y="47.86" font-size="1.6" font-family="sans-serif" text-anchor="end" font-weight="normal" fill="#222">Q6</text>
 <line x1="69.55" y1="32.07" x2="72.09" y2="32.07" stroke="#555" stroke-width="0.45"/>
 <rect x="70.02" y="31.32" width="1.6" height="1.5" rx="0.4" fill="#efe3c4" stroke="#555" stroke-width="0.3"/>
-<text x="70.82" y="30.87" font-size="1.6" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">R1</text>
-<line x1="26.37" y1="49.85" x2="36.53" y2="49.85" stroke="#555" stroke-width="0.45"/>
-<rect x="28.91" y="49.1" width="5.08" height="1.5" rx="0.4" fill="#efe3c4" stroke="#555" stroke-width="0.3"/>
-<text x="31.45" y="48.65" font-size="1.6" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">R2</text>
-<line x1="39.07" y1="39.69" x2="36.53" y2="39.69" stroke="#555" stroke-width="0.45"/>
-<rect x="37" y="38.94" width="1.6" height="1.5" rx="0.4" fill="#efe3c4" stroke="#555" stroke-width="0.3"/>
-<text x="37.8" y="38.49" font-size="1.6" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">R3</text>
-<line x1="69.55" y1="47.31" x2="72.09" y2="47.31" stroke="#555" stroke-width="0.45"/>
-<rect x="70.02" y="46.56" width="1.6" height="1.5" rx="0.4" fill="#efe3c4" stroke="#555" stroke-width="0.3"/>
-<text x="70.82" y="46.11" font-size="1.6" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">R4</text>
-<line x1="64.47" y1="54.93" x2="74.63" y2="54.93" stroke="#555" stroke-width="0.45"/>
-<rect x="67.01" y="54.18" width="5.08" height="1.5" rx="0.4" fill="#efe3c4" stroke="#555" stroke-width="0.3"/>
-<text x="69.55" y="53.73" font-size="1.6" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">R5</text>
-<line x1="64.47" y1="52.39" x2="67.01" y2="52.39" stroke="#555" stroke-width="0.45"/>
-<rect x="64.94" y="51.64" width="1.6" height="1.5" rx="0.4" fill="#efe3c4" stroke="#555" stroke-width="0.3"/>
-<text x="65.74" y="51.19" font-size="1.6" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">R6</text>
-<line x1="67.01" y1="39.69" x2="64.47" y2="39.69" stroke="#555" stroke-width="0.45"/>
-<rect x="64.94" y="38.94" width="1.6" height="1.5" rx="0.4" fill="#efe3c4" stroke="#555" stroke-width="0.3"/>
-<text x="65.74" y="38.49" font-size="1.6" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">C2</text>
-<line x1="59.39" y1="34.61" x2="64.47" y2="34.61" stroke="#555" stroke-width="0.45"/>
-<rect x="60.66" y="33.86" width="2.54" height="1.5" rx="0.4" fill="#efe3c4" stroke="#555" stroke-width="0.3"/>
-<text x="61.93" y="33.41" font-size="1.6" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">J1</text>
+<text x="68.75" y="32.62" font-size="1.6" font-family="sans-serif" text-anchor="end" font-weight="normal" fill="#222">R1</text>
+<line x1="64.47" y1="34.61" x2="74.63" y2="34.61" stroke="#555" stroke-width="0.45"/>
+<rect x="67.01" y="33.86" width="5.08" height="1.5" rx="0.4" fill="#efe3c4" stroke="#555" stroke-width="0.3"/>
+<text x="69.55" y="37.01" font-size="1.6" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">R2</text>
+<line x1="64.47" y1="29.53" x2="67.01" y2="29.53" stroke="#555" stroke-width="0.45"/>
+<rect x="64.94" y="28.78" width="1.6" height="1.5" rx="0.4" fill="#efe3c4" stroke="#555" stroke-width="0.3"/>
+<text x="65.74" y="28.33" font-size="1.6" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">R3</text>
+<line x1="69.55" y1="49.85" x2="72.09" y2="49.85" stroke="#555" stroke-width="0.45"/>
+<rect x="70.02" y="49.1" width="1.6" height="1.5" rx="0.4" fill="#efe3c4" stroke="#555" stroke-width="0.3"/>
+<text x="70.82" y="52.25" font-size="1.6" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">R4</text>
+<line x1="28.91" y1="49.85" x2="39.07" y2="49.85" stroke="#555" stroke-width="0.45"/>
+<rect x="31.45" y="49.1" width="5.08" height="1.5" rx="0.4" fill="#efe3c4" stroke="#555" stroke-width="0.3"/>
+<text x="33.99" y="48.65" font-size="1.6" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">R5</text>
+<line x1="28.91" y1="52.39" x2="36.53" y2="52.39" stroke="#555" stroke-width="0.45"/>
+<rect x="30.81" y="51.64" width="3.81" height="1.5" rx="0.4" fill="#efe3c4" stroke="#555" stroke-width="0.3"/>
+<text x="32.72" y="54.79" font-size="1.6" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">R6</text>
+<line x1="64.47" y1="47.31" x2="67.01" y2="47.31" stroke="#555" stroke-width="0.45"/>
+<rect x="64.94" y="46.56" width="1.6" height="1.5" rx="0.4" fill="#efe3c4" stroke="#555" stroke-width="0.3"/>
+<text x="65.74" y="46.11" font-size="1.6" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">C2</text>
+<line x1="61.93" y1="54.93" x2="67.01" y2="54.93" stroke="#555" stroke-width="0.45"/>
+<rect x="63.2" y="54.18" width="2.54" height="1.5" rx="0.4" fill="#efe3c4" stroke="#555" stroke-width="0.3"/>
+<text x="64.47" y="53.73" font-size="1.6" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">J1</text>
 <line x1="59.39" y1="24.45" x2="59.39" y2="21.91" stroke="#555" stroke-width="0.45"/>
 <rect x="58.64" y="22.38" width="1.5" height="1.6" rx="0.4" fill="#efe3c4" stroke="#555" stroke-width="0.3"/>
 <text x="60.59" y="23.73" font-size="1.6" font-family="sans-serif" text-anchor="start" font-weight="normal" fill="#222">C1</text>
 <line x1="13.67" y1="29.53" x2="13.67" y2="24.45" stroke="#2e9b3e" stroke-width="0.9" stroke-linecap="round"/>
 <line x1="69.55" y1="29.53" x2="69.55" y2="24.45" stroke="#2e9b3e" stroke-width="0.9" stroke-linecap="round"/>
-<line x1="87.33" y1="47.31" x2="87.33" y2="39.69" stroke="#2e9b3e" stroke-width="0.9" stroke-linecap="round"/>
-<line x1="36.53" y1="29.53" x2="36.53" y2="21.91" stroke="#2e9b3e" stroke-width="0.9" stroke-linecap="round"/>
-<line x1="77.17" y1="29.53" x2="77.17" y2="21.91" stroke="#2e9b3e" stroke-width="0.9" stroke-linecap="round"/>
+<line x1="69.55" y1="47.31" x2="69.55" y2="39.69" stroke="#2e9b3e" stroke-width="0.9" stroke-linecap="round"/>
+<line x1="87.33" y1="57.47" x2="87.33" y2="65.09" stroke="#2e9b3e" stroke-width="0.9" stroke-linecap="round"/>
+<line x1="41.61" y1="24.45" x2="41.61" y2="29.53" stroke="#2e9b3e" stroke-width="0.9" stroke-linecap="round"/>
+<line x1="41.61" y1="39.69" x2="41.61" y2="47.31" stroke="#2e9b3e" stroke-width="0.9" stroke-linecap="round"/>
+<line x1="41.61" y1="57.47" x2="41.61" y2="65.09" stroke="#2e9b3e" stroke-width="0.9" stroke-linecap="round"/>
+<line x1="36.53" y1="57.47" x2="36.53" y2="62.55" stroke="#2e9b3e" stroke-width="0.9" stroke-linecap="round"/>
 <line x1="16.21" y1="29.53" x2="16.21" y2="21.91" stroke="#2e9b3e" stroke-width="0.9" stroke-linecap="round"/>
-<line x1="67.01" y1="57.47" x2="77.17" y2="57.47" stroke="#2e9b3e" stroke-width="0.9" stroke-linecap="round"/>
+<line x1="44.15" y1="39.69" x2="44.15" y2="47.31" stroke="#2e9b3e" stroke-width="0.45" stroke-linecap="round"/>
+<line x1="61.93" y1="49.85" x2="64.47" y2="49.85" stroke="#2e9b3e" stroke-width="0.9" stroke-linecap="round"/>
 <line x1="79.71" y1="34.61" x2="84.79" y2="34.61" stroke="#2e9b3e" stroke-width="0.9" stroke-linecap="round"/>
-<line x1="59.39" y1="29.53" x2="67.01" y2="29.53" stroke="#2e9b3e" stroke-width="0.9" stroke-linecap="round"/>
+<line x1="61.93" y1="47.31" x2="61.93" y2="37.15" stroke="#2e9b3e" stroke-width="0.9" stroke-linecap="round"/>
 <line x1="79.71" y1="52.39" x2="84.79" y2="52.39" stroke="#2e9b3e" stroke-width="0.9" stroke-linecap="round"/>
 <line x1="10" y1="76.5" x2="16" y2="76.5" stroke="#2e9b3e" stroke-width="0.6"/>
 <text x="17" y="77.2" font-size="2" font-family="sans-serif" text-anchor="start" font-weight="normal" fill="#222">top wire</text>
@@ -648,53 +658,59 @@
 <text x="10" y="87.9" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">ref  part             value    pins</text>
 <text x="10" y="91.3" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">Q1   bridge.q_hi_a    IRF4905  G J28  D J29  S J30</text>
 <text x="10" y="94.7" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">Q2   bridge.q_lo_a    IRFZ44N  G F28  D F27  S F26</text>
-<text x="10" y="98.1" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">Q3   bridge.q_drv_a   2N3904   C H24  B H25  E H26</text>
-<text x="10" y="101.5" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">Q4   bridge.q_hi_b    IRF4905  G A28  D A29  S A30</text>
-<text x="10" y="104.9" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">Q5   bridge.q_lo_b    IRFZ44N  G E28  D E27  S E26</text>
-<text x="10" y="108.3" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">Q6   bridge.q_drv_b   2N3904   C C24  B C25  E C26</text>
+<text x="10" y="98.1" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">Q3   bridge.q_drv_a   2N3904   C J24  B J25  E J26</text>
+<text x="10" y="101.5" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">Q4   bridge.q_hi_b    IRF4905  G E28  D E29  S E30</text>
+<text x="10" y="104.9" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">Q5   bridge.q_lo_b    IRFZ44N  G A28  D A27  S A26</text>
+<text x="10" y="108.3" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">Q6   bridge.q_drv_b   2N3904   C E24  B E25  E E26</text>
 <text x="10" y="111.7" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">R1   bridge.r_gate_a  470      1 I23  2 I24</text>
-<text x="10" y="115.1" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">R2   bridge.r_base_a  1k       1 D6  2 D10</text>
-<text x="10" y="118.5" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">R3   bridge.r_pd_a    10k      1 F11  2 F10</text>
-<text x="10" y="121.9" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">R4   bridge.r_gate_b  470      1 E23  2 E24</text>
-<text x="10" y="125.3" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">R5   bridge.r_base_b  1k       1 B21  2 B25</text>
-<text x="10" y="128.7" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">R6   bridge.r_pd_b    10k      1 C21  2 C22</text>
-<text x="10" y="132.1" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">C2   bridge.c_motor   100nF    1 F22  2 F21</text>
-<text x="10" y="135.5" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">J1   bridge.j_motor   Motor    1 H19  2 H21</text>
+<text x="10" y="115.1" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">R2   bridge.r_base_a  1k       1 H21  2 H25</text>
+<text x="10" y="118.5" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">R3   bridge.r_pd_a    10k      1 J21  2 J22</text>
+<text x="10" y="121.9" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">R4   bridge.r_gate_b  470      1 D23  2 D24</text>
+<text x="10" y="125.3" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">R5   bridge.r_base_b  1k       1 D7  2 D11</text>
+<text x="10" y="128.7" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">R6   bridge.r_pd_b    10k      1 C7  2 C10</text>
+<text x="10" y="132.1" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">C2   bridge.c_motor   100nF    1 E21  2 E22</text>
+<text x="10" y="135.5" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">J1   bridge.j_motor   Motor    1 B20  2 B22</text>
 <text x="10" y="138.9" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">C1   bridge.c_bulk    470uF    1 TP19  2 TN19</text>
 <text x="10" y="145.7" font-size="3" font-family="sans-serif" text-anchor="start" font-weight="bold" fill="#222">Wires</text>
 <text x="10" y="149.1" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">#   from  to    side          note</text>
 <text x="10" y="152.5" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">1   J1    TP1   top, heavy    +5V</text>
 <text x="10" y="155.9" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">2   J23   TP23  top, heavy    +5V</text>
-<text x="10" y="159.3" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">3   E30   F30   top, heavy    +5V</text>
-<text x="10" y="162.7" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">4   D23   F23   under, heavy  +5V</text>
+<text x="10" y="159.3" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">3   E23   F23   top, heavy    +5V</text>
+<text x="10" y="162.7" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">4   A30   BP30  top, heavy    +5V</text>
 <text x="10" y="166.1" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">5   H30   TP30  under, heavy  +5V</text>
-<text x="10" y="169.5" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">6   J10   TN10  top, heavy    GND</text>
-<text x="10" y="172.9" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">7   J26   TN26  top, heavy    GND</text>
-<text x="10" y="176.3" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">8   J2    TN2   top, heavy    GND</text>
-<text x="10" y="179.7" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">9   A22   A26   top, heavy    GND</text>
-<text x="10" y="183.1" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">10  B26   I26   under, heavy  GND</text>
-<text x="10" y="186.5" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">11  G11   C6    under         GPIO_GPIO4</text>
-<text x="10" y="189.9" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">12  A21   A7    under         GPIO_GPIO5</text>
-<text x="10" y="193.3" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">13  E10   I25   under         bridge_base_a</text>
-<text x="10" y="196.7" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">14  G24   H28   under         bridge_gate_a</text>
-<text x="10" y="200.1" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">15  D24   C28   under         bridge_gate_b</text>
-<text x="10" y="203.5" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">16  H27   H29   top, heavy    bridge_out_a</text>
-<text x="10" y="206.9" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">17  J19   J22   top, heavy    bridge_out_a</text>
-<text x="10" y="210.3" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">18  F19   F27   under, heavy  bridge_out_a</text>
-<text x="10" y="213.7" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">19  C27   C29   top, heavy    bridge_out_b</text>
-<text x="10" y="217.1" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">20  J21   E27   under, heavy  bridge_out_b</text>
-<text x="10" y="223.9" font-size="3" font-family="sans-serif" text-anchor="start" font-weight="bold" fill="#222">Nets</text>
-<text x="10" y="227.3" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">net            pins</text>
-<text x="10" y="230.7" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">+5V            M1 5V, Q1.S, Q4.S, R1.1, R4.1, C1.1</text>
-<text x="10" y="234.1" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">GND            M1 GND, Q2.S, Q3.E, Q5.S, Q6.E, R3.2, R6.2, C1.2</text>
-<text x="10" y="237.5" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">GPIO_GPIO4     M1 GPIO4, R2.1, R3.1</text>
-<text x="10" y="240.9" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">GPIO_GPIO5     M1 GPIO5, R5.1, R6.1</text>
-<text x="10" y="244.3" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">bridge_base_a  Q3.B, R2.2</text>
-<text x="10" y="247.7" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">bridge_base_b  Q6.B, R5.2</text>
-<text x="10" y="251.1" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">bridge_gate_a  Q1.G, Q2.G, Q3.C, R1.2</text>
-<text x="10" y="254.5" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">bridge_gate_b  Q4.G, Q5.G, Q6.C, R4.2</text>
-<text x="10" y="257.9" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">bridge_out_a   Q1.D, Q2.D, C2.1, J1.1</text>
-<text x="10" y="261.3" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">bridge_out_b   Q4.D, Q5.D, C2.2, J1.2</text>
-<text x="10" y="268.1" font-size="3" font-family="sans-serif" text-anchor="start" font-weight="bold" fill="#222">Check</text>
-<text x="10" y="271.5" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">Every net is one piece and no two nets touch.</text>
+<text x="10" y="169.5" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">6   TP12  J12   top, heavy    +5V</text>
+<text x="10" y="172.9" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">7   F12   E12   top, heavy    +5V</text>
+<text x="10" y="176.3" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">8   A12   BP12  top, heavy    +5V</text>
+<text x="10" y="179.7" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">9   A10   BN10  top, heavy    GND</text>
+<text x="10" y="183.1" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">10  J2    TN2   top, heavy    GND</text>
+<text x="10" y="186.5" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">11  C26   BN26  under, heavy  GND</text>
+<text x="10" y="189.9" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">12  I22   TN22  under, heavy  GND</text>
+<text x="10" y="193.3" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">13  I26   TN26  under, heavy  GND</text>
+<text x="10" y="196.7" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">14  D26   H26   under, heavy  GND</text>
+<text x="10" y="200.1" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">15  G21   G13   under         GPIO_GPIO4</text>
+<text x="10" y="203.5" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">16  F13   E13   top           GPIO_GPIO4</text>
+<text x="10" y="206.9" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">17  A13   A6    under         GPIO_GPIO4</text>
+<text x="10" y="210.3" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">18  C11   C25   under         bridge_base_b</text>
+<text x="10" y="213.7" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">19  G24   H28   under         bridge_gate_a</text>
+<text x="10" y="217.1" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">20  B24   C28   under         bridge_gate_b</text>
+<text x="10" y="220.5" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">21  D20   D21   top, heavy    bridge_out_a</text>
+<text x="10" y="223.9" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">22  H27   H29   top, heavy    bridge_out_a</text>
+<text x="10" y="227.3" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">23  E20   G20   top, heavy    bridge_out_a</text>
+<text x="10" y="230.7" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">24  F20   F27   under, heavy  bridge_out_a</text>
+<text x="10" y="234.1" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">25  C27   C29   top, heavy    bridge_out_b</text>
+<text x="10" y="237.5" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">26  D22   A27   under, heavy  bridge_out_b</text>
+<text x="10" y="244.3" font-size="3" font-family="sans-serif" text-anchor="start" font-weight="bold" fill="#222">Nets</text>
+<text x="10" y="247.7" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">net            pins</text>
+<text x="10" y="251.1" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">+5V            M1 5V, Q1.S, Q4.S, R1.1, R4.1, C1.1</text>
+<text x="10" y="254.5" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">GND            M1 GND, Q2.S, Q3.E, Q5.S, Q6.E, R3.2, R6.2, C1.2</text>
+<text x="10" y="257.9" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">GPIO_GPIO4     M1 GPIO4, R2.1, R3.1</text>
+<text x="10" y="261.3" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">GPIO_GPIO5     M1 GPIO5, R5.1, R6.1</text>
+<text x="10" y="264.7" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">bridge_base_a  Q3.B, R2.2</text>
+<text x="10" y="268.1" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">bridge_base_b  Q6.B, R5.2</text>
+<text x="10" y="271.5" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">bridge_gate_a  Q1.G, Q2.G, Q3.C, R1.2</text>
+<text x="10" y="274.9" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">bridge_gate_b  Q4.G, Q5.G, Q6.C, R4.2</text>
+<text x="10" y="278.3" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">bridge_out_a   Q1.D, Q2.D, C2.1, J1.1</text>
+<text x="10" y="281.7" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">bridge_out_b   Q4.D, Q5.D, C2.2, J1.2</text>
+<text x="10" y="288.5" font-size="3" font-family="sans-serif" text-anchor="start" font-weight="bold" fill="#222">Check</text>
+<text x="10" y="291.9" font-size="2.4" font-family="monospace" xml:space="preserve" text-anchor="start" font-weight="normal" fill="#222">Every net is one piece and no two nets touch.</text>
 </svg>

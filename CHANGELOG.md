@@ -48,6 +48,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `protoboard_layout` and `pin_protoboard_layout`. Auto-placement no
   longer adds a wire to a spare rail when a net is already joined, so a
   pinned layout places to itself. The fourth step of #478.
+- **Tidier protoboard layouts.** Auto-wiring routes along rows and
+  columns, turning on empty strips (twice to cross the channel) before
+  it takes a diagonal; wires no longer lie along each other or pass over
+  a mounting hole; and parts prefer spots a straight wire can reach.
+  Across the bundled examples on both Perma-Proto boards, diagonal wires
+  drop from 40 to 21, overlapping pairs from 20 to 0 and crossings from
+  42 to 20, for about a quarter more wires. Part labels on the sheet move
+  to the first side clear of other parts and labels.
 
 ### Changed
 

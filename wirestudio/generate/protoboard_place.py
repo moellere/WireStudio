@@ -33,6 +33,7 @@ _BULK = [
 ]
 _PIN_NUMBER = re.compile(r"^(?:Pin_)?(\d+)$")
 _TOP_MAX_MM = 15.0
+_UNALIGNED = 2.0  # placement cost of a strip no straight wire reaches its net from
 
 
 def lead_offsets(footprint: str | None, n: int) -> list[tuple[int, ...]]:
@@ -99,6 +100,7 @@ class _Board:
         self.wire_end: set[str] = set()
         self.blocked: set[str] = set()
         self.points: dict[str, list[tuple[float, float]]] = {}
+        self.segments: list[tuple[str, str]] = []
         self._xy = {h: profile.hole_xy(h) for h in profile.holes()}
         self._node = {h: profile.node(h) for h in profile.holes()}
         self._parse = {h: profile.parse_hole(h) for h in profile.holes()}
@@ -211,6 +213,7 @@ def complete(design: Design, library: Library) -> tuple[Protoboard, list[DesignW
             continue
         board.join(a, b)
         board.wire_end.update(w.holes)
+        board.segments.append((w.holes[0], w.holes[1]))
 
     net_of: dict[tuple[str, str], str] = {}
     pin_count: dict[str, int] = {}
@@ -356,9 +359,12 @@ def _cost(board: _Board, cells: list[str], tags: list[str]) -> float | None:
         if have != tag:
             cost += 1.0 if board.points.get(tag) else 0.2
         pts = board.points.get(tag)
-        if pts:
-            x, y = board.xy(hole)
-            cost += 0.2 * min(math.dist((x, y), q) for q in pts)
+        if pts and have != tag:
+            x, _ = board.xy(hole)
+            ys = {round(board.xy(h)[1], 2) for h in board.holes_of[node]}
+            cost += 0.2 * min(abs(x - qx) + min(abs(y - qy) for y in ys) for qx, qy in pts)
+            if not any(abs(x - qx) < 0.01 or round(qy, 2) in ys for qx, qy in pts):
+                cost += _UNALIGNED
     return cost
 
 
@@ -430,7 +436,7 @@ def _commit(board: _Board, p: _Part, holes: list[str]) -> None:
 
 def _wire(board: _Board, nets: list[str], heavy_tags: set[str]) -> list[ProtoWire]:
     """Join each net's pieces: Kruskal over the pieces, each edge the
-    shortest wire between free holes, with the net's rails tried in every
+    cheapest route between them, with the net's rails tried in every
     combination and the cheapest kept."""
     wires: list[ProtoWire] = []
     for net in nets:
@@ -438,26 +444,31 @@ def _wire(board: _Board, nets: list[str], heavy_tags: set[str]) -> list[ProtoWir
         rails = sorted({board.uf.find(r) for r in board.rails if board.tag_of(r) == net} - set(pieces))
         if not pieces:
             continue
+        cache: dict[tuple[str, str], float] = {}
         best = None
         for k in range(len(rails) + 1):
             for extra in combinations(rails, k):
                 nodes = pieces + list(extra)
-                cost = _mst_cost(board, nodes) if len(nodes) > 1 else 0.0
+                cost = _mst_cost(board, nodes, cache) if len(nodes) > 1 else 0.0
                 if best is None or cost < best[0] - 1e-6:
                     best = (cost, nodes)
-        for a, b in _mst_edges(board, best[1]):
+        for a, b in _mst_edges(board, best[1], cache):
             a, b = board.uf.find(a), board.uf.find(b)
             if a == b:
                 continue
-            pair = _hole_pair(board, a, b)
-            if pair is None:
+            route = _route(board, a, b)
+            if route is None:
                 continue
-            ha, hb = pair
-            board.wire_end.update(pair)
-            board.join(a, b)
-            rail_link = all(board.parse(h)[0] in board.rails for h in pair)
-            wires.append(ProtoWire(holes=[ha, hb], side=_side(board, ha, hb),
-                                   heavy=rail_link or net in heavy_tags, note=net))
+            for ha, hb in route[1]:
+                for h in (ha, hb):
+                    board.wire_end.add(h)
+                    if board.tag_of(board.node(h)) is None:
+                        board.claim(board.node(h), net)
+                board.join(board.node(ha), board.node(hb))
+                board.segments.append((ha, hb))
+                rail_link = all(board.parse(h)[0] in board.rails for h in (ha, hb))
+                wires.append(ProtoWire(holes=[ha, hb], side=_side(board, ha, hb),
+                                       heavy=rail_link or net in heavy_tags, note=net))
     return wires
 
 
@@ -465,38 +476,169 @@ def _members(board: _Board, root: str) -> list[str]:
     return [n for n in board.holes_of if board.uf.find(n) == root]
 
 
-def _free_holes(board: _Board, root: str) -> list[str]:
+def _end_holes(board: _Board, root: str) -> dict[str, float]:
+    """Holes a wire into this piece can use, with a penalty for sharing a
+    hole with a lead when no free one is left."""
     holes = [h for n in _members(board, root) for h in board.holes_of[n]]
-    free = [h for h in holes if board.free(h)]
-    return free or [h for h in holes if h not in board.blocked and h not in board.wire_end]
+    free = {h: 0.0 for h in holes if board.free(h)}
+    return free or {h: 5.0 for h in holes if h not in board.blocked and h not in board.wire_end}
 
 
-def _hole_pair(board: _Board, a: str, b: str) -> tuple[str, str] | None:
+_WIRE = 2.0  # each wire costs this much on top of its length
+_DIAGONAL = 20.0
+_VIA = 1.0
+_OVERLAP = 25.0
+
+
+def _over_mount(board: _Board, ha: str, hb: str) -> bool:
+    """Whether a wire would pass over a mounting hole, where the screw goes."""
+    (xa, ya), (xb, yb) = board.xy(ha), board.xy(hb)
+    for mh in board.profile.mount_holes:
+        r = (mh.diameter_mm or 3.2) / 2 + 0.5
+        dx, dy = xb - xa, yb - ya
+        t = max(0.0, min(1.0, ((mh.x_mm - xa) * dx + (mh.y_mm - ya) * dy) / (dx * dx + dy * dy or 1)))
+        if math.dist((xa + t * dx, ya + t * dy), (mh.x_mm, mh.y_mm)) < r:
+            return True
+    return False
+
+
+def _overlaps(board: _Board, ha: str, hb: str) -> bool:
+    """Whether a straight wire would lie along part of one already placed."""
+    (xa, ya), (xb, yb) = board.xy(ha), board.xy(hb)
+    for h1, h2 in board.segments:
+        (x1, y1), (x2, y2) = board.xy(h1), board.xy(h2)
+        if abs(ya - yb) < 0.01 and abs(y1 - y2) < 0.01 and abs(ya - y1) < 0.01:
+            lo, hi = max(min(xa, xb), min(x1, x2)), min(max(xa, xb), max(x1, x2))
+        elif abs(xa - xb) < 0.01 and abs(x1 - x2) < 0.01 and abs(xa - x1) < 0.01:
+            lo, hi = max(min(ya, yb), min(y1, y2)), min(max(ya, yb), max(y1, y2))
+        else:
+            continue
+        if hi - lo > 0.01:
+            return True
+    return False
+
+
+def _aligned(board: _Board, ha: str, hb: str) -> bool:
+    (xa, ya), (xb, yb) = board.xy(ha), board.xy(hb)
+    return abs(xa - xb) < 0.01 or abs(ya - yb) < 0.01
+
+
+def _length(board: _Board, ha: str, hb: str) -> float:
+    (xa, ya), (xb, yb) = board.xy(ha), board.xy(hb)
+    return abs(xa - xb) + abs(ya - yb)
+
+
+def _route(board: _Board, a: str, b: str) -> tuple[float, list[tuple[str, str]]] | None:
+    """The cheapest way to join two pieces: one straight wire along a row or
+    column; two, turning on an empty strip; or, failing both, a diagonal."""
+    ends_a, ends_b = _end_holes(board, a), _end_holes(board, b)
     best = None
-    for ha in _free_holes(board, a):
-        xa, ya = board.xy(ha)
-        for hb in _free_holes(board, b):
-            xb, yb = board.xy(hb)
-            d = abs(xa - xb) + abs(ya - yb) + (0 if board.free(ha) else 5) + (0 if board.free(hb) else 5)
-            if best is None or d < best[0]:
-                best = (d, (ha, hb))
-    return best[1] if best else None
+    for ha, pa in ends_a.items():
+        for hb, pb in ends_b.items():
+            if _over_mount(board, ha, hb):
+                continue
+            cost = _length(board, ha, hb) + _WIRE + pa + pb
+            if not _aligned(board, ha, hb):
+                cost += _DIAGONAL
+            elif _overlaps(board, ha, hb):
+                cost += _OVERLAP
+            if best is None or cost < best[0]:
+                best = (cost, [(ha, hb)])
+
+    def index(ends: dict[str, float]) -> tuple[dict, dict]:
+        by_x: dict[float, list] = {}
+        by_y: dict[float, list] = {}
+        for h, p in ends.items():
+            x, y = board.xy(h)
+            by_x.setdefault(round(x, 2), []).append((y, p, h))
+            by_y.setdefault(round(y, 2), []).append((x, p, h))
+        return by_x, by_y
+
+    idx = {id(ends_a): index(ends_a), id(ends_b): index(ends_b)}
+    memo: dict[tuple[int, str], tuple[float, str] | None] = {}
+
+    def nearest(ends: dict[str, float], hole: str) -> tuple[float, str] | None:
+        key = (id(ends), hole)
+        if key not in memo:
+            by_x, by_y = idx[id(ends)]
+            x, y = board.xy(hole)
+            options = [(abs(y - y2) + p, h) for y2, p, h in by_x.get(round(x, 2), ())]
+            options += [(abs(x - x2) + p, h) for x2, p, h in by_y.get(round(y, 2), ())]
+            options = [(c + (_OVERLAP if _overlaps(board, h, hole) else 0), h) for c, h in options
+                       if not _over_mount(board, h, hole)]
+            memo[key] = min(options, default=None)
+        return memo[key]
+
+    for node, holes in board.holes_of.items():
+        if node in board.rails or node in board.live or board.uf.find(node) != node:
+            continue
+        free = [h for h in holes if board.free(h)]
+        if len(free) < 2:
+            continue
+        for h1 in free:
+            na = nearest(ends_a, h1)
+            if na is None or (best is not None and best[0] <= na[0] + 2 * _WIRE + _VIA):
+                continue
+            for h2 in free:
+                if h2 == h1:
+                    continue
+                nb = nearest(ends_b, h2)
+                if nb is None:
+                    continue
+                cost = na[0] + nb[0] + 2 * _WIRE + _VIA
+                if best is None or cost < best[0]:
+                    best = (cost, [(na[1], h1), (h2, nb[1])])
+
+    # Across the channel: along a row to an empty strip, over to the empty
+    # strip opposite it, then along a row to the other piece.
+    by_col: dict[float, list[list[str]]] = {}
+    for node, holes in board.holes_of.items():
+        if node in board.rails or node in board.live or board.uf.find(node) != node:
+            continue
+        free = [h for h in holes if board.free(h)]
+        if len(free) >= 2 and len({round(board.xy(h)[0], 2) for h in free}) == 1:
+            by_col.setdefault(round(board.xy(free[0])[0], 2), []).append(free)
+    for strips in by_col.values():
+        for n1, n2 in combinations(strips, 2):
+            for first, second in ((n1, n2), (n2, n1)):
+                legs = []
+                for h_in in first:
+                    na = nearest(ends_a, h_in)
+                    if na is None:
+                        continue
+                    for h_out in second:
+                        nb = nearest(ends_b, h_out)
+                        if nb is None:
+                            continue
+                        h1 = min((h for h in first if h != h_in), key=lambda h: _length(board, h, h_out))
+                        h2 = min((h for h in second if h != h_out), key=lambda h: _length(board, h, h1))
+                        cost = na[0] + nb[0] + _length(board, h1, h2) + 3 * _WIRE + 2 * _VIA
+                        if _over_mount(board, h1, h2):
+                            continue
+                        if _overlaps(board, h1, h2):
+                            cost += _OVERLAP
+                        legs.append((cost, [(na[1], h_in), (h1, h2), (h_out, nb[1])]))
+                if legs:
+                    leg = min(legs)
+                    if best is None or leg[0] < best[0]:
+                        best = leg
+    return best
 
 
-def _mst_cost(board: _Board, nodes: list[str]) -> float:
-    return sum(_edge_cost(board, a, b) for a, b in _mst_edges(board, nodes))
+def _mst_cost(board: _Board, nodes: list[str], cache: dict) -> float:
+    return sum(_edge_cost(board, a, b, cache) for a, b in _mst_edges(board, nodes, cache))
 
 
-def _edge_cost(board: _Board, a: str, b: str) -> float:
-    pair = _hole_pair(board, a, b)
-    if pair is None:
-        return 1e6
-    (xa, ya), (xb, yb) = (board.xy(h) for h in pair)
-    return abs(xa - xb) + abs(ya - yb) + 2.0
+def _edge_cost(board: _Board, a: str, b: str, cache: dict) -> float:
+    key = (a, b) if a < b else (b, a)
+    if key not in cache:
+        route = _route(board, a, b)
+        cache[key] = 1e6 if route is None else route[0]
+    return cache[key]
 
 
-def _mst_edges(board: _Board, nodes: list[str]) -> list[tuple[str, str]]:
-    edges = sorted((_edge_cost(board, a, b), a, b) for a, b in combinations(nodes, 2))
+def _mst_edges(board: _Board, nodes: list[str], cache: dict) -> list[tuple[str, str]]:
+    edges = sorted((_edge_cost(board, a, b, cache), a, b) for a, b in combinations(nodes, 2))
     uf = gen._Groups()
     out = []
     for _, a, b in edges:

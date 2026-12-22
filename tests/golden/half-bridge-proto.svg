@@ -566,7 +566,7 @@
 <text x="54.31" y="35.95" font-size="1.6" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">R1</text>
 <line x1="44.15" y1="49.85" x2="49.23" y2="49.85" stroke="#555" stroke-width="0.45"/>
 <rect x="45.42" y="49.1" width="2.54" height="1.5" rx="0.4" fill="#efe3c4" stroke="#555" stroke-width="0.3"/>
-<text x="46.69" y="48.65" font-size="1.6" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">R2</text>
+<text x="43.35" y="50.4" font-size="1.6" font-family="sans-serif" text-anchor="end" font-weight="normal" fill="#222">R2</text>
 <line x1="44.15" y1="47.31" x2="46.69" y2="47.31" stroke="#555" stroke-width="0.45"/>
 <rect x="44.62" y="46.56" width="1.6" height="1.5" rx="0.4" fill="#efe3c4" stroke="#555" stroke-width="0.3"/>
 <text x="45.42" y="46.11" font-size="1.6" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">R3</text>
@@ -599,7 +599,7 @@
 <text x="72.09" y="35.95" font-size="1.6" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">R4</text>
 <line x1="61.93" y1="49.85" x2="67.01" y2="49.85" stroke="#555" stroke-width="0.45"/>
 <rect x="63.2" y="49.1" width="2.54" height="1.5" rx="0.4" fill="#efe3c4" stroke="#555" stroke-width="0.3"/>
-<text x="64.47" y="48.65" font-size="1.6" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">R5</text>
+<text x="61.13" y="50.4" font-size="1.6" font-family="sans-serif" text-anchor="end" font-weight="normal" fill="#222">R5</text>
 <line x1="61.93" y1="47.31" x2="64.47" y2="47.31" stroke="#555" stroke-width="0.45"/>
 <rect x="62.4" y="46.56" width="1.6" height="1.5" rx="0.4" fill="#efe3c4" stroke="#555" stroke-width="0.3"/>
 <text x="63.2" y="46.11" font-size="1.6" font-family="sans-serif" text-anchor="middle" font-weight="normal" fill="#222">R6</text>

@@ -267,6 +267,10 @@ Whatever the block does not pin is placed by the generator on every run
 and never stored: the module first (each pin on a strip of its own, USB
 end at a board edge), then each through-hole part along a row, then the
 wires that join each net's strips, using a rail where that is shorter.
+Wires run along a row or a column: where no straight wire reaches, the
+route turns on an empty strip (two turns to cross the channel), and a
+diagonal is the last resort. A wire never lies along another one or
+passes over a mounting hole.
 A part's leads go on in the order its subcircuit lists its pins, or in
 pin-number order for a header; a part with neither (a chip symbol named
 by function, such as the DS18B20) or with an SMD footprint is listed as
