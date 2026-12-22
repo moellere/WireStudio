@@ -8,9 +8,9 @@ url: https://gikfun.com/collections/pcb-board/products/gikfun-solder-able-breadb
 # silkscreen. Each rail stops one column short of each end (columns 2-29).
 # The drawing gives the outline, the channel and 41.90 mm between the inner
 # top rail and the upper bottom rail; the rest is scaled from it (about
-# +/-0.5 mm) and centred, not measured on a board. Rail polarity is read
-# from the drawing's small marks: top outer -, top inner +, bottom upper -,
-# bottom lower +; check the silkscreen before trusting it. Each mounting
+# +/-0.5 mm) and centred, not measured on a board. Rail polarity, from the
+# silkscreen and checked on a board: top outer -, top inner +, bottom
+# upper -, bottom lower +. Each mounting
 # hole is tied by a short trace to a lone pad beside the rails, which this
 # profile leaves out.
 outline: {length_mm: 94.1, width_mm: 63.5}

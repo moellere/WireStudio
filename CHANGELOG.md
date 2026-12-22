@@ -58,7 +58,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   to the first side clear of other parts and labels.
 - **Gikfun solder-able breadboard profile** (`gikfun-gk1007`), scaled
   from Gikfun's dimension drawing: 94.1 x 63.5 mm, 30 columns, rows `a`-`j`,
-  rails on columns 2-29, corner mounting holes. Rails can now stop short
+  rails on columns 2-29, corner mounting holes; rail polarity checked on a
+  board. Rails can now stop short
   of the board's ends (`first_column`, `last_column`). The fifth step of
   #478.
 
