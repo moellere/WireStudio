@@ -796,11 +796,14 @@ class ProtoRow(_Strict):
 
 
 class ProtoRail(_Strict):
-    """A power rail running the board's length, one hole per column. `name`
+    """A power rail running the board's length, one hole per column from
+    `first_column` to `last_column` (the last column when unset). `name`
     prefixes its hole labels (TP16); `polarity` is what the silkscreen marks."""
     name: str
     y_mm: float
     polarity: Literal["+", "-"]
+    first_column: int = Field(default=1, ge=1)
+    last_column: Optional[int] = Field(default=None, ge=1)
 
 
 class ProtoOutline(_Strict):
@@ -821,8 +824,8 @@ class LibraryProtoboard(_Strict):
     """A solderable protoboard: its holes and which of them are joined.
 
     Coordinates are millimetres from the board's top-left corner, component
-    side up, with column 1 on the left. Every row and rail has one hole per
-    column. Holes are named as the silkscreen names them: row label plus
+    side up, with column 1 on the left. Every row has one hole per column;
+    a rail may stop short of the ends. Holes are named as the silkscreen names them: row label plus
     column (`J16`), or rail name plus column (`TP30`). `strips` lists the
     groups of rows joined within one column; a row in no strip is a lone
     pad, as on perfboard."""
@@ -859,6 +862,9 @@ class LibraryProtoboard(_Strict):
                 if name in seen:
                     raise ValueError(f"row {name!r} is in two strips")
                 seen.add(name)
+        for rail in self.rails:
+            if not rail.first_column <= (rail.last_column or self.columns) <= self.columns:
+                raise ValueError(f"rail {rail.name!r} columns must run within 1-{self.columns}")
         last_x = self.first_column_x_mm + (self.columns - 1) * self.pitch_mm
         ys = [r.y_mm for r in self.rows] + [r.y_mm for r in self.rails]
         if self.first_column_x_mm <= 0 or last_x >= self.outline.length_mm \
@@ -877,13 +883,24 @@ class LibraryProtoboard(_Strict):
         label, column = m.group(1), int(m.group(2))
         if label not in {r.name for r in self.rows} | {r.name for r in self.rails}:
             raise ValueError(f"{self.id} has no row or rail {label!r}")
-        if not 1 <= column <= self.columns:
-            raise ValueError(f"{self.id} has columns 1-{self.columns}, not {column}")
+        lo, hi = self.columns_of(label)
+        if not lo <= column <= hi:
+            raise ValueError(f"{self.id} {label} has columns {lo}-{hi}, not {column}")
         return label, column
 
+    def columns_of(self, label: str) -> tuple[int, int]:
+        """First and last column a row or rail has holes in."""
+        rail = next((r for r in self.rails if r.name == label), None)
+        if rail is None:
+            return 1, self.columns
+        return rail.first_column, rail.last_column or self.columns
+
     def holes(self) -> list[str]:
-        return [f"{label}{c}" for label in [r.name for r in self.rails] + [r.name for r in self.rows]
-                for c in range(1, self.columns + 1)]
+        out = []
+        for label in [r.name for r in self.rails] + [r.name for r in self.rows]:
+            lo, hi = self.columns_of(label)
+            out += [f"{label}{c}" for c in range(lo, hi + 1)]
+        return out
 
     def hole_xy(self, hole: str) -> tuple[float, float]:
         label, column = self.parse_hole(hole)

@@ -56,6 +56,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   drop from 40 to 21, overlapping pairs from 20 to 0 and crossings from
   42 to 20, for about a quarter more wires. Part labels on the sheet move
   to the first side clear of other parts and labels.
+- **Gikfun solder-able breadboard profile** (`gikfun-gk1007`), scaled
+  from Gikfun's dimension drawing: 94.1 x 63.5 mm, 30 columns, rows `a`-`j`,
+  rails on columns 2-29, corner mounting holes. Rails can now stop short
+  of the board's ends (`first_column`, `last_column`). The fifth step of
+  #478.
 
 ### Changed
 

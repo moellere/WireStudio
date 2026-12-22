@@ -244,12 +244,14 @@ top-left corner, component side up, column 1 on the left. Holes are
 named as the silkscreen names them: row plus column (`J16`), or rail plus
 column (`TP30`). `node(hole)` gives the copper a hole is on, so two holes
 connect when their nodes match. A row in no strip is a lone pad, as on
-perfboard. These are the boards the protoboard layout
+perfboard. A rail that stops short of the board's ends gives its
+`first_column` and `last_column`. These are the boards the protoboard layout
 ([#478](https://github.com/moellere/WireStudio/issues/478)) places a
 design on.
 
 - `adafruit-perma-proto-half` — Adafruit Perma-Proto half-sized (1609): 30 columns, 5-hole strips either side of the channel, four rails
 - `adafruit-perma-proto-full` — Adafruit Perma-Proto full-sized (1606): 60 columns, same layout; rail splits and mounting-hole positions not checked on a board
+- `gikfun-gk1007` — Gikfun solder-able breadboard (GK1007): 30 columns, rows `a`-`j` as on its silkscreen, rails on columns 2-29, corner mounting holes; scaled from Gikfun's dimension drawing, rail polarity not checked on a board
 
 A design places itself on one in its `protoboard` block (see
 [design-schema.md](design-schema.md)): the dev board by the hole under

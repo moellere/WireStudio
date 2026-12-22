@@ -259,7 +259,7 @@ def complete(design: Design, library: Library) -> tuple[Protoboard, list[DesignW
         if tag and board.tag_of(rail.name) is None:
             board.tag[board.uf.find(rail.name)] = tag
             board.points.setdefault(tag, []).extend(
-                board.xy(f"{rail.name}{c}") for c in (1, profile.columns))
+                board.xy(f"{rail.name}{c}") for c in profile.columns_of(rail.name))
 
     comps = {c.id: c for c in design.components}
     pinned_keys = {p.part for p in spec.parts}
@@ -382,7 +382,7 @@ def _rail_spot(board: _Board, p: _Part, ground: str, plus: str) -> list[str] | N
             continue
         for col in range(1, profile.columns + 1):
             ha, hb = f"{a.name}{col}", f"{b.name}{col}"
-            if not (board.free(ha) and board.free(hb)):
+            if ha not in board._xy or hb not in board._xy or not (board.free(ha) and board.free(hb)):
                 continue
             if any(h in board.used or h in board.blocked for h in _body(board, [ha, hb], p.clearance)):
                 continue
@@ -409,7 +409,7 @@ def _body(board: _Board, cells: list[str], clearance: tuple[int, int]) -> set[st
             continue
         for c in range(max(1, lo_c), min(profile.columns, hi_c) + 1):
             hole = f"{line.name}{c}"
-            if hole not in cells:
+            if hole not in cells and hole in board._xy:
                 out.add(hole)
     return out
 

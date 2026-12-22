@@ -57,7 +57,8 @@ def _hole_at(profile: LibraryProtoboard, x: float, y: float) -> str | None:
     if abs(profile.first_column_x_mm + (column - 1) * profile.pitch_mm - x) > _SNAP_MM:
         return None
     for row in [*profile.rows, *profile.rails]:
-        if abs(row.y_mm - y) <= _SNAP_MM:
+        lo, hi = profile.columns_of(row.name)
+        if abs(row.y_mm - y) <= _SNAP_MM and lo <= column <= hi:
             return f"{row.name}{column}"
     return None
 
@@ -415,7 +416,9 @@ def render_svg(design: Design, library: Library) -> str:
     for rail in profile.rails:
         colour = "#d9534f" if rail.polarity == "+" else "#3a6fd8"
         y = oy + rail.y_mm
-        svg.append(f'<line x1="{_f(first_x - 1.6)}" y1="{_f(y)}" x2="{_f(last_x + 1.6)}" y2="{_f(y)}" '
+        lo, hi = profile.columns_of(rail.name)
+        x0, x1 = first_x + (lo - 1) * profile.pitch_mm, first_x + (hi - 1) * profile.pitch_mm
+        svg.append(f'<line x1="{_f(x0 - 1.6)}" y1="{_f(y)}" x2="{_f(x1 + 1.6)}" y2="{_f(y)}" '
                    f'stroke="{colour}" stroke-width="1.6" stroke-opacity="0.35"/>')
         svg.append(_text(ox - 1.0, y + 0.6, f"{rail.name} {rail.polarity}", 1.8, "end", colour))
 

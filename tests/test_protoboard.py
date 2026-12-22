@@ -31,9 +31,10 @@ def _half(**changes) -> dict:
 
 def test_bundled_protoboards_load(lib):
     boards = {b.id: b for b in lib.list_protoboards()}
-    assert set(boards) == {"adafruit-perma-proto-half", "adafruit-perma-proto-full"}
+    assert set(boards) == {"adafruit-perma-proto-half", "adafruit-perma-proto-full", "gikfun-gk1007"}
     assert len(boards["adafruit-perma-proto-half"].holes()) == 14 * 30
     assert len(boards["adafruit-perma-proto-full"].holes()) == 14 * 60
+    assert len(boards["gikfun-gk1007"].holes()) == 10 * 30 + 4 * 28
 
 
 @pytest.mark.parametrize("board_id", ["adafruit-perma-proto-half", "adafruit-perma-proto-full"])
@@ -48,7 +49,20 @@ def test_perma_proto_strips_and_rails(lib, board_id):
         ("TN", "-"), ("TP", "+"), ("BN", "-"), ("BP", "+")]
 
 
-@pytest.mark.parametrize("board_id", ["adafruit-perma-proto-half", "adafruit-perma-proto-full"])
+def test_gikfun_rails_stop_short_of_the_ends(lib):
+    b = lib.protoboard("gikfun-gk1007")
+    assert b.node("j16") == b.node("f16") == "16j-f"
+    assert b.node("f16") != b.node("e16")
+    assert b.columns_of("TP") == (2, 29) and b.columns_of("a") == (1, 30)
+    assert b.node("TP2") == b.node("TP29") == "TP"
+    with pytest.raises(ValueError, match="TP has columns 2-29"):
+        b.hole_xy("TP1")
+    # The 41.90 mm the drawing gives between the inner top rail and the upper bottom rail.
+    assert b.hole_xy("BN2")[1] - b.hole_xy("TP2")[1] == pytest.approx(41.9)
+    assert b.hole_xy("e1")[1] - b.hole_xy("f1")[1] == pytest.approx(7.62)
+
+
+@pytest.mark.parametrize("board_id", ["adafruit-perma-proto-half", "adafruit-perma-proto-full", "gikfun-gk1007"])
 def test_mount_holes_sit_clear_of_every_hole(lib, board_id):
     b = lib.protoboard(board_id)
     for h in b.mount_holes:
@@ -94,6 +108,9 @@ def test_a_row_in_no_strip_is_a_lone_pad():
     ({"rails": [{"name": "T1", "y_mm": 3.9, "polarity": "-"}]}, "letters only"),
     ({"columns": 40}, "outside the outline"),
     ({"mount_holes": [{"x_mm": 90, "y_mm": 25.5}]}, "outside the outline"),
+    ({"rails": [{"name": "TN", "y_mm": 3.9, "polarity": "-", "first_column": 20, "last_column": 10}]},
+     "must run within"),
+    ({"rails": [{"name": "TN", "y_mm": 3.9, "polarity": "-", "last_column": 31}]}, "must run within"),
 ])
 def test_profile_validation(changes, message):
     with pytest.raises(ValidationError, match=message):
@@ -385,7 +402,7 @@ def _wire_overlaps(profile, wires) -> list[tuple[str, ...]]:
     return out
 
 
-@pytest.mark.parametrize("board", ["adafruit-perma-proto-half", "adafruit-perma-proto-full"])
+@pytest.mark.parametrize("board", ["adafruit-perma-proto-half", "adafruit-perma-proto-full", "gikfun-gk1007"])
 def test_auto_placement_passes_its_own_check_on_every_example(board):
     from wirestudio.generate.protoboard_gen import check_protoboard, with_placement
     from wirestudio.migrate import load_design
@@ -475,7 +492,7 @@ def test_protoboard_api():
 
     client = TestClient(create_app())
     ids = {p["id"] for p in client.get("/library/protoboards").json()}
-    assert ids == {"adafruit-perma-proto-half", "adafruit-perma-proto-full"}
+    assert ids == {"adafruit-perma-proto-half", "adafruit-perma-proto-full", "gikfun-gk1007"}
     design = _auto_design()
     r = client.post("/design/protoboard", json=design)
     assert r.status_code == 200
