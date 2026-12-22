@@ -7,6 +7,62 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Protoboard profiles.** A new library kind,
+  `wirestudio/library/protoboards/`, describes a solderable protoboard:
+  hole grid, strips, rails with their silkscreen polarity, and mounting
+  holes, with holes named as the silkscreen names them (`J16`, `TP30`).
+  `adafruit-perma-proto-half` (1609) and `adafruit-perma-proto-full`
+  (1606) ship first. The first step of the protoboard layout (#478).
+- **Board `header_layout`.** A board's physical header rows, pin order
+  and row spacing, for placing it on a protoboard. `board_check` checks
+  it against the board's pins and its `kicad.pin_map`.
+  `esp32-s3-supermini` carries one.
+- **Protoboard placement, check and build sheet.** A design's optional
+  `protoboard` block names a profile and pins the dev board (by its
+  first header pin and USB direction), each part (pin to hole) and each
+  wire (top or solder side). `/design/validate` and the agent's validate
+  tool check it against the netlist: a net in pieces, two nets joined
+  (an unused module pin counts as its own net), a rail carrying the
+  wrong polarity, a hole used twice, a part under the module, a covered
+  mounting hole on an unsocketed module. `python -m
+  wirestudio.generate.protoboard_gen design.json` renders a 1:1 SVG
+  sheet with the parts, wires and nets tables. The second step of #478.
+- **Protoboard auto-placement.** Whatever `design.protoboard` does not
+  pin is placed and wired on every run: the module where each of its
+  pins owns a strip and its USB end meets a board edge, then each
+  through-hole part along a row (headers, terminal blocks, TO-220, TO-92,
+  axial, radial and disc parts), kept clear of other bodies, sharing
+  strips with its nets where it can, then a minimum spanning tree of
+  wires per net that takes a rail where that is shorter. Parts the
+  library gives no lead order or lead pattern for (bare chips, DIPs)
+  are listed at info level. `auto_place: false` checks a hand layout as
+  it stands. The third step of #478.
+- **Protoboard in the Studio, API, MCP and agent.** The Inspector picks
+  a protoboard profile and toggles auto-placement; the Protoboard dialog
+  shows the 1:1 build sheet with its check findings, downloads the SVG,
+  and pins the generated layout into the design. `GET
+  /library/protoboards` and `POST /design/protoboard` back it, and the
+  MCP server and agent gain `list_protoboards`, `set_protoboard`,
+  `protoboard_layout` and `pin_protoboard_layout`. Auto-placement no
+  longer adds a wire to a spare rail when a net is already joined, so a
+  pinned layout places to itself. The fourth step of #478.
+- **Tidier protoboard layouts.** Auto-wiring routes along rows and
+  columns, turning on empty strips (twice to cross the channel) before
+  it takes a diagonal; wires no longer lie along each other or pass over
+  a mounting hole; and parts prefer spots a straight wire can reach.
+  Across the bundled examples on both Perma-Proto boards, diagonal wires
+  drop from 40 to 21, overlapping pairs from 20 to 0 and crossings from
+  42 to 20, for about a quarter more wires. Part labels on the sheet move
+  to the first side clear of other parts and labels.
+- **Gikfun solder-able breadboard profile** (`gikfun-gk1007`), scaled
+  from Gikfun's dimension drawing: 94.1 x 63.5 mm, 30 columns, rows `a`-`j`,
+  rails on columns 2-29, corner mounting holes; rail polarity checked on a
+  board. Rails can now stop short
+  of the board's ends (`first_column`, `last_column`). The fifth step of
+  #478.
+
 ### Changed
 
 - **README links the HardwareMCP listing** with its badge.

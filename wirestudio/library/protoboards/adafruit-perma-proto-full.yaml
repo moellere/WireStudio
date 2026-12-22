@@ -1,0 +1,38 @@
+id: adafruit-perma-proto-full
+name: Adafruit Perma-Proto Full-sized
+part: Adafruit 1606
+url: https://www.adafruit.com/product/1606
+# 157 x 51 mm, 60 columns, 1.2 mm plated holes, three 3.2 mm mounting
+# holes 2.95 in apart (product page). Rows, strips and rails are taken as
+# the half-size board's, since both boards are 51 mm wide and sold as the
+# same layout; whether these rails are split partway along, and the exact
+# mounting-hole positions, are not checked against a board. The holes are
+# placed in the channel at columns 1 and 60 and midway, which the 2.95 in
+# spacing fits exactly.
+outline: {length_mm: 157.0, width_mm: 51.0}
+pitch_mm: 2.54
+columns: 60
+first_column_x_mm: 3.57
+rows:
+  - {name: J, y_mm: 11.53}
+  - {name: I, y_mm: 14.07}
+  - {name: H, y_mm: 16.61}
+  - {name: G, y_mm: 19.15}
+  - {name: F, y_mm: 21.69}
+  - {name: E, y_mm: 29.31}
+  - {name: D, y_mm: 31.85}
+  - {name: C, y_mm: 34.39}
+  - {name: B, y_mm: 36.93}
+  - {name: A, y_mm: 39.47}
+strips:
+  - [J, I, H, G, F]
+  - [E, D, C, B, A]
+rails:
+  - {name: TN, y_mm: 3.91, polarity: "-"}
+  - {name: TP, y_mm: 6.45, polarity: "+"}
+  - {name: BN, y_mm: 44.55, polarity: "-"}
+  - {name: BP, y_mm: 47.09, polarity: "+"}
+mount_holes:
+  - {x_mm: 3.57, y_mm: 25.5, diameter_mm: 3.2}
+  - {x_mm: 78.5, y_mm: 25.5, diameter_mm: 3.2}
+  - {x_mm: 153.43, y_mm: 25.5, diameter_mm: 3.2}

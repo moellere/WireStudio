@@ -1,4 +1,4 @@
-import type { Design } from "../types/api";
+import type { Design, ProtoboardLayoutResponse } from "../types/api";
 
 export interface ComponentInstance {
   id: string;
@@ -257,6 +257,34 @@ export function setBoardFlashSize(d: Design, sizeMb: number | null): Design {
   if (sizeMb === null) delete board.flash_size_mb;
   else board.flash_size_mb = sizeMb;
   return { ...d, board };
+}
+
+/** Mirrors the backend set_protoboard: a new profile drops placements
+ *  pinned on the old one, since its hole names mean nothing there. */
+export function setProtoboard(d: Design, board: string | null, autoPlace = true): Design {
+  if (board === null) {
+    const next = { ...d };
+    delete next.protoboard;
+    return next;
+  }
+  const current = (d.protoboard as Record<string, unknown> | undefined) ?? {};
+  const kept = current.board === board ? current : {};
+  return { ...d, protoboard: { ...kept, board, auto_place: autoPlace } };
+}
+
+/** The generated layout written back as pinned placements. */
+export function pinProtoboardLayout(d: Design, layout: ProtoboardLayoutResponse): Design {
+  const current = (d.protoboard as Record<string, unknown> | undefined) ?? {};
+  return {
+    ...d,
+    protoboard: {
+      ...current,
+      board: layout.board,
+      ...(layout.module ? { module: layout.module } : {}),
+      parts: layout.parts.map(({ part, pins, off_board }) => ({ part, pins, ...(off_board ? { off_board } : {}) })),
+      wires: layout.wires,
+    },
+  };
 }
 
 export function setFleetField(d: Design, key: string, value: unknown): Design {

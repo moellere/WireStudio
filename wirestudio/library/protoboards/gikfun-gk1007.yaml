@@ -1,0 +1,44 @@
+id: gikfun-gk1007
+name: Gikfun Solder-able Breadboard
+part: Gikfun GK1007
+url: https://gikfun.com/collections/pcb-board/products/gikfun-solder-able-breadboard-gold-plated-finish-proto-board-pcb-diy-kit-for-arduino-pack-of-5pcs
+# 94.10 x 63.50 mm, 30 columns, laid out like a half-size breadboard:
+# each column is two 5-hole strips, f-j and a-e, 7.60 mm apart across the
+# channel (Gikfun's dimension drawing). Rows are lowercase on the
+# silkscreen. Each rail stops one column short of each end (columns 2-29).
+# The drawing gives the outline, the channel and 41.90 mm between the inner
+# top rail and the upper bottom rail; the rest is scaled from it (about
+# +/-0.5 mm) and centred, not measured on a board. Rail polarity, from the
+# silkscreen and checked on a board: top outer -, top inner +, bottom
+# upper -, bottom lower +. Each mounting
+# hole is tied by a short trace to a lone pad beside the rails, which this
+# profile leaves out.
+outline: {length_mm: 94.1, width_mm: 63.5}
+pitch_mm: 2.54
+columns: 30
+first_column_x_mm: 10.22
+rows:
+  - {name: j, y_mm: 17.78}
+  - {name: i, y_mm: 20.32}
+  - {name: h, y_mm: 22.86}
+  - {name: g, y_mm: 25.4}
+  - {name: f, y_mm: 27.94}
+  - {name: e, y_mm: 35.56}
+  - {name: d, y_mm: 38.1}
+  - {name: c, y_mm: 40.64}
+  - {name: b, y_mm: 43.18}
+  - {name: a, y_mm: 45.72}
+strips:
+  - [j, i, h, g, f]
+  - [e, d, c, b, a]
+rails:
+  - {name: TN, y_mm: 8.26, polarity: "-", first_column: 2, last_column: 29}
+  - {name: TP, y_mm: 10.8, polarity: "+", first_column: 2, last_column: 29}
+  - {name: BN, y_mm: 52.7, polarity: "-", first_column: 2, last_column: 29}
+  - {name: BP, y_mm: 55.24, polarity: "+", first_column: 2, last_column: 29}
+# Corners, 5.0 mm in from each edge. Drill not given.
+mount_holes:
+  - {x_mm: 5.0, y_mm: 5.0}
+  - {x_mm: 89.1, y_mm: 5.0}
+  - {x_mm: 5.0, y_mm: 58.5}
+  - {x_mm: 89.1, y_mm: 58.5}

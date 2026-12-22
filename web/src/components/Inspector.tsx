@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo } from "react";
 import { api } from "../api/client";
-import type { BoardSummary, CompatibilityWarning, ComponentSummary, Design } from "../types/api";
+import type { BoardSummary, CompatibilityWarning, ComponentSummary, Design, ProtoboardSummary } from "../types/api";
 import { Cpu, Component as ComponentIcon, LayoutGrid } from "lucide-react";
 import { Loading } from "./Status";
 import {
@@ -16,6 +16,7 @@ import {
   setBoardFlashSize,
   setBoardLibraryId,
   setBoardRevision,
+  setProtoboard,
   FLASH_SIZE_OVERRIDES_MB,
   setFleetField,
   updateRequirement,
@@ -52,6 +53,9 @@ interface Props {
   onAddByFunction?: () => void;
   /** Opens the problems panel on its Compatibility tab. */
   onShowProblems?: () => void;
+  libraryProtoboards?: ProtoboardSummary[] | null;
+  /** Opens the protoboard build sheet. */
+  onOpenProtoboard?: () => void;
 }
 
 export function Inspector({
@@ -59,6 +63,7 @@ export function Inspector({
   compatibilityWarnings,
   onSelect, onParamChange, onConnectionChange, onLockedPinChange, onDesignChange,
   onAddComponent, onRemoveComponent, onAddByFunction, onShowProblems,
+  libraryProtoboards, onOpenProtoboard,
 }: Props) {
   return (
     <aside className="flex min-h-0 flex-col border-l border-line bg-surface-0">
@@ -93,6 +98,8 @@ export function Inspector({
             onAddComponent={onAddComponent}
             onRemoveComponent={onRemoveComponent}
             onAddByFunction={onAddByFunction}
+            libraryProtoboards={libraryProtoboards ?? null}
+            onOpenProtoboard={onOpenProtoboard}
           />
         )}
         {selection.kind === "component_instance" && (
@@ -116,6 +123,7 @@ export function Inspector({
 function DesignInspector({
   design, boardData, libraryBoards, libraryComponents, compatibilityWarnings,
   onSelect, onDesignChange, onAddComponent, onRemoveComponent, onAddByFunction,
+  libraryProtoboards, onOpenProtoboard,
 }: {
   design: Design | null;
   boardData: unknown;
@@ -127,6 +135,8 @@ function DesignInspector({
   onAddComponent: (libraryId: string) => void;
   onRemoveComponent: (instanceId: string) => void;
   onAddByFunction?: () => void;
+  libraryProtoboards: ProtoboardSummary[] | null;
+  onOpenProtoboard?: () => void;
 }) {
   const components = useMemo(() => (design ? readComponents(design) : []), [design]);
   const requirements = useMemo(() => (design ? readRequirements(design) : []), [design]);
@@ -159,6 +169,17 @@ function DesignInspector({
           onChange={(size) => onDesignChange((d) => setBoardFlashSize(d, size))}
         />
       </Section>
+
+      {libraryProtoboards && libraryProtoboards.length > 0 && (
+        <Section title="Protoboard">
+          <ProtoboardPicker
+            protoboard={(design.protoboard as Record<string, unknown> | undefined) ?? null}
+            options={libraryProtoboards}
+            onChange={(id, autoPlace) => onDesignChange((d) => setProtoboard(d, id, autoPlace))}
+            onOpen={onOpenProtoboard}
+          />
+        </Section>
+      )}
 
       <Section title={`Components (${components.length})`}>
         {components.length === 0 ? (
@@ -363,6 +384,52 @@ function FlashSizeOverride({
           chip has boot-loops it. Confirm with <code>esptool flash-id</code> or
           the bootloader's "SPI Flash Size" line first.
         </p>
+      )}
+    </div>
+  );
+}
+
+function ProtoboardPicker({
+  protoboard, options, onChange, onOpen,
+}: {
+  protoboard: Record<string, unknown> | null;
+  options: ProtoboardSummary[];
+  onChange: (id: string | null, autoPlace: boolean) => void;
+  onOpen?: () => void;
+}) {
+  const current = protoboard ? String(protoboard.board ?? "") : "";
+  const autoPlace = protoboard?.auto_place !== false;
+  const pinned = Array.isArray(protoboard?.parts) ? (protoboard.parts as unknown[]).length : 0;
+  return (
+    <div className="space-y-1.5">
+      <Select
+        aria-label="Protoboard"
+        value={current}
+        onChange={(e) => onChange(e.target.value === "" ? null : e.target.value, autoPlace)}
+      >
+        <option value="">None</option>
+        {options.map((p) => (
+          <option key={p.id} value={p.id}>{p.name} ({p.part})</option>
+        ))}
+      </Select>
+      {current && (
+        <>
+          <label className="flex items-center gap-2 text-[11px] text-ink-faint">
+            <input
+              type="checkbox"
+              checked={autoPlace}
+              onChange={(e) => onChange(current, e.target.checked)}
+              className="h-3 w-3 rounded-sm"
+            />
+            Place and wire unpinned parts
+          </label>
+          <div className="flex items-center gap-2">
+            <span className="flex-1 text-[11px] text-ink-faint">
+              {pinned ? `${pinned} part${pinned === 1 ? "" : "s"} pinned` : "nothing pinned"}
+            </span>
+            {onOpen && <Button size="sm" onClick={onOpen}>Build sheet</Button>}
+          </div>
+        </>
       )}
     </div>
   );

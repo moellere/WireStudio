@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "id": "half-bridge-auto",
+  "name": "Half-bridge, auto-placed",
+  "description": "The half-bridge fixture with nothing pinned: auto-placement puts the module, the parts and the wires on a half-size Perma-Proto.",
+  "board": {
+    "library_id": "esp32-s3-supermini",
+    "mcu": "esp32",
+    "framework": "arduino"
+  },
+  "power": {
+    "supply": "usb-5v",
+    "rail_voltage_v": 5.0,
+    "budget_ma": 2000
+  },
+  "components": [
+    {
+      "id": "bridge",
+      "library_id": "hbridge_mosfet",
+      "label": "Motor",
+      "params": {}
+    }
+  ],
+  "buses": [],
+  "connections": [
+    {
+      "component_id": "bridge",
+      "pin_role": "IN1",
+      "target": {
+        "kind": "gpio",
+        "pin": "GPIO4"
+      }
+    },
+    {
+      "component_id": "bridge",
+      "pin_role": "IN2",
+      "target": {
+        "kind": "gpio",
+        "pin": "GPIO5"
+      }
+    },
+    {
+      "component_id": "bridge",
+      "pin_role": "VM",
+      "target": {
+        "kind": "rail",
+        "rail": "5V"
+      }
+    },
+    {
+      "component_id": "bridge",
+      "pin_role": "GND",
+      "target": {
+        "kind": "rail",
+        "rail": "GND"
+      }
+    }
+  ],
+  "protoboard": {
+    "board": "adafruit-perma-proto-half"
+  }
+}

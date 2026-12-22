@@ -39,6 +39,9 @@ from wirestudio.agent.tools import (
     _run_board_delete,
     _run_library_detail,
     _run_list_boards,
+    _run_list_protoboards,
+    _run_pin_protoboard_layout,
+    _run_protoboard_layout,
     _run_recommend,
     _run_remove_component,
     _run_render,
@@ -48,6 +51,7 @@ from wirestudio.agent.tools import (
     _run_set_connection,
     _run_set_param,
     _run_set_part_override,
+    _run_set_protoboard,
     _run_set_strict,
     _run_solve_pins,
     _run_validate,
@@ -142,6 +146,16 @@ def _register_library_tools(mcp: MCPServer, library: Library) -> None:
     )
     def list_boards() -> dict:
         return _run_list_boards({}, library)
+
+    @mcp.tool(
+        name="list_protoboards",
+        description=(
+            "List the solderable protoboard profiles a design can be built "
+            "on (id, name, part number, columns, rails). Read-only."
+        ),
+    )
+    def list_protoboards() -> dict:
+        return _run_list_protoboards({}, library)
 
     @mcp.tool(
         name="recommend",
@@ -347,6 +361,60 @@ def _register_design_tools(
         if design is None:
             return _NO_DESIGN_ERROR
         return _run_render(design, library)
+
+    @mcp.tool(
+        name="set_protoboard",
+        description=(
+            "Build the named design on a protoboard: set design.protoboard "
+            "to the profile `board` (from list_protoboards), or pass an "
+            "empty board to drop it. Changing the profile drops placements "
+            "pinned on the old one. Unpinned parts are placed and wired by "
+            "the generator; auto_place=false checks only what is pinned."
+            + _DESIGN_ID_HINT
+        ),
+    )
+    def set_protoboard(
+        board: str, auto_place: bool = True, design_id: Optional[str] = None,
+    ) -> dict:
+        rid, design = _load(design_id)
+        if design is None:
+            return _NO_DESIGN_ERROR
+        result = _run_set_protoboard(design, library, board=board, auto_place=auto_place)
+        _save(rid, design)
+        return result
+
+    @mcp.tool(
+        name="protoboard_layout",
+        description=(
+            "Place the named design on its protoboard and check it: module "
+            "position, every part's pins by hole, every wire (top or solder "
+            "side), the nets and the protoboard_* warnings. The printable "
+            "sheet comes from POST /design/protoboard. Read-only."
+            + _DESIGN_ID_HINT
+        ),
+    )
+    def protoboard_layout(design_id: Optional[str] = None) -> dict:
+        rid, design = _load(design_id)
+        if design is None:
+            return _NO_DESIGN_ERROR
+        return _run_protoboard_layout(design, library)
+
+    @mcp.tool(
+        name="pin_protoboard_layout",
+        description=(
+            "Copy the generated protoboard layout into the named design as "
+            "pinned placements, so it stays put when other parts change."
+            + _DESIGN_ID_HINT
+        ),
+    )
+    def pin_protoboard_layout(design_id: Optional[str] = None) -> dict:
+        rid, design = _load(design_id)
+        if design is None:
+            return _NO_DESIGN_ERROR
+        result = _run_pin_protoboard_layout(design, library)
+        if result.get("ok"):
+            _save(rid, design)
+        return result
 
     @mcp.tool(
         name="validate",

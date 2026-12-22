@@ -329,6 +329,47 @@ class EnclosureOptions(_Strict):
     mount: Literal["desk", "wall"] = "desk"
 
 
+class ProtoModule(_Strict):
+    """Where the dev board sits on a protoboard: the hole under the first
+    pin of its first header row (`header_layout`), and which way its USB
+    end points on the board as drawn, component side up."""
+    first_pin: str
+    usb: Literal["up", "down", "left", "right"]
+    socketed: bool = True
+
+
+class ProtoPart(_Strict):
+    """One part placed by hand: `part` is a component id, or
+    `<component>.<part>` for a subcircuit part (the `part_overrides` key),
+    and `pins` maps each of its pins to a hole. `off_board` marks a cable
+    or pigtail whose conductors land on the holes."""
+    part: str
+    pins: dict[str, str]
+    off_board: bool = False
+
+
+class ProtoWire(_Strict):
+    """A jumper between two holes, on the component side (`top`) or the
+    solder side (`under`). `heavy` marks a motor or supply current path."""
+    holes: list[str] = Field(min_length=2, max_length=2)
+    side: Literal["top", "under"] = "top"
+    heavy: bool = False
+    note: str = ""
+
+
+class Protoboard(_Strict):
+    """A hand-wired build on a solderable protoboard. Only the protoboard
+    sheet and its connectivity check read it. Whatever is not pinned here
+    is placed and wired by the generator on every run, unless
+    `auto_place` is off: then the block is checked as it stands, the way
+    to verify a board already built by hand."""
+    board: str
+    auto_place: bool = True
+    module: Optional[ProtoModule] = None
+    parts: list[ProtoPart] = Field(default_factory=list)
+    wires: list[ProtoWire] = Field(default_factory=list)
+
+
 class Design(_Strict):
     # Every version `wirestudio.migrate` can read; a document is brought to
     # `migrate.CURRENT_SCHEMA_VERSION` before it is validated here.
@@ -371,3 +412,4 @@ class Design(_Strict):
     # generation stays a pure function of design.json.
     strict: bool = False
     enclosure: Optional[EnclosureOptions] = None
+    protoboard: Optional[Protoboard] = None

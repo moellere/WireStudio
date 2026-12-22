@@ -16,7 +16,7 @@ import userEvent from "@testing-library/user-event";
 
 import { Inspector, LibraryPage, type Selection } from "./Inspector";
 import { api } from "../api/client";
-import type { BoardSummary, ComponentSummary, Design } from "../types/api";
+import type { BoardSummary, ComponentSummary, Design, ProtoboardSummary } from "../types/api";
 
 vi.mock("../api/client", async () => {
   const actual = await vi.importActual<typeof import("../api/client")>("../api/client");
@@ -485,5 +485,58 @@ describe("LibraryPage board actions", () => {
     );
     await userEvent.click(await screen.findByRole("button", { name: "Share" }));
     expect(onShareLibrary).toHaveBeenCalledWith("boards", "lolin-s2-mini");
+  });
+});
+
+describe("protoboard picker", () => {
+  const protoboards: ProtoboardSummary[] = [
+    { id: "adafruit-perma-proto-half", name: "Adafruit Perma-Proto Half-sized", part: "Adafruit 1609",
+      columns: 30, rows: ["J", "I", "H", "G", "F", "E", "D", "C", "B", "A"], rails: ["W -", "X +", "Y -", "Z +"],
+      size_mm: [81, 51] },
+    { id: "adafruit-perma-proto-full", name: "Adafruit Perma-Proto Full-sized", part: "Adafruit 1606",
+      columns: 60, rows: ["J", "I", "H", "G", "F", "E", "D", "C", "B", "A"], rails: ["W -", "X +", "Y -", "Z +"],
+      size_mm: [162, 51] },
+  ];
+
+  function renderWith(over: Partial<Design>, props = { ...noopProps(), onOpenProtoboard: vi.fn() }) {
+    render(
+      <Inspector
+        {...props}
+        selection={designSelection}
+        design={design(over)}
+        boardData={boardData}
+        libraryBoards={libraryBoards}
+        libraryComponents={libraryComponents}
+        compatibilityWarnings={[]}
+        libraryProtoboards={protoboards}
+      />,
+    );
+    return props;
+  }
+
+  it("defaults to none and hides the build controls", () => {
+    renderWith({});
+    expect((screen.getByLabelText("Protoboard") as HTMLSelectElement).value).toBe("");
+    expect(screen.queryByRole("button", { name: "Build sheet" })).not.toBeInTheDocument();
+  });
+
+  it("picking a profile sets it; none removes it", async () => {
+    const props = renderWith({});
+    await userEvent.selectOptions(screen.getByLabelText("Protoboard"), "adafruit-perma-proto-half");
+    const set = props.onDesignChange.mock.calls[0][0](design());
+    expect(set.protoboard).toEqual({ board: "adafruit-perma-proto-half", auto_place: true });
+  });
+
+  it("a new profile drops the old pins; the build sheet opens", async () => {
+    const pinned = { protoboard: { board: "adafruit-perma-proto-half", parts: [{ part: "r1", pins: { "1": "A1" } }] } };
+    const props = renderWith(pinned as Partial<Design>);
+    expect(screen.getByText("1 part pinned")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Build sheet" }));
+    expect(props.onOpenProtoboard).toHaveBeenCalled();
+    await userEvent.selectOptions(screen.getByLabelText("Protoboard"), "adafruit-perma-proto-full");
+    const next = props.onDesignChange.mock.calls[0][0](design(pinned as Partial<Design>));
+    expect(next.protoboard).toEqual({ board: "adafruit-perma-proto-full", auto_place: true });
+    await userEvent.selectOptions(screen.getByLabelText("Protoboard"), "");
+    expect(props.onDesignChange.mock.calls[1][0](design(pinned as Partial<Design>))).not.toHaveProperty("protoboard");
   });
 });

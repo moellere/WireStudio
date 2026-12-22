@@ -79,7 +79,7 @@ include = ["wirestudio*"]
 # the wirestudio package so they ship in the wheel; without this, a
 # pip-installed wirestudio crashes at runtime when default_library()
 # tries to read components/ + boards/.
-"wirestudio.library" = ["components/*.yaml", "boards/*.yaml", "modules/*.yaml"]
+"wirestudio.library" = ["components/*.yaml", "boards/*.yaml", "modules/*.yaml", "protoboards/*.yaml"]
 "wirestudio.agent" = ["*.yaml"]
 "wirestudio.generate" = ["esphome_integrations.txt"]
 "wirestudio.schema" = ["*.json"]

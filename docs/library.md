@@ -27,6 +27,15 @@ design gets when `board.revision` is unset, and `validate` warns then,
 naming the pins that differ. The generators refuse a revision the file
 does not list, and `board_check` checks every revision's pins.
 
+A board that can sit on a protoboard carries `header_layout`: its header
+rows left to right, viewed component side with the USB end up, each row's
+pins from the USB end (`null` for a pad with no role, such as RST), plus
+`row_spacing_mm` and the body size. `board_check` checks every pin is a
+known role and, for a `Conn_02xNN_Odd_Even` symbol, that the order agrees
+with `kicad.pin_map`. It warns when the spacing is not a whole number of
+pitches, and lists the GPIOs that are on no header row. Only
+`esp32-s3-supermini` carries one so far.
+
 - `esp32-devkitc-v4` — ESP32 DevKitC V4 (ESP32-WROOM-32, 4MB flash)
 - `nodemcu-32s` — NodeMCU-32S (ESP32-WROOM-32, marks I2S-capable pins)
 - `ttgo-lora32-v1` — LilyGO TTGO LoRa32 V1 (ESP32 + onboard SX1276 + onboard SSD1306)
@@ -223,6 +232,66 @@ takes a component's.
 - `motion-light` — HC-SR501 PIR paired with an addressable status LED
 - `oled-knob-13` — 1.3-inch SH1106 OLED, EC11 rotary encoder and two push buttons on one board
 - `relay-4ch` — four independently switched relay / MOSFET outputs
+
+## Protoboards
+
+`wirestudio/library/protoboards/`
+
+A solderable protoboard: its outline, its hole grid, which rows each
+column joins into a strip, its rails with the polarity the silkscreen
+marks, and its mounting holes. Positions are millimetres from the
+top-left corner, component side up, column 1 on the left. Holes are
+named as the silkscreen names them: row plus column (`J16`), or rail plus
+column (`TP30`). `node(hole)` gives the copper a hole is on, so two holes
+connect when their nodes match. A row in no strip is a lone pad, as on
+perfboard. A rail that stops short of the board's ends gives its
+`first_column` and `last_column`. These are the boards the protoboard layout
+([#478](https://github.com/moellere/WireStudio/issues/478)) places a
+design on.
+
+- `adafruit-perma-proto-half` — Adafruit Perma-Proto half-sized (1609): 30 columns, 5-hole strips either side of the channel, four rails
+- `adafruit-perma-proto-full` — Adafruit Perma-Proto full-sized (1606): 60 columns, same layout; rail splits and mounting-hole positions not checked on a board
+- `gikfun-gk1007` — Gikfun solder-able breadboard (GK1007): 30 columns, rows `a`-`j` as on its silkscreen, rails on columns 2-29, corner mounting holes; scaled from Gikfun's dimension drawing, rail polarity checked on a board
+
+A design places itself on one in its `protoboard` block (see
+[design-schema.md](design-schema.md)): the dev board by the hole under
+its first `header_layout` pin and the way its USB end points, each part
+by pin to hole (`bridge.q_hi_a` for a subcircuit part, the pin names its
+symbol uses), and each wire by its two holes. Validate checks the result
+against the netlist and reports `protoboard_*` warnings. The build sheet
+is drawn to scale, so printing it at 100% gives a 1:1 template:
+
+```
+python -m wirestudio.generate.protoboard_gen design.json -o sheet.svg
+```
+
+Whatever the block does not pin is placed by the generator on every run
+and never stored: the module first (each pin on a strip of its own, USB
+end at a board edge), then each through-hole part along a row, then the
+wires that join each net's strips, using a rail where that is shorter.
+Wires run along a row or a column: where no straight wire reaches, the
+route turns on an empty strip (two turns to cross the channel), and a
+diagonal is the last resort. A wire never lies along another one or
+passes over a mounting hole.
+A part's leads go on in the order its subcircuit lists its pins, or in
+pin-number order for a header; a part with neither (a chip symbol named
+by function, such as the DS18B20) or with an SMD footprint is listed as
+not placed. Set `auto_place: false` to check a board built by hand
+without anything added.
+
+In the Studio, the Inspector's **Protoboard** section picks the profile
+and turns auto-placement on or off; **Build sheet** (also the Protoboard
+button under Output) shows the sheet and the check findings, downloads
+the SVG, and **Pin layout** writes the generated placement into the
+design so it stays put when other parts change. Over MCP and in the
+agent the same steps are `list_protoboards`, `set_protoboard`,
+`protoboard_layout` and `pin_protoboard_layout`. Choosing another
+profile drops what was pinned on the old one.
+
+`tests/fixtures/protoboard/half-bridge.json` is a worked example placed by
+hand: two MOSFET half-bridges and an S3 SuperMini on a half-size
+Perma-Proto. `half-bridge-auto.json` is the same design with nothing
+pinned.
 
 ## Promoting a community entry
 

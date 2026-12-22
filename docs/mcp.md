@@ -265,6 +265,10 @@ and persist back to `designs/<id>.json`.
 | `fab_status` | no | server fab capabilities (BOM/CPL/Gerbers/route) |
 | `fab_bom` | no | JLCPCB BOM CSV |
 | `fab_cpl` | no | JLCPCB CPL CSV |
+| `list_protoboards` | no | protoboard profiles (id, part number, columns, rails) |
+| `set_protoboard` | yes | set `design.protoboard.board` (empty removes); a new profile drops pinned placements |
+| `protoboard_layout` | no | placed and checked layout: module, parts by hole, wires, nets, `protoboard_*` warnings; sheet SVG from `POST /design/protoboard` |
+| `pin_protoboard_layout` | yes | write the generated layout into the design as pinned placements |
 | `create_design` | yes | store a complete `design.json` as a new design (schema-checked and rendered, same report as `validate`); refuses an existing id unless `overwrite`; makes it active unless `activate=false` |
 | `set_active_design` | — | set the active-design pointer (validates the id exists) |
 | `get_active_design` | — | read the active-design pointer |

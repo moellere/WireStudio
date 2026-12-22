@@ -321,6 +321,57 @@
       }
     },
 
+    "protoboard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["board"],
+      "description": "A hand-wired build on a solderable protoboard. Only the protoboard sheet and its connectivity check read it. Whatever is not pinned is placed and wired by the generator unless auto_place is false.",
+      "properties": {
+        "board": { "type": "string", "description": "Protoboard profile id from library/protoboards/." },
+        "auto_place": { "type": "boolean", "default": true, "description": "Place and wire what the block does not pin. Off checks a hand layout as it stands." },
+        "module": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["first_pin", "usb"],
+          "description": "Where the dev board sits: the hole under the first pin of its first header_layout row, and which way its USB end points.",
+          "properties": {
+            "first_pin": { "type": "string", "pattern": "^[A-Za-z]+[0-9]+$", "description": "Hole under the first pin of the board's first header_layout row." },
+            "usb": { "type": "string", "enum": ["up", "down", "left", "right"], "description": "Which way the USB end points on the board as drawn, component side up." },
+            "socketed": { "type": "boolean", "default": true, "description": "Plugged into header sockets: nothing may sit under it, and it may cover a mounting hole." }
+          }
+        },
+        "parts": {
+          "type": "array",
+          "description": "Parts placed by hand.",
+          "items": {
+            "type": "object",
+            "required": ["part", "pins"],
+            "additionalProperties": false,
+            "properties": {
+              "part": { "type": "string", "description": "Component id, or <component>.<part> for a subcircuit part (the part_overrides key)." },
+              "pins": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^[A-Za-z]+[0-9]+$" }, "description": "Pin name to hole label." },
+              "off_board": { "type": "boolean", "default": false, "description": "A cable or pigtail whose conductors land on the holes; drawn as stubs." }
+            }
+          }
+        },
+        "wires": {
+          "type": "array",
+          "description": "Jumpers and solder-side wires.",
+          "items": {
+            "type": "object",
+            "required": ["holes"],
+            "additionalProperties": false,
+            "properties": {
+              "holes": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z]+[0-9]+$" }, "minItems": 2, "maxItems": 2, "description": "The two holes the wire joins." },
+              "side": { "type": "string", "enum": ["top", "under"], "default": "top", "description": "top: insulated jumper on the component side; under: wire on the solder side." },
+              "heavy": { "type": "boolean", "default": false, "description": "Carries motor or supply current; drawn thicker." },
+              "note": { "type": "string", "default": "", "description": "What the wire is for, shown in the sheet's table." }
+            }
+          }
+        }
+      }
+    },
+
     "lorawan": {
       "type": "object",
       "additionalProperties": false,

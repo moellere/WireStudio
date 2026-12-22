@@ -55,6 +55,10 @@ EXPECTED_TOOLS = {
     "inventory_check",
     "apply_substitutions",
     "buy_list",
+    "list_protoboards",
+    "set_protoboard",
+    "protoboard_layout",
+    "pin_protoboard_layout",
 }
 
 HARDWARE_TOOLS = {

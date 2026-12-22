@@ -24,6 +24,7 @@ from wirestudio.library.board_check import check_board_yaml, create_board
 from wirestudio.library.check import check_component_yaml, create_component
 from wirestudio.model import BUS_PIN_GROUPS, RESERVED_BUS_IDS, Design, generated_bus_id, missing_bus_pins
 from wirestudio.recommend.recommender import Constraints, recommend_components
+from wirestudio.generate.protoboard_gen import check_protoboard
 from wirestudio.validate import (
     check_board_flash, check_board_revision, check_electrical, check_esphome_ids, check_net_targets,
     check_part_overrides,
@@ -535,6 +536,54 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
             "additionalProperties": False,
         },
     },
+    {
+        "name": "list_protoboards",
+        "description": (
+            "List the solderable protoboard profiles a design can be built "
+            "on (id, name, part number, columns, rails). Read-only."
+        ),
+        "input_schema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
+    {
+        "name": "set_protoboard",
+        "description": (
+            "Build the design on a protoboard: set design.protoboard to the "
+            "profile `board`, or pass an empty board to drop it. Changing "
+            "the profile drops placements pinned on the old one. Anything "
+            "not pinned is placed and wired by the generator; "
+            "auto_place=false checks only what is pinned (a board already "
+            "built by hand)."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "board": {"type": "string", "description": "Profile id from list_protoboards, or empty to remove."},
+                "auto_place": {"type": "boolean", "description": "Default true."},
+            },
+            "required": ["board"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "protoboard_layout",
+        "description": (
+            "Place the design on its protoboard and check it: where the "
+            "module sits, every part's pins by hole, every wire (top or "
+            "solder side), the nets, and the protoboard_* warnings (split "
+            "nets, shorts, rail polarity, parts that could not be placed). "
+            "The printable sheet comes from POST /design/protoboard. Read-only."
+        ),
+        "input_schema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
+    {
+        "name": "pin_protoboard_layout",
+        "description": (
+            "Copy the generated protoboard layout into the design as pinned "
+            "placements, so it stays put when other parts change and can be "
+            "edited hole by hole."
+        ),
+        "input_schema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
 ]
 
 
@@ -861,7 +910,8 @@ def _run_validate(design: dict, library: Library) -> dict:
     compat = check_pin_compatibility(design, library)
     board_warnings = (check_board_flash(d, library) + check_board_revision(d, library)
                       + check_part_overrides(d, library) + check_esphome_ids(d, library)
-                      + check_electrical(d, library) + check_net_targets(d, library))
+                      + check_electrical(d, library) + check_net_targets(d, library)
+                      + check_protoboard(d, library))
     # Strict blockers are surfaced regardless of mode so the caller can see
     # what *would* block; in strict mode their presence also flips ok=False.
     blockers = strict_blockers(design, library)
@@ -1104,6 +1154,88 @@ def _run_fab_cpl(design: dict, library: Library) -> dict:
     return {"ok": True, "csv": csv_text, "rows": max(csv_text.count("\n") - 1, 0)}
 
 
+def _run_list_protoboards(_design: dict, library: Library) -> dict:
+    return {
+        "protoboards": [
+            {
+                "id": p.id,
+                "name": p.name,
+                "part": p.part,
+                "columns": p.columns,
+                "rows": [r.name for r in p.rows],
+                "rails": [f"{r.name} {r.polarity}" for r in p.rails],
+                "size_mm": [p.outline.length_mm, p.outline.width_mm],
+            }
+            for p in library.list_protoboards()
+        ]
+    }
+
+
+def _run_set_protoboard(design: dict, library: Library, *, board: str, auto_place: bool = True) -> dict:
+    if not board:
+        design.pop("protoboard", None)
+        return {"ok": True, "removed": True}
+    library.protoboard(board)  # raises FileNotFoundError if unknown
+    current = design.get("protoboard") or {}
+    kept = current if current.get("board") == board else {}
+    design["protoboard"] = {**kept, "board": board, "auto_place": auto_place}
+    return {"ok": True, "protoboard": {"board": board, "auto_place": auto_place,
+                                       "pinned_parts": len(kept.get("parts", []))}}
+
+
+def _protoboard_result(design: dict, library: Library):
+    from wirestudio.generate.protoboard_gen import resolve, with_placement
+
+    if not design.get("protoboard"):
+        return None, {"ok": False, "error": "design has no protoboard; call set_protoboard first"}
+    try:
+        d = Design.model_validate(design)
+    except Exception as e:
+        return None, {"ok": False, "error": f"design failed validation: {e}"}
+    done = with_placement(d, library)
+    if done is None:
+        return None, {"ok": False, "error": f"no protoboard profile {d.protoboard.board!r}"}
+    placed, _ = done
+    return (placed, resolve(placed, library)), None
+
+
+def _run_protoboard_layout(design: dict, library: Library) -> dict:
+    done, error = _protoboard_result(design, library)
+    if error:
+        return error
+    placed, layout = done
+    spec = placed.protoboard
+    nets: dict[str, list[str]] = {}
+    for pin in layout.pins:
+        if pin.net:
+            nets.setdefault(pin.net, []).append(f"{pin.label}@{pin.hole}")
+    return {
+        "ok": True,
+        "board": spec.board,
+        "module": spec.module.model_dump() if spec.module else None,
+        "parts": [
+            {"ref": layout.refs.get(p.part), "part": p.part, "pins": p.pins,
+             **({"off_board": True} if p.off_board else {})}
+            for p in spec.parts
+        ],
+        "wires": [w.model_dump(exclude_defaults=True) for w in spec.wires],
+        "nets": nets,
+        "warnings": [w.model_dump() for w in check_protoboard(Design.model_validate(design), library)],
+    }
+
+
+def _run_pin_protoboard_layout(design: dict, library: Library) -> dict:
+    done, error = _protoboard_result(design, library)
+    if error:
+        return error
+    placed, _ = done
+    design["protoboard"] = placed.protoboard.model_dump(exclude_defaults=True)
+    design["protoboard"]["board"] = placed.protoboard.board
+    spec = placed.protoboard
+    return {"ok": True, "pinned": {"module": spec.module is not None,
+                                   "parts": len(spec.parts), "wires": len(spec.wires)}}
+
+
 TOOL_HANDLERS: dict[str, Callable[..., Any]] = {
     "search_components": _run_search_components,
     "list_boards": _run_list_boards,
@@ -1133,6 +1265,10 @@ TOOL_HANDLERS: dict[str, Callable[..., Any]] = {
     "board_check": _run_board_check,
     "board_create": _run_board_create,
     "board_delete": _run_board_delete,
+    "list_protoboards": _run_list_protoboards,
+    "set_protoboard": _run_set_protoboard,
+    "protoboard_layout": _run_protoboard_layout,
+    "pin_protoboard_layout": _run_pin_protoboard_layout,
 }
 
 
