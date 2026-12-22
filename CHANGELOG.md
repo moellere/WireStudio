@@ -39,6 +39,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   library gives no lead order or lead pattern for (bare chips, DIPs)
   are listed at info level. `auto_place: false` checks a hand layout as
   it stands. The third step of #478.
+- **Protoboard in the Studio, API, MCP and agent.** The Inspector picks
+  a protoboard profile and toggles auto-placement; the Protoboard dialog
+  shows the 1:1 build sheet with its check findings, downloads the SVG,
+  and pins the generated layout into the design. `GET
+  /library/protoboards` and `POST /design/protoboard` back it, and the
+  MCP server and agent gain `list_protoboards`, `set_protoboard`,
+  `protoboard_layout` and `pin_protoboard_layout`. Auto-placement no
+  longer adds a wire to a spare rail when a net is already joined, so a
+  pinned layout places to itself. The fourth step of #478.
 
 ### Changed
 

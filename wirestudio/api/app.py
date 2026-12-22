@@ -36,6 +36,7 @@ from wirestudio.mcp import (
 from wirestudio import __version__
 from wirestudio.agent.agent import is_available as agent_available, run_turn, stream_turn_events
 from wirestudio.agent.session import SessionStore, FileSessionStore, SqliteSessionStore
+from wirestudio.agent.tools import _run_list_protoboards, _run_protoboard_layout
 from wirestudio.designs.store import DesignStore, FileDesignStore, SqliteDesignStore
 from wirestudio.api.design_input import migrate_document, validate_document
 from wirestudio.api.schemas import (
@@ -122,7 +123,7 @@ from wirestudio.csp.compatibility import check_pin_compatibility, strict_blocker
 from wirestudio.csp.pin_solver import solve_pins as run_solve_pins
 from wirestudio.generate.display_intent import validate_show
 from wirestudio.intent import MELODIES, validate_automations
-from wirestudio.generate.protoboard_gen import check_protoboard
+from wirestudio.generate.protoboard_gen import check_protoboard, render_svg as render_protoboard_svg
 from wirestudio.validate import (
     check_board_flash, check_board_revision, check_electrical, check_esphome_ids, check_net_targets,
     check_part_overrides,
@@ -707,6 +708,22 @@ def create_app(
             ascii=ascii_text,
             compatibility_warnings=_wire_compat(compat),
         )
+
+    @app.get("/library/protoboards", tags=["library"])
+    def list_protoboards() -> list[dict]:
+        return _run_list_protoboards({}, lib)["protoboards"]
+
+    @app.post("/design/protoboard", tags=["design"])
+    def design_protoboard(design: dict) -> dict:
+        """Place and check the design on its protoboard. Returns the build
+        sheet SVG, the placement (module, parts, wires) and the warnings."""
+        d = _validate_design(design)
+        if d.protoboard is None:
+            raise HTTPException(status_code=422, detail="design has no protoboard")
+        result = _run_protoboard_layout(design, lib)
+        if not result["ok"]:
+            raise HTTPException(status_code=422, detail=result["error"])
+        return {**result, "svg": render_protoboard_svg(d, lib)}
 
     @app.post("/design/enclosure/openscad", tags=["design"])
     def design_enclosure_openscad(design: dict) -> PlainTextResponse:

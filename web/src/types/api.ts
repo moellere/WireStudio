@@ -16,6 +16,47 @@ export interface BoardSummary {
   revisions: string[];
 }
 
+export interface ProtoboardSummary {
+  id: string;
+  name: string;
+  part: string;
+  columns: number;
+  rows: string[];
+  rails: string[];
+  size_mm: [number, number];
+}
+
+export interface ProtoboardPart {
+  ref: string | null;
+  part: string;
+  pins: Record<string, string>;
+  off_board?: boolean;
+}
+
+export interface ProtoboardWire {
+  holes: [string, string];
+  side?: "top" | "under";
+  heavy?: boolean;
+  note?: string;
+}
+
+export interface ProtoboardModule {
+  first_pin: string;
+  usb: "up" | "down" | "left" | "right";
+  socketed: boolean;
+}
+
+export interface ProtoboardLayoutResponse {
+  ok: true;
+  board: string;
+  module: ProtoboardModule | null;
+  parts: ProtoboardPart[];
+  wires: ProtoboardWire[];
+  nets: Record<string, string[]>;
+  warnings: { level: string; code: string; text: string }[];
+  svg: string;
+}
+
 export interface ComponentSummary {
   id: string;
   name: string;

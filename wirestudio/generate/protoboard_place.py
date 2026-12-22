@@ -442,13 +442,9 @@ def _wire(board: _Board, nets: list[str], heavy_tags: set[str]) -> list[ProtoWir
         for k in range(len(rails) + 1):
             for extra in combinations(rails, k):
                 nodes = pieces + list(extra)
-                if len(nodes) < 2:
-                    continue
-                cost = _mst_cost(board, nodes)
+                cost = _mst_cost(board, nodes) if len(nodes) > 1 else 0.0
                 if best is None or cost < best[0] - 1e-6:
                     best = (cost, nodes)
-        if best is None:
-            continue
         for a, b in _mst_edges(board, best[1]):
             a, b = board.uf.find(a), board.uf.find(b)
             if a == b:

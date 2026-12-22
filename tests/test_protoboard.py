@@ -381,3 +381,62 @@ def test_auto_sheet_golden():
     assert svg == _AUTO_GOLDEN.read_text(), (
         "regenerate: python -m wirestudio.generate.protoboard_gen "
         "tests/fixtures/protoboard/half-bridge-auto.json -o tests/golden/half-bridge-auto.svg")
+
+
+def _auto_design() -> dict:
+    return json.loads(_AUTO.read_text())
+
+
+def test_set_protoboard_tool(lib):
+    from wirestudio.agent.tools import execute_tool
+
+    design = _auto_design()
+    design["protoboard"]["parts"] = [{"part": "r_gate_a", "pins": {"1": "A1", "2": "A3"}}]
+    out, err = execute_tool("set_protoboard", {"board": "adafruit-perma-proto-half", "auto_place": False}, design, lib)
+    assert not err and json.loads(out)["protoboard"]["pinned_parts"] == 1
+    assert design["protoboard"]["auto_place"] is False
+    execute_tool("set_protoboard", {"board": "adafruit-perma-proto-full"}, design, lib)
+    assert design["protoboard"] == {"board": "adafruit-perma-proto-full", "auto_place": True}
+    _, err = execute_tool("set_protoboard", {"board": "no-such-board"}, design, lib)
+    assert err
+    execute_tool("set_protoboard", {"board": ""}, design, lib)
+    assert "protoboard" not in design
+
+
+def test_layout_and_pin_tools(lib):
+    from wirestudio.agent.tools import execute_tool
+
+    design = _auto_design()
+    out, err = execute_tool("protoboard_layout", {}, design, lib)
+    layout = json.loads(out)
+    assert not err and layout["ok"] and layout["warnings"] == []
+    assert layout["module"]["usb"] == "left" and len(layout["parts"]) == 15
+    assert all(p["ref"] for p in layout["parts"])
+    assert "GND" in layout["nets"]
+
+    out, err = execute_tool("pin_protoboard_layout", {}, design, lib)
+    assert not err and json.loads(out)["pinned"]["parts"] == 15
+    assert len(design["protoboard"]["wires"]) == len(layout["wires"])
+    again = json.loads(execute_tool("protoboard_layout", {}, design, lib)[0])
+    assert again["warnings"] == [] and again["wires"] == layout["wires"]
+
+    del design["protoboard"]
+    assert not json.loads(execute_tool("protoboard_layout", {}, design, lib)[0])["ok"]
+
+
+def test_protoboard_api():
+    from fastapi.testclient import TestClient
+
+    from wirestudio.api.app import create_app
+
+    client = TestClient(create_app())
+    ids = {p["id"] for p in client.get("/library/protoboards").json()}
+    assert ids == {"adafruit-perma-proto-half", "adafruit-perma-proto-full"}
+    design = _auto_design()
+    r = client.post("/design/protoboard", json=design)
+    assert r.status_code == 200
+    assert r.json()["svg"].startswith("<svg") and len(r.json()["parts"]) == 15
+    design["protoboard"]["board"] = "no-such-board"
+    assert client.post("/design/protoboard", json=design).status_code == 422
+    del design["protoboard"]
+    assert client.post("/design/protoboard", json=design).status_code == 422

@@ -140,8 +140,9 @@ The header groups its buttons by phase. **Design**: New, Save,
 Share, Reset. **Parts**: Add by function (capability picker), Inventory,
 Connect device (USB bootstrap). **Check**: Solve pins and the **strict**
 toggle. **Output**: Flash firmware, Push to fleet, Provision LoRaWAN
-device, Schematic (KiCad export), Enclosure (parametric `.scad` +
-Thingiverse search) and Export (design JSON). Then Agent (chat sidebar),
+device, Schematic (KiCad export), Protoboard (the build sheet for a
+solderable protoboard), Enclosure (parametric `.scad` + Thingiverse
+search) and Export (design JSON). Then Agent (chat sidebar),
 feedback, theme, **Settings** (gear) and the API docs. Advanced mode,
 switched in Settings, reveals the Agent, the schematic and PCB tabs, and
 every Output button but Export. Below 1800px wide the group names and
@@ -204,6 +205,8 @@ pinned via `WIRESTUDIO_MCP_TOKEN`). See [the MCP guide](mcp.md#auth).
 | `POST` | `/library/recommend` | rank library components against a free-text or capability query |
 | `POST` | `/design/validate` | parse a `design.json`, return summary or 422 |
 | `POST` | `/design/render` | parse + render a `design.json` to `{yaml, ascii}` |
+| `GET`  | `/library/protoboards` | the protoboard profiles a design can be built on |
+| `POST` | `/design/protoboard` | place and check the design on its protoboard: the build sheet SVG, module, parts by hole, wires, nets and `protoboard_*` warnings (422 with no `protoboard` block) |
 | `POST` | `/design/enclosure/openscad` | generate a parametric `.scad` shell for the design's board |
 | `POST` | `/design/kicad/sch` | the design as a KiCad 8 `.kicad_sch`, drawn by the studio with symbols embedded (`/design/kicad/sch/status` gates it on the symbol libraries) |
 | `POST` | `/design/kicad/schematic` | generate a SKiDL Python script the user runs locally to produce a `.kicad_sch` |

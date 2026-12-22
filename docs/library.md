@@ -273,6 +273,15 @@ by function, such as the DS18B20) or with an SMD footprint is listed as
 not placed. Set `auto_place: false` to check a board built by hand
 without anything added.
 
+In the Studio, the Inspector's **Protoboard** section picks the profile
+and turns auto-placement on or off; **Build sheet** (also the Protoboard
+button under Output) shows the sheet and the check findings, downloads
+the SVG, and **Pin layout** writes the generated placement into the
+design so it stays put when other parts change. Over MCP and in the
+agent the same steps are `list_protoboards`, `set_protoboard`,
+`protoboard_layout` and `pin_protoboard_layout`. Choosing another
+profile drops what was pinned on the old one.
+
 `tests/fixtures/protoboard/half-bridge.json` is a worked example placed by
 hand: two MOSFET half-bridges and an S3 SuperMini on a half-size
 Perma-Proto. `half-bridge-auto.json` is the same design with nothing

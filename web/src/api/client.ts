@@ -61,6 +61,8 @@ import type {
   WorkbenchOutputLine,
   RepoPushResponse,
   RepoStatus,
+  ProtoboardLayoutResponse,
+  ProtoboardSummary,
 } from "../types/api";
 
 // In dev, Vite proxies /api/* to the studio API on :8765 (see vite.config.ts).
@@ -287,6 +289,12 @@ export const api = {
     }),
 
   /** Every part the board carries, with designators; subcircuits expanded. */
+  listProtoboards: () => request<ProtoboardSummary[]>("/library/protoboards"),
+  designProtoboard: (design: Design) =>
+    request<ProtoboardLayoutResponse>("/design/protoboard", {
+      method: "POST",
+      body: JSON.stringify(design),
+    }),
   designParts: (design: Design) =>
     request<DesignPartsResponse>("/design/parts", {
       method: "POST",

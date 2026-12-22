@@ -4,6 +4,7 @@ import { api, ApiError, UNAUTHORIZED_EVENT } from "./api/client";
 import { ApiTokenDialog } from "./components/ApiTokenDialog";
 import type {
   BoardSummary,
+  ProtoboardSummary,
   ComponentSummary,
   Design,
   CommunityLibrary,
@@ -29,6 +30,7 @@ import { PushToFleetDialog } from "./components/PushToFleetDialog";
 import { CapabilityPickerDialog } from "./components/CapabilityPickerDialog";
 import { EnclosureDialog } from "./components/EnclosureDialog";
 import { SchematicDialog } from "./components/SchematicDialog";
+import { ProtoboardDialog } from "./components/ProtoboardDialog";
 import { FlashDialog } from "./components/FlashDialog";
 import { LorawanProvisionEsphomeDialog } from "./components/LorawanProvisionEsphomeDialog";
 import { InventoryDialog } from "./components/InventoryDialog";
@@ -60,6 +62,7 @@ import {
   KeyRound,
   Sun,
   Moon,
+  Grid3x3,
 } from "lucide-react";
 import {
   addComponent,
@@ -133,6 +136,8 @@ export default function App() {
   const [showFleetDialog, setShowFleetDialog] = useState(false);
   const [showEnclosureDialog, setShowEnclosureDialog] = useState(false);
   const [showSchematicDialog, setShowSchematicDialog] = useState(false);
+  const [showProtoboardDialog, setShowProtoboardDialog] = useState(false);
+  const [protoboards, setProtoboards] = useState<ProtoboardSummary[] | null>(null);
   const [showCapabilityDialog, setShowCapabilityDialog] = useState(false);
   const [showCompatibility, setShowCompatibility] = useState(0);
   const [showFlashDialog, setShowFlashDialog] = useState(false);
@@ -180,6 +185,7 @@ export default function App() {
         setModules(md);
         setSavedDesigns(sv);
         void loadCommunity();
+        api.listProtoboards().then(setProtoboards, () => setProtoboards(null));
       } catch (e) {
         const msg = e instanceof ApiError
           ? `${e.status}: ${e.message}`
@@ -754,6 +760,7 @@ export default function App() {
                 <ToolButton icon={UploadCloud} label="Push" iconOnly disabled={!design} onClick={() => setShowFleetDialog(true)} title="Push the rendered YAML to the fleet-for-esphome add-on" />
                 <ToolButton icon={KeyRound} label="Provision" iconOnly disabled={!design} onClick={() => setShowProvisionEsphomeDialog(true)} title="Provision a LoRaWAN device for the lorawan-for-esphome external-component path" />
                 <ToolButton icon={Cpu} label="Schematic" iconOnly disabled={!design} onClick={() => setShowSchematicDialog(true)} title="Preview the schematic, download it as .kicad_sch, or export a PCB board" />
+                <ToolButton icon={Grid3x3} label="Protoboard" iconOnly disabled={!design} onClick={() => setShowProtoboardDialog(true)} title="Place and wire the design on a solderable protoboard and print the build sheet" />
                 <ToolButton icon={Box} label="Enclosure" iconOnly disabled={!design} onClick={() => setShowEnclosureDialog(true)} title="Generate a parametric .scad enclosure shell or search community models" />
               </>
             )}
@@ -887,6 +894,8 @@ export default function App() {
           onConnectionChange={handleConnectionChange}
           onLockedPinChange={handleLockedPinChange}
           onDesignChange={handleDesignChange}
+          libraryProtoboards={protoboards}
+          onOpenProtoboard={() => setShowProtoboardDialog(true)}
           onAddComponent={handleAddComponent}
           onRemoveComponent={handleRemoveComponent}
           onAddByFunction={() => setShowCapabilityDialog(true)}
@@ -978,6 +987,13 @@ export default function App() {
         <SchematicDialog
           design={design}
           onClose={() => setShowSchematicDialog(false)}
+        />
+      )}
+      {showProtoboardDialog && design && (
+        <ProtoboardDialog
+          design={design}
+          onDesignChange={handleDesignChange}
+          onClose={() => setShowProtoboardDialog(false)}
         />
       )}
       {showEnclosureDialog && design && (
