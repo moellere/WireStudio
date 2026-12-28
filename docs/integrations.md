@@ -54,9 +54,9 @@ Claude subscription) or `ANTHROPIC_API_KEY`. It is held to
 `gate.claude_code_min_pass`.
 
 The `agent-eval` workflow runs the replay on every PR that touches the
-agent, and nightly runs the Claude Code driver with the
-`CLAUDE_CODE_OAUTH_TOKEN` repository secret, so the schedule bills the
-subscription and nothing else. The embedded agent calls the API on the
+agent, and runs the Claude Code driver on pushes to `main` that change
+the studio, with the `CLAUDE_CODE_OAUTH_TOKEN` repository secret, so it
+bills the subscription and nothing else. The embedded agent calls the API on the
 `ANTHROPIC_API_KEY` secret and is metered, so it is scored only on a
 dispatched run with the `embedded` input ticked (it skips with a notice
 when that secret is missing). A subscription token is honoured for

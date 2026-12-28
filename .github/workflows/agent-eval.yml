@@ -10,7 +10,7 @@ name: agent-eval
 #   - solutions: replays each task's reference tool calls through the same
 #     scorer, with esphome installed. No key. Proves every task is
 #     solvable within its budget; runs on every PR touching the agent.
-#   - claude-code: the nightly run, and on dispatch. Claude Code drives the
+#   - claude-code: on pushes to main that change the studio, and on dispatch. Claude Code drives the
 #     studio over its MCP endpoint with built-in tools off. Needs the
 #     CLAUDE_CODE_OAUTH_TOKEN repository secret (`claude setup-token`, a
 #     subscription); a run without it fails loudly. Held to
@@ -19,8 +19,8 @@ name: agent-eval
 #     ANTHROPIC_API_KEY repository secret and is metered. It runs only on
 #     a dispatch with `embedded` ticked, and skips with a notice when the
 #     secret is missing. Held to gate.min_pass. A subscription token is
-#     honoured for Claude Code alone, so nothing on the schedule bills the
-#     API: the nightly score of the agent on the subscription is the
+#     honoured for Claude Code alone, so nothing automatic bills the
+#     API: the score of the agent on the subscription is the
 #     claude-code job.
 # The markdown summary is each job's summary; results.json its artifact.
 
@@ -30,8 +30,12 @@ on:
     paths:
       - "wirestudio/agent/**"
       - ".github/workflows/agent-eval.yml"
-  schedule:
-    - cron: "0 14 * * *"   # 14:00 UTC daily (after wled-firmware at 13:00)
+  push:
+    branches: [main]
+    paths:
+      - "wirestudio/**"
+      - "pyproject.toml"
+      - ".github/workflows/agent-eval.yml"
   workflow_dispatch:
     inputs:
       model:
@@ -70,8 +74,9 @@ jobs:
       - name: Install studio + ESPHome
         # The same ESPHome pin as the esphome-config gate.
         run: |
-          pip install -e .
-          pip install 'esphome==2026.6.5'
+          # One command: ESPHome caps starlette, and a second install would
+          # downgrade it under a newer fastapi.
+          pip install -e . 'esphome==2026.6.5'
 
       - name: Replay the reference solutions
         run: python -m wirestudio.agent.eval --solutions
@@ -93,8 +98,9 @@ jobs:
 
       - name: Install studio + ESPHome + Claude Code
         run: |
-          pip install -e .
-          pip install 'esphome==2026.6.5'
+          # One command: ESPHome caps starlette, and a second install would
+          # downgrade it under a newer fastapi.
+          pip install -e . 'esphome==2026.6.5'
           npm install -g @anthropic-ai/claude-code@2.1.294
 
       - name: Run the task list through Claude Code
@@ -133,8 +139,9 @@ jobs:
 
       - name: Install studio + ESPHome
         run: |
-          pip install -e .
-          pip install 'esphome==2026.6.5'
+          # One command: ESPHome caps starlette, and a second install would
+          # downgrade it under a newer fastapi.
+          pip install -e . 'esphome==2026.6.5'
 
       - name: Run the task list against the model
         run: |

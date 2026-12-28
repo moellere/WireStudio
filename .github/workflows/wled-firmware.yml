@@ -10,7 +10,7 @@ name: wled-firmware
 # Triggers:
 #   - pull_request touching the target, the build module, the usermod
 #     example, this script or this workflow.
-#   - schedule: 13:00 UTC daily (after lorawan-firmware at 12:00).
+#   - schedule: 13:00 UTC every Monday (after lorawan-firmware at 12:00).
 #   - workflow_dispatch: manual rerun, with optional example stems.
 
 on:
@@ -24,7 +24,7 @@ on:
       - "scripts/build_wled_firmware.py"
       - ".github/workflows/wled-firmware.yml"
   schedule:
-    - cron: "0 13 * * *"
+    - cron: "0 13 * * 1"   # 13:00 UTC every Monday
   workflow_dispatch:
     inputs:
       examples:

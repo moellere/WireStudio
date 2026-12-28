@@ -10,7 +10,7 @@ name: lorawan-firmware
 #   - pull_request touching the firmware generator, its templates, the compile
 #     worker, the board library, or this workflow -- the files that can change
 #     what gets built.
-#   - schedule: 12:00 UTC daily, to catch upstream-only breakage.
+#   - schedule: 12:00 UTC every Monday, to catch upstream-only breakage.
 #   - workflow_dispatch: manual rerun.
 
 on:
@@ -25,7 +25,7 @@ on:
       - "scripts/build_lorawan_firmware.py"
       - ".github/workflows/lorawan-firmware.yml"
   schedule:
-    - cron: "0 12 * * *"   # 12:00 UTC daily (after esphome-compile at 11:00)
+    - cron: "0 12 * * 1"   # 12:00 UTC every Monday (after esphome-compile at 11:00)
   workflow_dispatch:
     inputs:
       boards:

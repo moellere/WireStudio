@@ -123,7 +123,7 @@ caveat above applies if the install trips on `paho-mqtt`.
 ### Bumping the pinned ESPHome
 
 The pin is in **three** places: `.github/workflows/esphome-config.yml`,
-`.github/workflows/esphome-compile.yml` (nightly compile smoke; see
+`.github/workflows/esphome-compile.yml` (weekly compile smoke; see
 below), and `README.md` (the version we advertise). Bump all three
 in the same diff. The bump PR's burden of proof is "the gate passes
 against the new version" — not "the new version is fashionable."
@@ -202,7 +202,7 @@ manual dispatch. It catches things `esphome config` can't:
 
 Compile is slow (cold-cache: ~10min; warm: ~3min) and the failures
 are upstream churn rather than contributor churn, so it's
-intentionally gated to nightly + manual rather than running on
+intentionally gated to weekly + manual rather than running on
 every PR. To trigger an ad-hoc compile against a specific example,
 use the **Run workflow** button on the workflow's Actions tab and
 pass the example stem as input.
