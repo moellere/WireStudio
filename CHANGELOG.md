@@ -65,6 +65,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Fewer scheduled runs.** The ESPHome, LoRaWAN and WLED compile checks
+  run weekly instead of nightly, and the agent eval runs on pushes to
+  `main` that change the studio. The eval installs ESPHome and the studio
+  in one step, so ESPHome's starlette cap no longer breaks fastapi.
 - **README links the HardwareMCP listing** with its badge.
 
 ## [1.4.3] — 2026-11-27

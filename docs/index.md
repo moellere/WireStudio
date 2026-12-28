@@ -114,7 +114,7 @@ live in [`CHANGELOG.md`](../CHANGELOG.md); the design decisions in
 **Priority 1 — YAML production correctness.** *Active.* The single
 non-negotiable bar: every artifact the studio emits round-trips
 through upstream `esphome config`. Shipped: the `esphome config` CI
-gate over every bundled example; a nightly `esphome compile` smoke;
+gate over every bundled example; a weekly `esphome compile` smoke;
 the component-coverage matrix ([`library-coverage.md`](library-coverage.md))
 with a `--strict` no-regression gate holding **zero unexplained gaps** —
 every board and every component but two is exercised (esphome examples,

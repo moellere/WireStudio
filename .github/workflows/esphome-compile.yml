@@ -1,6 +1,6 @@
 name: esphome-compile
 
-# Nightly compile smoke. The `esphome-config` gate validates that the
+# Weekly compile smoke. The `esphome-config` gate validates that the
 # studio's YAML matches ESPHome's schema; this workflow goes one level
 # deeper and runs `esphome compile` against a representative example,
 # which exercises the C++ codegen + PlatformIO toolchain.
@@ -10,22 +10,22 @@ name: esphome-compile
 #   - a new ESPHome release accepts our YAML but its codegen breaks
 #   - a python:3.11-slim security update knocks out a build dep
 #
-# Why nightly only:
+# Why weekly only:
 #   - first-time toolchain download is ~250MB and the build itself
 #     adds several minutes. Per-PR is too heavy.
 #   - the failures it catches are upstream churn, not contributor
-#     churn -- "did the world move under us overnight" is the right
-#     question to ask once a day.
+#     churn -- "did the world move under us" is a question worth asking
+#     once a week.
 #
 # Triggers:
-#   - schedule: 11:00 UTC daily (after the weekly esphome-config
-#     schedule run at 10:00 UTC Mondays).
+#   - schedule: 11:00 UTC every Monday (after the esphome-config
+#     schedule run at 10:00 UTC).
 #   - workflow_dispatch: manual rerun, with an optional `example`
 #     input so you can compile-smoke a specific design ad-hoc.
 
 on:
   schedule:
-    - cron: '0 11 * * *'   # 11:00 UTC daily
+    - cron: '0 11 * * 1'   # 11:00 UTC every Monday
   workflow_dispatch:
     inputs:
       example:
