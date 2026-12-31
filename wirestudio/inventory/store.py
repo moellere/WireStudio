@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import os
 from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional, Protocol
 
@@ -25,7 +26,7 @@ from wirestudio.library import FAMILIES
 INVENTORY_PATH_DEFAULT = DESIGNS_DIR_DEFAULT.parent / "inventory.json"
 
 _KINDS = ("component", "module", "part")
-
+_IMPORTS_KEPT = 50
 
 
 @dataclass
@@ -96,21 +97,25 @@ class InventoryStore(Protocol):
     def get(self, key: str) -> Optional[InventoryEntry]: ...
     def set(self, entry: InventoryEntry) -> InventoryEntry: ...
     def remove(self, key: str) -> bool: ...
+    def apply_import(self, entries: list[InventoryEntry], digest: str) -> None: ...
+    def imported_at(self, digest: str) -> Optional[str]: ...
 
 
 class FileInventoryStore(InventoryStore):
     def __init__(self, path: Optional[Path] = None) -> None:
         self.path = Path(path) if path else INVENTORY_PATH_DEFAULT
 
-    def _read(self) -> dict[str, InventoryEntry]:
+    def _data(self) -> dict:
         if not self.path.exists():
             return {}
         try:
-            data = json.loads(self.path.read_text())
+            return json.loads(self.path.read_text())
         except (json.JSONDecodeError, OSError):
             return {}
+
+    def _read(self) -> dict[str, InventoryEntry]:
         out: dict[str, InventoryEntry] = {}
-        for raw in data.get("entries", []):
+        for raw in self._data().get("entries", []):
             try:
                 entry = InventoryEntry(**raw)
             except (TypeError, ValueError):
@@ -118,7 +123,13 @@ class FileInventoryStore(InventoryStore):
             out[entry.key] = entry
         return out
 
-    def _write(self, entries: dict[str, InventoryEntry]) -> None:
+    def _write(
+        self,
+        entries: dict[str, InventoryEntry],
+        imports: Optional[dict[str, str]] = None,
+    ) -> None:
+        if imports is None:
+            imports = self._data().get("imports", {})
         self.path.parent.mkdir(parents=True, exist_ok=True)
         ordered = sorted(entries.values(), key=lambda e: e.key)
         payload = {
@@ -130,6 +141,8 @@ class FileInventoryStore(InventoryStore):
                 for e in ordered
             ],
         }
+        if imports:
+            payload["imports"] = imports
         self.path.write_text(json.dumps(payload, indent=2))
 
     def list(self) -> list[InventoryEntry]:
@@ -151,6 +164,19 @@ class FileInventoryStore(InventoryStore):
         del entries[key]
         self._write(entries)
         return True
+
+    def apply_import(self, entries: list[InventoryEntry], digest: str) -> None:
+        """Upsert a CSV's entries in one write and remember the file."""
+        merged = self._read()
+        merged.update({e.key: e for e in entries})
+        imports = self._data().get("imports", {})
+        imports.pop(digest, None)
+        imports[digest] = datetime.now(timezone.utc).date().isoformat()
+        self._write(merged, dict(list(imports.items())[-_IMPORTS_KEPT:]))
+
+    def imported_at(self, digest: str) -> Optional[str]:
+        """UTC date a CSV with this digest was last imported."""
+        return self._data().get("imports", {}).get(digest)
 
 
 def default_inventory_store() -> FileInventoryStore:

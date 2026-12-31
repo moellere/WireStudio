@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Download, Search, Trash2, Upload } from "lucide-react";
 import { api } from "../api/client";
-import type { AppliedSubstitution, Design, BuyListResponse, InventoryCheckResponse, InventoryEntry, InventorySubstitute } from "../types/api";
-import { Button, Dialog, Notice } from "./ui";
+import type { AppliedSubstitution, Design, BuyListResponse, InventoryCheckResponse, InventoryEntry, InventoryImportChange, InventoryImportMode, InventoryImportResult, InventorySubstitute } from "../types/api";
+import { Button, Dialog, Notice, Select } from "./ui";
 
 type Part = { id: string; name: string; kind: "component" | "module" };
 
@@ -20,6 +20,96 @@ const PICK_GROUP_LABEL: Record<string, string> = {
   assumed: "Common values (not inventoried)",
   missing: "Not in the drawer",
 };
+
+const IMPORT_MODE_LABEL: Record<InventoryImportMode, string> = {
+  replace: "Replace matching parts",
+  merge: "Merge: add quantities",
+  insert: "Only add new parts",
+};
+
+const IMPORT_MODE_HELP: Record<InventoryImportMode, string> = {
+  replace: "The CSV row becomes the whole entry. Fields it leaves out are blanked.",
+  merge: "Adds quantities and joins locations. Existing notes, pinout and ratings are kept; other fields update when the CSV has a value.",
+  insert: "Parts already in the inventory are left alone.",
+};
+
+const labelOf = (key: string) => key.replace(/^part:/, "");
+
+function importSummary(r: InventoryImportResult): string {
+  return [
+    `${r.imported} added`,
+    `${r.updated} updated`,
+    r.skipped.length ? `${r.skipped.length} skipped` : "",
+    r.rejected.length ? `${r.rejected.length} not usable` : "",
+  ].filter(Boolean).join(", ");
+}
+
+function changeText(c: InventoryImportChange): string {
+  if (c.action === "add") return `quantity ${c.changes.quantity?.to ?? 0}`;
+  const parts = Object.entries(c.changes).map(
+    ([f, { from, to }]) => `${f.replace("_", " ")} ${from === null || from === "" ? "blank" : from} → ${to === null || to === "" ? "blank" : to}`,
+  );
+  if (c.kept.length) parts.push(`kept its own ${c.kept.map((f) => f.replace("_", " ")).join(", ")}`);
+  return parts.join("; ") || "no change";
+}
+
+function ImportPreview({ name, result, busy, onMode, onConfirm, onCancel }: {
+  name: string;
+  result: InventoryImportResult;
+  busy: boolean;
+  onMode: (mode: InventoryImportMode) => void;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const rows = [
+    ...result.changes.map((c) => ({ row: c.row, what: c.action, label: labelOf(c.key), text: changeText(c) })),
+    ...result.skipped.map((r) => ({ row: r.row, what: "skip", label: labelOf(r.key), text: r.reason })),
+    ...result.rejected.map((r) => ({
+      row: r.row, what: "not usable", label: r.raw.mpn ?? r.raw.library_id ?? "", text: r.reason,
+    })),
+  ].sort((a, b) => a.row - b.row);
+  return (
+    <section aria-label="Import preview" className="space-y-2 rounded-md border border-line p-3 text-xs">
+      <div className="flex items-center justify-between gap-2">
+        <span className="min-w-0 truncate font-medium text-ink">Import {name}</span>
+        <Select
+          aria-label="Import mode"
+          className="w-56 shrink-0"
+          value={result.mode}
+          disabled={busy}
+          onChange={(ev) => onMode(ev.target.value as InventoryImportMode)}
+        >
+          {(Object.keys(IMPORT_MODE_LABEL) as InventoryImportMode[]).map((m) => (
+            <option key={m} value={m}>{IMPORT_MODE_LABEL[m]}</option>
+          ))}
+        </Select>
+      </div>
+      <p className="text-ink-faint">{IMPORT_MODE_HELP[result.mode]}</p>
+      {result.warnings.length > 0 && (
+        <Notice tone="amber" title="Check before importing">
+          {result.warnings.map((w) => <div key={w} className="mt-1">{w}</div>)}
+        </Notice>
+      )}
+      <ul className="max-h-60 divide-y divide-line overflow-y-auto rounded-md border border-line">
+        {rows.map((r, i) => (
+          <li key={i} className="flex gap-2 px-2 py-1">
+            <span className="w-16 shrink-0 text-ink-faint">{r.what}</span>
+            <span className="min-w-0 break-words text-ink-dim">
+              <span className="text-ink">{r.label || `row ${r.row}`}</span> {r.text}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-ink-dim">{importSummary(result)}. Nothing is saved yet.</span>
+        <span className="flex gap-2">
+          <Button variant="secondary" onClick={onCancel} disabled={busy}>Cancel</Button>
+          <Button variant="primary" onClick={onConfirm} disabled={busy || result.changes.length === 0}>Import</Button>
+        </span>
+      </div>
+    </section>
+  );
+}
 
 /** "What's in my drawer": list/add/edit/remove inventory entries, and check the
  *  open design's BOM against what's on hand (have / partial / need). */
@@ -51,6 +141,9 @@ export function InventoryDialog({
   const [appliedNote, setAppliedNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [pending, setPending] = useState<{ name: string; csv: string; result: InventoryImportResult } | null>(null);
+  const [importing, setImporting] = useState(false);
+  const [importNote, setImportNote] = useState<string | null>(null);
 
   useEffect(() => {
     void (async () => {
@@ -200,19 +293,32 @@ export function InventoryDialog({
     }
   }
 
-  async function importCsv(file: File) {
+  async function previewImport(name: string, csv: string, mode: InventoryImportMode) {
+    setImporting(true);
+    setImportNote(null);
     try {
-      const res = await api.importInventoryCsv(await file.text());
-      setEntries(await api.listInventory());
-      const done = `imported ${res.imported}, updated ${res.updated}`;
-      setError(
-        res.rejected.length
-          ? `${done}; ${res.rejected.length} row(s) not used: ` +
-            res.rejected.map((r) => (r.row ? `row ${r.row}: ${r.reason}` : r.reason)).join("; ")
-          : null,
-      );
+      setPending({ name, csv, result: await api.importInventoryCsv(csv, mode, true) });
+      setError(null);
     } catch (e) {
       fail(e);
+    } finally {
+      setImporting(false);
+    }
+  }
+
+  async function confirmImport() {
+    if (!pending) return;
+    setImporting(true);
+    try {
+      const res = await api.importInventoryCsv(pending.csv, pending.result.mode);
+      setPending(null);
+      setImportNote(`Imported ${pending.name}: ${importSummary(res)}.`);
+      setEntries(await api.listInventory());
+      setError(null);
+    } catch (e) {
+      fail(e);
+    } finally {
+      setImporting(false);
     }
   }
 
@@ -239,7 +345,7 @@ export function InventoryDialog({
             className="hidden"
             onChange={(ev) => {
               const f = ev.target.files?.[0];
-              if (f) void importCsv(f);
+              if (f) void f.text().then((csv) => previewImport(f.name, csv, "replace")).catch(fail);
               ev.target.value = "";
             }}
           />
@@ -258,6 +364,18 @@ export function InventoryDialog({
       <div className="space-y-4">
           {error && (
             <div role="alert" className="rounded-md border border-rose-500/40 bg-rose-500/10 p-2 text-xs text-rose-200">{error}</div>
+          )}
+
+          {importNote && <p role="status" className="text-xs text-emerald-300/90">{importNote}</p>}
+          {pending && (
+            <ImportPreview
+              name={pending.name}
+              result={pending.result}
+              busy={importing}
+              onMode={(mode) => void previewImport(pending.name, pending.csv, mode)}
+              onConfirm={() => void confirmImport()}
+              onCancel={() => setPending(null)}
+            />
           )}
 
           {/* Add a part */}

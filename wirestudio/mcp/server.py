@@ -59,7 +59,13 @@ from wirestudio.agent.tools import (
 from wirestudio.designs.active import ActiveDesignTracker
 from wirestudio.designs.store import DesignStore, sanitize_id
 from wirestudio.migrate import MigrationError, migrate
-from wirestudio.inventory import apply_substitutions, check_inventory, entries_from_csv
+from wirestudio.inventory import (
+    ImportMode,
+    apply_substitutions,
+    check_inventory,
+    import_csv,
+    outcome_to_dict,
+)
 from wirestudio.inventory.buy import buy_list, buy_list_to_dict
 from wirestudio.inventory.store import (
     FAMILIES,
@@ -871,37 +877,22 @@ def _register_inventory_tools(
             "Bulk-load inventory from spreadsheet CSV text. Finds the "
             "header wherever it starts and maps common column names "
             "(Part, Family, Polarity, Qty, Package, Pinout, Kit "
-            "Locations, Notes). Rows it cannot use come back in "
-            "'rejected' with a reason -- nothing is dropped silently."
+            "Locations, Notes). mode decides what happens to a part already "
+            "on hand: 'replace' (default) overwrites the whole entry, "
+            "blanking fields the CSV lacks; 'merge' adds the quantity, "
+            "joins locations, keeps existing notes, pinout and ratings, "
+            "and updates other fields the CSV provides -- use it for newly "
+            "received parts; 'insert' only adds new parts and lists the "
+            "rest in 'skipped'. dry_run=true returns the same result "
+            "without saving: preview first, and relay 'warnings' (merging "
+            "a file twice doubles its quantities). Rows it cannot use come "
+            "back in 'rejected' with a reason."
         ),
     )
-    def inventory_import(csv: str) -> dict:
-        result = entries_from_csv(csv)
-        rejected = [
-            {"row": r.row, "reason": r.reason, "raw": r.raw}
-            for r in result.rejected
-        ]
-        imported = updated = 0
-        for entry in result.entries:
-            if entry.kind != "part":
-                try:
-                    (library.module if entry.kind == "module"
-                     else library.component)(entry.library_id)
-                except FileNotFoundError:
-                    rejected.append({
-                        "row": 0,
-                        "reason": f"no {entry.kind} with library id "
-                                  f"{entry.library_id!r}",
-                        "raw": {"library_id": entry.library_id},
-                    })
-                    continue
-            if inventory.get(entry.key) is not None:
-                updated += 1
-            else:
-                imported += 1
-            inventory.set(entry)
-        return {"imported": imported, "updated": updated,
-                "rejected": rejected, "header_row": result.header_row}
+    def inventory_import(
+        csv: str, mode: ImportMode = "replace", dry_run: bool = False,
+    ) -> dict:
+        return outcome_to_dict(import_csv(csv, inventory, library, mode, dry_run))
 
     @mcp.tool(
         name="inventory_check",

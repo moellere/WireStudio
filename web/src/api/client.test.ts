@@ -104,11 +104,13 @@ describe("inventory client", () => {
   it("importInventoryCsv POSTs the csv body", async () => {
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ imported: 1, skipped: [] }));
     vi.stubGlobal("fetch", fetchMock);
-    const r = await api.importInventoryCsv("library_id,quantity\nbme280,3\n");
+    const r = await api.importInventoryCsv("library_id,quantity\nbme280,3\n", "merge", true);
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toContain("/inventory/import");
     expect(init.method).toBe("POST");
-    expect(JSON.parse(init.body).csv).toContain("bme280");
+    expect(JSON.parse(init.body)).toEqual({
+      csv: "library_id,quantity\nbme280,3\n", mode: "merge", dry_run: true,
+    });
     expect(r.imported).toBe(1);
   });
 });

@@ -62,6 +62,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   board. Rails can now stop short
   of the board's ends (`first_column`, `last_column`). The fifth step of
   #478.
+- **Inventory import modes and preview.** `POST /inventory/import` and
+  the `inventory_import` MCP tool take a `mode`: `replace` (the default,
+  as before), `merge` (add quantities, join locations, keep existing
+  notes, pinout and ratings, update other fields the CSV provides) and
+  `insert` (add new parts, list the rest in `skipped`). `dry_run` returns
+  the per-row `changes` without saving, and the Inventory dialog shows
+  that preview before every import. Merging a file that was already
+  imported warns that its quantities will be added again (#481).
 
 ### Changed
 

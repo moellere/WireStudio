@@ -30,6 +30,7 @@ import type {
   DashboardStatus,
   InventoryApplyResponse,
   InventoryCheckResponse,
+  InventoryImportMode,
   InventoryImportResult,
   FabStatus,
   KicadPcbStatus,
@@ -282,10 +283,10 @@ export const api = {
       body: JSON.stringify({ design }),
     }),
   exportInventoryCsv: () => requestText("/inventory/export.csv"),
-  importInventoryCsv: (csv: string) =>
+  importInventoryCsv: (csv: string, mode: InventoryImportMode = "replace", dryRun = false) =>
     request<InventoryImportResult>("/inventory/import", {
       method: "POST",
-      body: JSON.stringify({ csv }),
+      body: JSON.stringify({ csv, mode, dry_run: dryRun }),
     }),
 
   /** Every part the board carries, with designators; subcircuits expanded. */

@@ -54,6 +54,7 @@ from wirestudio.api.schemas import (
     InventoryCheckLine,
     InventoryCheckRequest,
     AppliedSubstitution,
+    ImportInventoryRequest,
     InventoryApplyResponse,
     InventoryCheckResponse,
     InventoryEntryModel,
@@ -102,8 +103,9 @@ from wirestudio.inventory import (
     apply_substitutions,
     InventoryEntry,
     check_inventory,
-    entries_from_csv,
     entries_to_csv,
+    import_csv,
+    outcome_to_dict,
 )
 from wirestudio.inventory.store import (
     InventoryStore,
@@ -1552,42 +1554,16 @@ def create_app(
         )
 
     @app.post("/inventory/import", tags=["inventory"])
-    def import_inventory(body: dict) -> dict:
-        """Upsert entries from a CSV body ({"csv": "..."}).
+    def import_inventory(req: ImportInventoryRequest) -> dict:
+        """Load a CSV into the inventory.
 
-        Every row lands or is reported: a `part` row needs no library
-        file, and a component/module row naming an unknown library id
-        comes back in `rejected` with a reason rather than vanishing.
+        Every row lands or is reported: in `changes` when it adds or
+        updates an entry, in `skipped` when insert mode leaves an existing
+        entry alone, in `rejected` with a reason when it can't be used.
+        `dry_run` returns the same result without saving.
         """
-        result = entries_from_csv(str(body.get("csv", "")))
-        rejected = [
-            {"row": r.row, "reason": r.reason, "raw": r.raw}
-            for r in result.rejected
-        ]
-        imported = updated = 0
-        for entry in result.entries:
-            if entry.kind != "part":
-                try:
-                    (lib.module if entry.kind == "module" else lib.component)(
-                        entry.library_id)
-                except FileNotFoundError:
-                    rejected.append({
-                        "row": 0,
-                        "reason": f"no {entry.kind} with library id "
-                                  f"{entry.library_id!r}",
-                        "raw": {"library_id": entry.library_id},
-                    })
-                    continue
-            existing = inventory_store.get(entry.key) is not None
-            inventory_store.set(entry)
-            if existing:
-                updated += 1
-            else:
-                imported += 1
-        return {
-            "imported": imported, "updated": updated,
-            "rejected": rejected, "header_row": result.header_row,
-        }
+        return outcome_to_dict(import_csv(
+            req.csv, inventory_store, lib, req.mode, req.dry_run))
 
     @app.post("/design/inventory/apply-substitutions", response_model=InventoryApplyResponse,
               tags=["inventory"])

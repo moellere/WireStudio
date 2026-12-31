@@ -78,10 +78,22 @@ class RejectedRow:
 
 
 @dataclass
+class ParsedRow:
+    row: int
+    entry: InventoryEntry
+    # Fields the CSV had a value for; the rest of `entry` is defaults.
+    provided: set[str] = field(default_factory=set)
+
+
+@dataclass
 class ImportResult:
-    entries: list[InventoryEntry] = field(default_factory=list)
+    rows: list[ParsedRow] = field(default_factory=list)
     rejected: list[RejectedRow] = field(default_factory=list)
     header_row: int = 0
+
+    @property
+    def entries(self) -> list[InventoryEntry]:
+        return [r.entry for r in self.rows]
 
 
 def _norm(name: str) -> str:
@@ -196,5 +208,6 @@ def entries_from_csv(text: str) -> ImportResult:
         except (ValueError, TypeError) as exc:
             result.rejected.append(RejectedRow(i, str(exc), raw))
             continue
-        result.entries.append(entry)
+        provided = set(raw) | ({"v_max", "i_max"} if match else set())
+        result.rows.append(ParsedRow(i, entry, provided))
     return result
