@@ -955,3 +955,30 @@ def test_import_rejects_an_unknown_mode(client):
 def test_unknown_library_id_reports_its_row(client):
     body = _import(client, "library_id,quantity\nbme280,1\nnot-a-part,2\n")
     assert body["rejected"][0]["row"] == 3
+
+
+def test_export_reimports_without_changing_ratings(client):
+    # The note carries no "55V, 74A" prefix, so the columns are the only source.
+    _stock(client, i_max=0.00002)
+    before = client.get("/inventory").json()
+    body = _import(client, client.get("/inventory/export.csv").text)
+    assert body["changes"][0]["changes"] == {}
+    assert client.get("/inventory").json() == before
+
+
+@pytest.mark.parametrize("cell,expected", [
+    ("55", 55), ("-55V", 55), ("500mA", 0.5), ("1.2 kV", 1200), ("-", None), ("n/a", None),
+])
+def test_rating_cells(cell, expected):
+    entry = entries_from_csv(f"mpn,V max\nX,{cell}\n").entries[0]
+    assert entry.v_max == expected
+
+
+def test_rating_column_wins_over_the_note():
+    entry = entries_from_csv('mpn,note,v_max,i_max\nX,"60V, 5A",40,\n').entries[0]
+    assert entry.v_max == 40 and entry.i_max == 5
+
+
+def test_unreadable_rating_rejects_the_row():
+    result = entries_from_csv("mpn,v_max\nX,55/60\n")
+    assert result.entries == [] and "v_max must be a number" in result.rejected[0].reason

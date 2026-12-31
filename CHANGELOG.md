@@ -79,6 +79,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   in one step, so ESPHome's starlette cap no longer breaks fastapi.
 - **README links the HardwareMCP listing** with its badge.
 
+### Fixed
+
+- **Inventory CSV import reads `v_max` and `i_max`.** The export wrote
+  both columns but the import ignored them, so re-importing an export
+  dropped ratings that weren't also in the note. A column value wins over
+  one in the note.
+
 ## [1.4.3] — 2026-11-27
 
 ### Added
