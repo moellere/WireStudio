@@ -7,6 +7,8 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from wirestudio.inventory import ImportMode
+
 
 class _S(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -485,6 +487,16 @@ class SetInventoryRequest(_S):
     min_quantity: int = Field(default=0, description="Low-stock threshold; 0 = none.")
     location: str = Field(default="", description="Free-text bin/location.")
     note: str = Field(default="", description="Free-text note about the part.")
+
+
+class ImportInventoryRequest(_S):
+    csv: str = Field(default="", description="Spreadsheet CSV text.")
+    mode: ImportMode = Field(
+        default="replace",
+        description="What a row matching an existing entry does: 'replace' overwrites "
+                    "it, 'merge' adds the quantity and updates only what the CSV "
+                    "provides, 'insert' leaves it alone.")
+    dry_run: bool = Field(default=False, description="Report the result without saving.")
 
 
 class SetPartRequest(_S):

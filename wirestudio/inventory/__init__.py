@@ -22,6 +22,12 @@ from wirestudio.inventory.csv_io import (
     entries_from_csv,
     entries_to_csv,
 )
+from wirestudio.inventory.importer import (
+    ImportMode,
+    ImportOutcome,
+    import_csv,
+    outcome_to_dict,
+)
 from wirestudio.inventory.store import (
     FAMILIES,
     FileInventoryStore,
@@ -33,6 +39,8 @@ from wirestudio.inventory.store import (
 __all__ = [
     "FAMILIES",
     "FileInventoryStore",
+    "ImportMode",
+    "ImportOutcome",
     "ImportResult",
     "InventoryEntry",
     "InventoryLine",
@@ -48,5 +56,7 @@ __all__ = [
     "subcircuit_coverage",
     "entries_from_csv",
     "entries_to_csv",
+    "import_csv",
+    "outcome_to_dict",
     "part_key",
 ]

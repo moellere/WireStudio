@@ -62,6 +62,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   board. Rails can now stop short
   of the board's ends (`first_column`, `last_column`). The fifth step of
   #478.
+- **Inventory import modes and preview.** `POST /inventory/import` and
+  the `inventory_import` MCP tool take a `mode`: `replace` (the default,
+  as before), `merge` (add quantities, join locations, keep existing
+  notes, pinout and ratings, update other fields the CSV provides) and
+  `insert` (add new parts, list the rest in `skipped`). `dry_run` returns
+  the per-row `changes` without saving, and the Inventory dialog shows
+  that preview before every import. Merging a file that was already
+  imported warns that its quantities will be added again (#481).
 
 ### Changed
 
@@ -70,6 +78,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `main` that change the studio. The eval installs ESPHome and the studio
   in one step, so ESPHome's starlette cap no longer breaks fastapi.
 - **README links the HardwareMCP listing** with its badge.
+
+### Fixed
+
+- **Inventory CSV import reads `v_max` and `i_max`.** The export wrote
+  both columns but the import ignored them, so re-importing an export
+  dropped ratings that weren't also in the note. A column value wins over
+  one in the note.
 
 ## [1.4.3] — 2026-11-27
 

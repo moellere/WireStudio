@@ -818,3 +818,167 @@ def test_apply_endpoint_updates_overrides_and_reports(client):
     irf = next(p for p in check["parts"] if p["value"] == "IRF9540")
     assert irf["status"] == "have" and irf["substituted_for"] == ["IRF4905"]
     assert irf["substitutes"] == []
+
+
+# --- import modes ---------------------------------------------------------
+
+STOCKED = {
+    "quantity": 5, "min_quantity": 2, "location": "bin 1", "note": "hand matched",
+    "family": "mosfet", "polarity": "p", "package": "TO-220", "pinout": "G-D-S",
+    "v_max": 55, "i_max": 74,
+}
+
+
+def _stock(client, **over):
+    client.put("/inventory/parts/IRF4905", json={**STOCKED, **over})
+
+
+def _import(client, csv, **kw):
+    r = client.post("/inventory/import", json={"csv": csv, **kw})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def _part(client, mpn="IRF4905"):
+    return next(e for e in client.get("/inventory").json() if e["mpn"] == mpn)
+
+
+def test_replace_is_the_default_and_blanks_missing_fields(client):
+    _stock(client)
+    body = _import(client, "mpn,qty\nIRF4905,3\n")
+    assert body["mode"] == "replace" and body["updated"] == 1
+    after = _part(client)
+    assert after["quantity"] == 3 and after["note"] == "" and after["v_max"] is None
+    assert body["changes"][0]["changes"]["note"] == {"from": "hand matched", "to": ""}
+
+
+def test_merge_adds_quantity_and_leaves_missing_fields(client):
+    _stock(client)
+    body = _import(client, "mpn,qty\nIRF4905,3\n", mode="merge")
+    assert body["changes"] == [{
+        "row": 2, "key": "part:IRF4905", "action": "update",
+        "changes": {"quantity": {"from": 5, "to": 8}}, "kept": [],
+    }]
+    after = _part(client)
+    assert after["quantity"] == 8
+    assert {k: after[k] for k in STOCKED if k != "quantity"} == {
+        k: v for k, v in STOCKED.items() if k != "quantity"}
+
+
+def test_merge_keeps_notes_pinout_ratings_and_updates_the_rest(client):
+    _stock(client)
+    body = _import(
+        client,
+        "mpn,qty,min qty,location,note,pinout,package\n"
+        'IRF4905,1,4,"Bin 1, bag 7","60V, 80A new lot",D-G-S,TO-263\n',
+        mode="merge")
+    after = _part(client)
+    assert after["location"] == "bin 1, bag 7"
+    assert after["min_quantity"] == 4 and after["package"] == "TO-263"
+    assert after["note"] == "hand matched" and after["pinout"] == "G-D-S"
+    assert after["v_max"] == 55 and after["i_max"] == 74
+    assert body["changes"][0]["kept"] == ["note", "pinout", "v_max", "i_max"]
+
+
+def test_merge_fills_blanks(client):
+    _stock(client, note="", pinout="", v_max=None, i_max=None, location="")
+    body = _import(
+        client, 'mpn,qty,location,note,pinout\nIRF4905,1,bag 7,"55V, 74A",G-D-S\n',
+        mode="merge")
+    after = _part(client)
+    assert after["note"] == "55V, 74A" and after["pinout"] == "G-D-S"
+    assert after["v_max"] == 55 and after["location"] == "bag 7"
+    assert body["changes"][0]["kept"] == []
+
+
+def test_merge_does_not_downgrade_family_to_other(client):
+    _stock(client)
+    body = _import(client, "mpn,qty,family\nIRF4905,1,Power semi\n", mode="merge")
+    assert _part(client)["family"] == "mosfet"
+    assert body["changes"][0]["kept"] == ["family"]
+
+
+def test_merge_sums_repeated_rows(client):
+    body = _import(client, "mpn,qty,location\nX,2,a\nX,3,b\n", mode="merge")
+    assert body["imported"] == 1 and body["updated"] == 1
+    assert _part(client, "X")["quantity"] == 5
+    assert _part(client, "X")["location"] == "a, b"
+
+
+def test_merge_row_without_a_kind_matches_a_module(client):
+    client.put("/inventory/env-display", json={"kind": "module", "quantity": 1}).raise_for_status()
+    body = _import(client, "library_id,quantity\nenv-display,2\n", mode="merge")
+    assert body["rejected"] == []
+    entry = client.get("/inventory").json()[0]
+    assert entry["kind"] == "module" and entry["quantity"] == 3
+
+
+def test_insert_leaves_existing_entries_and_lists_them(client):
+    _stock(client)
+    body = _import(client, "mpn,qty\nIRF4905,9\nNEW,2\nNEW,3\n", mode="insert")
+    assert body["imported"] == 1 and body["updated"] == 0
+    assert body["skipped"] == [
+        {"row": 2, "key": "part:IRF4905", "reason": "already in the inventory"},
+        {"row": 4, "key": "part:NEW", "reason": "repeats row 3"},
+    ]
+    assert _part(client)["quantity"] == 5 and _part(client, "NEW")["quantity"] == 2
+
+
+@pytest.mark.parametrize("mode", ["replace", "merge", "insert"])
+def test_dry_run_matches_the_import_and_saves_nothing(client, mode):
+    _stock(client)
+    csv = "mpn,qty\nIRF4905,3\nNEW,1\nTotal,4\n"
+    before = client.get("/inventory").json()
+    preview = _import(client, csv, mode=mode, dry_run=True)
+    assert client.get("/inventory").json() == before
+    real = _import(client, csv, mode=mode)
+    assert {**preview, "dry_run": False} == real
+
+
+def test_merging_the_same_file_twice_warns(client):
+    csv = "mpn,qty\nX,2\n"
+    assert _import(client, csv, mode="merge", dry_run=True)["warnings"] == []
+    assert _import(client, csv, mode="merge")["warnings"] == []
+    # Editing the inventory in between must not lose the import record, and a
+    # spreadsheet re-saved with CRLF is still the same file.
+    client.put("/inventory/bme280", json={"quantity": 1})
+    again = _import(client, csv.replace("\n", "\r\n"), mode="merge", dry_run=True)
+    assert "already imported on" in again["warnings"][0]
+    assert _import(client, "mpn,qty\nX,3\n", mode="merge")["warnings"] == []
+
+
+def test_import_rejects_an_unknown_mode(client):
+    r = client.post("/inventory/import", json={"csv": "mpn\nX\n", "mode": "append"})
+    assert r.status_code == 422
+
+
+def test_unknown_library_id_reports_its_row(client):
+    body = _import(client, "library_id,quantity\nbme280,1\nnot-a-part,2\n")
+    assert body["rejected"][0]["row"] == 3
+
+
+def test_export_reimports_without_changing_ratings(client):
+    # The note carries no "55V, 74A" prefix, so the columns are the only source.
+    _stock(client, i_max=0.00002)
+    before = client.get("/inventory").json()
+    body = _import(client, client.get("/inventory/export.csv").text)
+    assert body["changes"][0]["changes"] == {}
+    assert client.get("/inventory").json() == before
+
+
+@pytest.mark.parametrize("cell,expected", [
+    ("55", 55), ("-55V", 55), ("500mA", 0.5), ("1.2 kV", 1200), ("-", None), ("n/a", None),
+])
+def test_rating_cells(cell, expected):
+    entry = entries_from_csv(f"mpn,V max\nX,{cell}\n").entries[0]
+    assert entry.v_max == expected
+
+
+def test_rating_column_wins_over_the_note():
+    entry = entries_from_csv('mpn,note,v_max,i_max\nX,"60V, 5A",40,\n').entries[0]
+    assert entry.v_max == 40 and entry.i_max == 5
+
+
+def test_unreadable_rating_rejects_the_row():
+    result = entries_from_csv("mpn,v_max\nX,55/60\n")
+    assert result.entries == [] and "v_max must be a number" in result.rejected[0].reason

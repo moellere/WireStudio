@@ -274,7 +274,7 @@ and persist back to `designs/<id>.json`.
 | `get_active_design` | — | read the active-design pointer |
 | `inventory_list` | no | what is on hand; `kind="part"` for the discrete drawer |
 | `inventory_set` | yes | upsert one entry: `mpn` for a discrete part, `library_id` for a library component/module |
-| `inventory_import` | yes | bulk-load spreadsheet CSV; unusable rows come back in `rejected` with a reason |
+| `inventory_import` | yes | bulk-load spreadsheet CSV. `mode`: `replace` (default) overwrites a matching entry whole, `merge` adds the quantity and keeps existing notes, pinout and ratings, `insert` only adds new parts and lists the rest in `skipped`. `dry_run=true` previews. Unusable rows come back in `rejected` with a reason |
 | `apply_substitutions` | yes | accept the best-ranked drawer substitute on every short semiconductor line at once (caveats returned); lines without a proposal are left alone |
 | `inventory_check` | no | cross-check a design's BOM against the drawer; short semiconductors carry `substitutes` with caveats (proposals until `set_part_override`); `pick_list` groups what to pull by drawer location |
 | `buy_list` | no | the check's shortfalls priced on JLCPCB (LCSC id, stock, price, or not found); shortfalls still listed when the API is down |

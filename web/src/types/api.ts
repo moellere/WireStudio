@@ -402,14 +402,29 @@ export interface InventoryEntry {
 }
 
 export interface InventoryImportRejection {
-  row: number; // 1-based line in the source CSV; 0 when the row parsed but the id is unknown
+  row: number; // 1-based line in the source CSV
   reason: string;
   raw: Record<string, string>;
 }
 
+export type InventoryImportMode = "replace" | "merge" | "insert";
+
+export interface InventoryImportChange {
+  row: number;
+  key: string;
+  action: "add" | "update";
+  changes: Record<string, { from: string | number | null; to: string | number | null }>;
+  kept: string[]; // CSV values merge ignored in favour of the entry's own
+}
+
 export interface InventoryImportResult {
+  mode: InventoryImportMode;
+  dry_run: boolean;
   imported: number;
   updated: number;
+  changes: InventoryImportChange[];
+  skipped: { row: number; key: string; reason: string }[];
+  warnings: string[];
   rejected: InventoryImportRejection[];
   header_row: number;
 }

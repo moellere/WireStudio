@@ -39,6 +39,7 @@ _ALIASES: dict[str, str] = {
     "package": "package", "case": "package",
     "pinout": "pinout", "pin order": "pinout",
     "value": "value",
+    "v max": "v_max", "i max": "i_max",
     "note": "note", "notes": "note", "comment": "note",
     "description": "note",
 }
@@ -69,6 +70,9 @@ _POLARITY_MAP = {
 # polarity already carries the sign.
 _VA_RE = re.compile(r"^\s*(-?[\d.]+)\s*V\s*,\s*(-?[\d.]+)\s*A", re.IGNORECASE)
 
+_RATING_RE = re.compile(r"-?((?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*([mk]?)[VA]?", re.IGNORECASE)
+_SCALE = {"": 1.0, "m": 1e-3, "k": 1e3}
+
 
 @dataclass
 class RejectedRow:
@@ -78,10 +82,22 @@ class RejectedRow:
 
 
 @dataclass
+class ParsedRow:
+    row: int
+    entry: InventoryEntry
+    # Fields the CSV had a value for; the rest of `entry` is defaults.
+    provided: set[str] = field(default_factory=set)
+
+
+@dataclass
 class ImportResult:
-    entries: list[InventoryEntry] = field(default_factory=list)
+    rows: list[ParsedRow] = field(default_factory=list)
     rejected: list[RejectedRow] = field(default_factory=list)
     header_row: int = 0
+
+    @property
+    def entries(self) -> list[InventoryEntry]:
+        return [r.entry for r in self.rows]
 
 
 def _norm(name: str) -> str:
@@ -118,6 +134,16 @@ def _polarity(raw: str) -> str:
 def _int(raw: str) -> int:
     digits = re.sub(r"[^0-9-]", "", (raw or "").strip())
     return int(digits) if digits and digits != "-" else 0
+
+
+def _rating(name: str, raw: str) -> float | None:
+    """Magnitude of a rating cell: "55", "-55V", "500mA". No digits is blank."""
+    if not re.search(r"\d", raw):
+        return None
+    match = _RATING_RE.fullmatch(raw.strip())
+    if not match:
+        raise ValueError(f"{name} must be a number, got {raw!r}")
+    return float(match.group(1)) * _SCALE[match.group(2).lower()]
 
 
 def entries_to_csv(entries: list[InventoryEntry]) -> str:
@@ -171,12 +197,15 @@ def entries_from_csv(text: str) -> ImportResult:
         if not kind:
             kind = "part" if mpn else "component"
         note = raw.get("note", "")
-        v_max = i_max = None
         match = _VA_RE.match(note)
-        if match:
-            v_max, i_max = abs(float(match.group(1))), abs(float(match.group(2)))
 
         try:
+            v_max = _rating("v_max", raw.get("v_max", ""))
+            i_max = _rating("i_max", raw.get("i_max", ""))
+            if match and v_max is None:
+                v_max = abs(float(match.group(1)))
+            if match and i_max is None:
+                i_max = abs(float(match.group(2)))
             entry = InventoryEntry(
                 library_id=library_id if kind != "part" else "",
                 mpn=mpn if kind == "part" else "",
@@ -196,5 +225,7 @@ def entries_from_csv(text: str) -> ImportResult:
         except (ValueError, TypeError) as exc:
             result.rejected.append(RejectedRow(i, str(exc), raw))
             continue
-        result.entries.append(entry)
+        provided = set(raw) - {"v_max", "i_max"}
+        provided |= {f for f in ("v_max", "i_max") if getattr(entry, f) is not None}
+        result.rows.append(ParsedRow(i, entry, provided))
     return result

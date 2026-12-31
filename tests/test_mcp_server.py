@@ -383,6 +383,21 @@ async def test_inventory_tools_load_a_real_drawer(mcp_server):
     assert irf["family"] == "mosfet" and irf["polarity"] == "p" and irf["v_max"] == 55.0
 
 
+async def test_inventory_import_modes_over_mcp(mcp_server):
+    server, _ = mcp_server
+    csv = "mpn,qty\nIRF4905,5\n"
+    await server.call_tool("inventory_import", {"csv": csv})
+    preview = _content_to_dict(await server.call_tool(
+        "inventory_import", {"csv": csv, "mode": "merge", "dry_run": True}))
+    assert preview["changes"][0]["changes"] == {"quantity": {"from": 5, "to": 10}}
+    assert "would add" in preview["warnings"][0]
+    skipped = _content_to_dict(await server.call_tool(
+        "inventory_import", {"csv": csv, "mode": "insert"}))
+    assert skipped["skipped"][0]["key"] == "part:IRF4905"
+    listed = _content_to_dict(await server.call_tool("inventory_list", {}))
+    assert listed["entries"][0]["quantity"] == 5
+
+
 async def test_inventory_set_part_and_reject_unknown_library_id(mcp_server):
     server, _ = mcp_server
     out = _content_to_dict(await server.call_tool("inventory_set", {
