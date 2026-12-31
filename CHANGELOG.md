@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.0] — 2026-12-31
+
 ### Added
 
 - **Protoboard profiles.** A new library kind,
@@ -4221,7 +4223,8 @@ ConnectionForm, EnclosureDialog, Inspector, CapabilityPickerDialog,
 PinoutView, PushToFleetDialog, SchematicDialog. ruff + tsc + vite
 build clean across the whole arc.
 
-[Unreleased]: https://github.com/moellere/wirestudio/compare/v1.4.3...HEAD
+[Unreleased]: https://github.com/moellere/wirestudio/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/moellere/wirestudio/compare/v1.4.3...v1.5.0
 [1.4.3]: https://github.com/moellere/wirestudio/compare/v1.4.2...v1.4.3
 [1.4.2]: https://github.com/moellere/wirestudio/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/moellere/wirestudio/compare/v1.4.0...v1.4.1
