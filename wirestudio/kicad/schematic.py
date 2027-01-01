@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Optional
 
 from wirestudio.kicad.importer import default_symbol_dirs
+from wirestudio.kicad.generator import header_pin
 from wirestudio.kicad.netlist import BOARD_KEY, assign_refs, build_netlist, local_net_name, placed_parts
 from wirestudio.kicad.symbol_parser import (
     QStr, SymbolPin, dump_sexpr, embed_symbol, load_symbol_trees, symbol_bbox, symbol_pins,
@@ -190,11 +191,9 @@ class _Symbols:
 def _pins_for(sym: Symbol, pin_role: str, lib_comp, positional: bool) -> list[SymbolPin]:
     """The symbol pins a netlist pad names: through the component's
     pin_map, then by name (every pin of that name -- a module's GNDs are
-    one net), then by number; generic connectors bind positionally."""
-    if positional and lib_comp is not None:
-        roles = [p.role for p in lib_comp.electrical.pins]
-        if pin_role in roles:
-            pin_role = str(roles.index(pin_role) + 1)
+    one net), then by number; generic connectors through `header_pin`."""
+    if positional and lib_comp is not None and lib_comp.kicad is not None:
+        pin_role = header_pin(pin_role, lib_comp) or pin_role
     elif lib_comp is not None and lib_comp.kicad is not None:
         pin_role = lib_comp.kicad.pin_map.get(pin_role, pin_role)
     named = [p for p in sym.pins if p.name == pin_role]

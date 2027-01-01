@@ -1,0 +1,106 @@
+id: flex_sensor
+name: Flex sensor (Spectra Symbol FS / SpectraFlex)
+category: sensor
+use_cases: [bend, flex, glove, gesture, soft_robotics]
+aliases: [flex, bend_sensor, spectraflex, "flex sensor 2.2"]
+
+electrical:
+  vcc_min: 3.0
+  vcc_max: 3.6
+  # 3.3 V across a flat 25k sensor and the 47k resistor.
+  current_ma_typical: 0.05
+  current_ma_peak: 0.05
+  pins:
+  - {role: VCC, kind: power}
+  - {role: OUT, kind: analog_in, voltage: 3.3}
+  - {role: GND, kind: ground}
+  passives:
+  - {kind: resistor, value: "47k", between: [OUT, GND], purpose: "lower half of the divider; r_fixed must match it"}
+  - {kind: capacitor, value: "100nF", between: [OUT, GND], purpose: "low-impedance source for the ADC"}
+
+esphome:
+  required_components: []
+  yaml_template: |
+    sensor:
+      - platform: adc
+        pin: {{ pins.OUT | tojson }}
+        id: {{ id }}_volts
+        internal: true
+        update_interval: {{ params.update_interval | default('1s') }}
+    {%- if board and board.chip_variant.startswith('esp32') %}
+        attenuation: 12db
+    {%- endif %}
+      - platform: resistance
+        sensor: {{ id }}_volts
+        configuration: UPSTREAM
+        resistor: {{ params.r_fixed | default(47000) }}ohm
+        reference_voltage: 3.3V
+        name: "{{ label }} resistance"
+        id: {{ id }}_ohms
+      - platform: copy
+        source_id: {{ id }}_ohms
+        name: "{{ label }}"
+        id: {{ id }}
+        unit_of_measurement: "%"
+        accuracy_decimals: 0
+        filters:
+          - calibrate_linear:
+              - {{ params.flat_ohms | default(25000) }} -> 0
+              - {{ params.bent_ohms | default(125000) }} -> 100
+          - clamp:
+              min_value: 0
+              max_value: 100
+
+
+circuitpython:
+  imports: ["import analogio"]
+  setup: |
+    {{ id }} = analogio.AnalogIn(P({{ pins.OUT }}))
+    def {{ id }}_bend():
+        ohms = {{ params.r_fixed | default(47000) }} * (65535 / max({{ id }}.value, 1) - 1)
+        return min(max((ohms - {{ params.flat_ohms | default(25000) }}) / {{ (params.bent_ohms | default(125000)) - (params.flat_ohms | default(25000)) }} * 100, 0), 100)
+  loop: |
+    print("{{ label }}: %d%%" % {{ id }}_bend())
+
+micropython:
+  imports: ["from machine import ADC"]
+  setup: |
+    {{ id }} = ADC(Pin({{ pins.OUT }}))
+    try:
+        {{ id }}.atten(ADC.ATTN_11DB)  # ESP32 family: full 0-3.3 V range
+    except AttributeError:
+        pass
+    def {{ id }}_bend():
+        ohms = {{ params.r_fixed | default(47000) }} * (65535 / max({{ id }}.read_u16(), 1) - 1)
+        return min(max((ohms - {{ params.flat_ohms | default(25000) }}) / {{ (params.bent_ohms | default(125000)) - (params.flat_ohms | default(25000)) }} * 100, 0), 100)
+  loop: |
+    print("{{ label }}: %d%%" % {{ id }}_bend())
+
+params_schema:
+  r_fixed:
+    type: number
+    default: 47000
+    description: "The divider's fixed resistor in ohms. Halfway between flat and fully bent works best."
+  flat_ohms:
+    type: number
+    default: 25000
+  bent_ohms:
+    type: number
+    default: 125000
+  update_interval:
+    type: string
+    default: "1s"
+
+notes: |
+  Wire the sensor from VCC to OUT and the fixed resistor from OUT to GND. The
+  defaults are the classic 2.2 inch FS sensor: 25k flat, 45k to 125k bent,
+  give or take 30%. The newer SpectraFlex is 12k (55 mm) or 18k (95 mm) flat
+  and at least doubles when bent. No two match: read the resistance flat and
+  bent, then set flat_ohms and bent_ohms. It bends one way only.
+kicad:
+  symbol_lib: Connector_Generic
+  symbol: Conn_01x03
+  footprint: Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+  value: Flex sensor
+tasmota:
+  pins: {OUT: ADC_Input}

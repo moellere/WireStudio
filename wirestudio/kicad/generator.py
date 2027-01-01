@@ -24,6 +24,8 @@ mappings (symbol, footprint, pin_map applied) appear verbatim.
 """
 from __future__ import annotations
 
+from typing import Optional
+
 from wirestudio.kicad.netlist import (
     _BUS_PINS, BOARD_KEY, _py_var, assign_refs, board_bindings, build_netlist, bus_net_name,
     connection_net_name, expander_pads, is_bound, local_net_name,
@@ -76,26 +78,30 @@ def _emit_placeholder(var: str, ref: str, lib_id: str) -> str:
     )
 
 
+def header_pin(role: str, lib_comp) -> Optional[str]:
+    """The pin number of a role on a `Connector_Generic` header. Its pins
+    are named "Pin_1".."Pin_N", so a `kicad.pin_map` may give either the
+    name or the number; without a map, roles bind in order."""
+    pin_map = lib_comp.kicad.pin_map
+    if pin_map:
+        return pin_map[role].removeprefix("Pin_") if role in pin_map else None
+    roles = [p.role for p in lib_comp.electrical.pins]
+    return str(roles.index(role) + 1) if role in roles else None
+
+
 def _resolve_pin_role(role: str, lib_comp) -> str:
     """Resolve a component pin role to the symbol's pin identifier.
 
-    Generic `Connector_Generic:Conn_01xNN` symbols have no semantic pin
-    names -- their pins are numbered "1".."N" -- so we bind roles
-    positionally by their order in the component's electrical pin list.
     Real symbols use the `kicad.pin_map` (role -> symbol pin name),
-    falling back to the role itself when the names already match.
+    falling back to the role itself when the names already match; generic
+    headers go through `header_pin`.
     """
     kicad = getattr(lib_comp, "kicad", None) if lib_comp is not None else None
     if kicad is None:
         return role
     if kicad.symbol_lib == "Connector_Generic":
-        roles = [p.role for p in lib_comp.electrical.pins]
-        if role in roles:
-            return str(roles.index(role) + 1)
-        return role
-    if role in kicad.pin_map:
-        return kicad.pin_map[role]
-    return role
+        return header_pin(role, lib_comp) or role
+    return kicad.pin_map.get(role, role)
 
 
 # ---------------------------------------------------------------------------

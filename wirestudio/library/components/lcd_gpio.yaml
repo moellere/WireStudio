@@ -1,0 +1,138 @@
+id: lcd_gpio
+name: HD44780 character LCD (16x2 / 20x4), wired directly
+category: display
+use_cases: [text_display, status, dashboard]
+aliases: [hd44780_parallel, 1602a, lcd_parallel, "lcd without backpack"]
+
+electrical:
+  # HD44780U at 5 V reads 2.2 V as high, so 3.3 V pins drive it. The draw is
+  # the controller's; the backlight's depends on the module.
+  vcc_min: 4.5
+  vcc_max: 5.5
+  current_ma_typical: 0.35
+  current_ma_peak: 0.6
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  # Write only: reading back would put 5 V on the data pins.
+  - {role: RW, kind: ground}
+  - {role: RS, kind: digital_out, voltage: 3.3}
+  - {role: E, kind: digital_out, voltage: 3.3}
+  - {role: D4, kind: digital_out, voltage: 3.3}
+  - {role: D5, kind: digital_out, voltage: 3.3}
+  - {role: D6, kind: digital_out, voltage: 3.3}
+  - {role: D7, kind: digital_out, voltage: 3.3}
+  passives:
+  - {kind: capacitor, value: "100nF", between: [VCC, GND], purpose: decoupling}
+
+esphome:
+  required_components: []
+  display_dialect: character
+  yaml_template: |
+    display:
+      - platform: lcd_gpio
+        dimensions: {{ params.dimensions | default('16x2') }}
+        rs_pin: {{ pins.RS | tojson }}
+        enable_pin: {{ pins.E | tojson }}
+        data_pins:
+    {%- for n in ['D4', 'D5', 'D6', 'D7'] %}
+          - {{ pins[n] | tojson }}
+    {%- endfor %}
+        id: {{ id }}
+    {%- if params.update_interval is defined %}
+        update_interval: {{ params.update_interval }}
+    {%- endif %}
+    {%- if params.lambda_ is defined %}
+        lambda: {{ params.lambda_ | tojson }}
+    {%- endif %}
+
+# HD44780 in 4-bit mode, as lcd_pcf8574 drives it but on the pins
+# themselves: each nibble is latched on E's falling edge.
+circuitpython:
+  imports: ["import digitalio"]
+  setup: |
+    {%- set dims = (params.dimensions | default('16x2')).split('x') %}
+    {{ id }}_cols, {{ id }}_rows = {{ dims[0] }}, {{ dims[1] }}
+    {{ id }}_pins = [digitalio.DigitalInOut(P(n)) for n in ({% for n in ['D4', 'D5', 'D6', 'D7', 'RS', 'E'] %}{{ pins[n] }}{{ ', ' if not loop.last }}{% endfor %})]
+    for {{ id }}_p in {{ id }}_pins:
+        {{ id }}_p.switch_to_output(value=False)
+    def {{ id }}_nibble(value, rs=0):
+        for bit in range(4):
+            {{ id }}_pins[bit].value = bool(value >> bit & 1)
+        {{ id }}_pins[4].value = bool(rs)
+        {{ id }}_pins[5].value = True
+        time.sleep(0.0001)
+        {{ id }}_pins[5].value = False
+        time.sleep(0.0001)
+    def {{ id }}_send(value, rs=0):
+        {{ id }}_nibble(value >> 4, rs)
+        {{ id }}_nibble(value & 0x0F, rs)
+    def {{ id }}_show(*lines):
+        for row, text in enumerate(lines[:{{ id }}_rows]):
+            {{ id }}_send(0x80 | (0x00, 0x40, {{ id }}_cols, 0x40 + {{ id }}_cols)[row])
+            data = text.encode()[:{{ id }}_cols]
+            for c in data + b" " * ({{ id }}_cols - len(data)):
+                {{ id }}_send(c, 1)
+    time.sleep(0.05)
+    for {{ id }}_n in (0x3, 0x3, 0x3, 0x2):
+        {{ id }}_nibble({{ id }}_n)
+        time.sleep(0.005)
+    for {{ id }}_c in (0x28, 0x0C, 0x01, 0x06, 0x02):
+        {{ id }}_send({{ id }}_c)
+        time.sleep(0.002)
+    {{ id }}_show("{{ label }}")
+
+micropython:
+  setup: |
+    {%- set dims = (params.dimensions | default('16x2')).split('x') %}
+    {{ id }}_cols, {{ id }}_rows = {{ dims[0] }}, {{ dims[1] }}
+    {{ id }}_pins = [Pin(n, Pin.OUT, value=0) for n in ({% for n in ['D4', 'D5', 'D6', 'D7', 'RS', 'E'] %}{{ pins[n] }}{{ ', ' if not loop.last }}{% endfor %})]
+    def {{ id }}_nibble(value, rs=0):
+        for bit in range(4):
+            {{ id }}_pins[bit](value >> bit & 1)
+        {{ id }}_pins[4](rs)
+        {{ id }}_pins[5](1)
+        time.sleep_us(100)
+        {{ id }}_pins[5](0)
+        time.sleep_us(100)
+    def {{ id }}_send(value, rs=0):
+        {{ id }}_nibble(value >> 4, rs)
+        {{ id }}_nibble(value & 0x0F, rs)
+    def {{ id }}_show(*lines):
+        for row, text in enumerate(lines[:{{ id }}_rows]):
+            {{ id }}_send(0x80 | (0x00, 0x40, {{ id }}_cols, 0x40 + {{ id }}_cols)[row])
+            data = text.encode()[:{{ id }}_cols]
+            for c in data + b" " * ({{ id }}_cols - len(data)):
+                {{ id }}_send(c, 1)
+    time.sleep(0.05)
+    for {{ id }}_n in (0x3, 0x3, 0x3, 0x2):
+        {{ id }}_nibble({{ id }}_n)
+        time.sleep(0.005)
+    for {{ id }}_c in (0x28, 0x0C, 0x01, 0x06, 0x02):
+        {{ id }}_send({{ id }}_c)
+        time.sleep(0.002)
+    {{ id }}_show("{{ label }}")
+
+params_schema:
+  dimensions:
+    type: string
+    enum: ["16x2", "20x4"]
+    default: "16x2"
+  update_interval:
+    type: string
+    default: "1s"
+  lambda_:
+    type: string
+
+notes: |
+  The bare 16-pin LCD in 4-bit mode: leave D0-D3 open. Tie R/W to GND:
+  with it high the panel drives its data pins at 5 V into 3.3 V pins.
+  V0 sets the contrast: the wiper of a 10k pot across VCC and GND. The
+  backlight is on A and K; check the module for its series resistor.
+  It takes six pins. With an I2C backpack use lcd_pcf8574 instead.
+kicad:
+  symbol_lib: Connector_Generic
+  symbol: Conn_01x16
+  footprint: Connector_PinHeader_2.54mm:PinHeader_1x16_P2.54mm_Vertical
+  value: LCD 16x2
+  pin_map: {GND: '1', VCC: '2', RS: '4', RW: '5', E: '6', D4: '11', D5: '12', D6: '13', D7: '14'}

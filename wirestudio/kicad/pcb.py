@@ -40,6 +40,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
+from wirestudio.kicad.generator import header_pin
 from wirestudio.kicad.netlist import BOARD_KEY, assign_refs, build_netlist, placed_parts
 from wirestudio.kicad.symbol_parser import load_symbols, resolve_symbol
 from wirestudio.library import Library
@@ -141,8 +142,7 @@ def _resolve_pad_number(
 ) -> Optional[str]:
     """Map a component pin role to its KiCad footprint pad number.
 
-    Generic ``Connector_Generic`` symbols have positional pins, so the role
-    binds to its 1-based index in the component's electrical pin list. Real
+    Generic ``Connector_Generic`` headers go through `header_pin`. Real
     symbols go role ->(pin_map) symbol pin name ->(symbol) pin number, which
     equals the footprint pad number. Returns None when it can't resolve (the
     caller collects these as warnings)."""
@@ -150,8 +150,7 @@ def _resolve_pad_number(
     if kicad is None:
         return None
     if kicad.symbol_lib == "Connector_Generic":
-        roles = [p.role for p in lib_comp.electrical.pins]
-        return str(roles.index(role) + 1) if role in roles else None
+        return header_pin(role, lib_comp)
     return _symbol_pad_number(kicad, kicad.pin_map.get(role, role), sym_dir, sym_cache)
 
 

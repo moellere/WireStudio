@@ -1,0 +1,41 @@
++--------------------------------------------------------------------------------------+
+|  ESP32-DevKitC-V4  ---  sensor-bench                                                 |
++--------------------------------------------------------------------------------------+
+|  Rails: 5V, 3V3, GND                                                                 |
+|                                                                                      |
+|  spot  [TCRT5000 reflective sensor module (LM393, digital and analog out)]  -- Spot  |
+|    VCC   -> rail 3V3                                                                 |
+|    GND   -> rail GND                                                                 |
+|    DO    -> GPIO27                                                                   |
+|                                                                                      |
+|  line  [Pololu QTR-8A reflectance sensor array (8 analog outputs)]  -- Line          |
+|    VCC   -> rail 3V3                                                                 |
+|    GND   -> rail GND                                                                 |
+|    OUT1  -> GPIO36                                                                   |
+|    OUT3  -> GPIO39                                                                   |
+|    OUT6  -> GPIO34                                                                   |
+|    OUT8  -> GPIO35                                                                   |
+|    LEDON -> GPIO26                                                                   |
+|                                                                                      |
+|  bar  [SparkFun Line Follower Array (8 reflectance sensors, SX1509)]  -- Bar         |
+|    VCC   -> rail 5V                                                                  |
+|    GND   -> rail GND                                                                 |
+|    SDA   -> i2c0 (GPIO21)                                                            |
+|    SCL   -> i2c0 (GPIO22)                                                            |
+|                                                                                      |
+|  finger  [Flex sensor (Spectra Symbol FS / SpectraFlex)]  -- Finger bend             |
+|    VCC   -> rail 3V3                                                                 |
+|    GND   -> rail GND                                                                 |
+|    OUT   -> GPIO32                                                                   |
+|                                                                                      |
+|  BOM:                                                                                |
+|    - ESP32-DevKitC-V4                                                                |
+|    - TCRT5000 reflective sensor module (LM393, digital and analog out)  (spot)       |
+|    - Pololu QTR-8A reflectance sensor array (8 analog outputs)  (line)               |
+|    - SparkFun Line Follower Array (8 reflectance sensors, SX1509)  (bar)             |
+|    - Flex sensor (Spectra Symbol FS / SpectraFlex)  (finger)                         |
+|                                                                                      |
+|  Power: ~305mA typical, ~305mA peak (budget 500mA)  OK                               |
+|                                                                                      |
+|  Warnings: none                                                                      |
++--------------------------------------------------------------------------------------+

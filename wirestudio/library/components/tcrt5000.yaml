@@ -1,0 +1,120 @@
+id: tcrt5000
+name: TCRT5000 reflective sensor module (LM393, digital and analog out)
+category: sensor
+use_cases: [line_following, reflectance, tachometer, object_detection, meter_reading]
+aliases: [hw-870, vma326, "line tracking sensor", "ir reflective sensor"]
+
+electrical:
+  vcc_min: 3.3
+  vcc_max: 5.0
+  current_ma_typical: 20
+  current_ma_peak: 20
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: DO, kind: digital_in, voltage: 3.3}
+  - {role: AO, kind: analog_in, voltage: 3.3}
+  passives: []
+
+esphome:
+  required_components: []
+  yaml_template: |
+    {%- if pins.DO is defined %}
+    binary_sensor:
+      - platform: gpio
+        name: "{{ label }}"
+        id: {{ id }}
+    {%- if pins.DO is string and params.pull_up | default(true) %}
+        pin:
+          number: {{ pins.DO }}
+          mode:
+            input: true
+            pullup: true
+    {%- else %}
+        pin: {{ pins.DO | tojson }}
+    {%- endif %}
+    {%- if params.on_when | default('reflection') == 'reflection' %}
+        filters:
+          - invert:
+    {%- endif %}
+    {%- endif %}
+    {%- if pins.AO is defined %}
+    sensor:
+      - platform: adc
+        pin: {{ pins.AO | tojson }}
+        name: "{{ label }} level"
+        id: {{ id }}_level
+        update_interval: {{ params.update_interval | default('1s') }}
+    {%- if board and board.chip_variant.startswith('esp32') %}
+        attenuation: 12db
+    {%- endif %}
+    {%- endif %}
+
+circuitpython:
+  imports: ["import analogio", "import digitalio"]
+  setup: |
+    {%- if pins.DO is defined %}
+    {{ id }} = digitalio.DigitalInOut(P({{ pins.DO }}))
+    {%- if params.pull_up | default(true) %}
+    {{ id }}.pull = digitalio.Pull.UP
+    {%- endif %}
+    {%- endif %}
+    {%- if pins.AO is defined %}
+    {{ id }}_level = analogio.AnalogIn(P({{ pins.AO }}))
+    {%- endif %}
+  loop: |
+    {%- if pins.DO is defined %}
+    print("{{ label }}:", "dark" if {{ id }}.value else "reflection")
+    {%- endif %}
+    {%- if pins.AO is defined %}
+    print("{{ label }} level: %d%%" % ({{ id }}_level.value * 100 // 65535))
+    {%- endif %}
+
+micropython:
+  imports: ["from machine import ADC"]
+  setup: |
+    {%- if pins.DO is defined %}
+    {{ id }} = Pin({{ pins.DO }}, Pin.IN{{ ', Pin.PULL_UP' if params.pull_up | default(true) }})
+    {%- endif %}
+    {%- if pins.AO is defined %}
+    {{ id }}_level = ADC(Pin({{ pins.AO }}))
+    try:
+        {{ id }}_level.atten(ADC.ATTN_11DB)  # ESP32 family: full 0-3.3 V range
+    except AttributeError:
+        pass
+    {%- endif %}
+  loop: |
+    {%- if pins.DO is defined %}
+    print("{{ label }}:", "dark" if {{ id }}.value() else "reflection")
+    {%- endif %}
+    {%- if pins.AO is defined %}
+    print("{{ label }} level: %d%%" % ({{ id }}_level.read_u16() * 100 // 65535))
+    {%- endif %}
+
+params_schema:
+  on_when:
+    type: string
+    enum: [reflection, dark]
+    default: reflection
+    description: "What turns the binary sensor on: a surface that reflects, or none / a dark one."
+  pull_up:
+    type: boolean
+    default: true
+    description: "DO is open-collector with only the board's LED to pull it up. Set false on a pin without a pull-up (GPIO34-39 on an ESP32, GPIO16 on an ESP8266)."
+  update_interval:
+    type: string
+    default: "1s"
+
+notes: |
+  DO goes low when the surface reflects, at the level set by the board's
+  potentiometer; AO falls as more light returns. Wire either or both. AO
+  reaches VCC over a dark surface, so power the board from 3V3, not 5V.
+  Polarity is from the VMA326 schematic, the same LM393 circuit; the
+  three-pin version has no AO. Read the pin order off the board: it varies.
+kicad:
+  symbol_lib: Connector_Generic
+  symbol: Conn_01x04
+  footprint: Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical
+  value: TCRT5000
+tasmota:
+  pins: {DO: Switch, AO: ADC_Input}

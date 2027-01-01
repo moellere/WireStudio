@@ -30,6 +30,8 @@ circuitpython:
   usb_c_power_in: "no meaning on this framework: passive hardware, no code on any framework"
   # radio
   cc1101: "no driver upstream: the Adafruit bundle has no CC1101 library"
+  # inventory parts
+  rs485_transceiver: "no meaning on this framework: passive hardware, no code on any framework"
 
 micropython:
   # bus
@@ -50,6 +52,8 @@ micropython:
   usb_c_power_in: "no meaning on this framework: passive hardware, no code on any framework"
   # radio
   cc1101: "no driver upstream: micropython-lib has no CC1101 package"
+  # inventory parts
+  rs485_transceiver: "no meaning on this framework: passive hardware, no code on any framework"
 
 tasmota:
   # actuator
@@ -94,6 +98,11 @@ tasmota:
   tuya_switch: "no meaning on this framework: TuyaMCU datapoints are mapped by the TuyaMCU console command at runtime, which a template cannot carry"
   # output
   rf_transmitter: "deferred: RFsend needs a build with USE_RC_SWITCH, which the stock image leaves out"
+  # inventory parts
+  rs485_transceiver: "no meaning on this framework: passive hardware, no code on any framework"
+  lcd_gpio: "no driver upstream: Tasmota drives an HD44780 through a PCF8574 backpack only"
+  sx1509: "no driver upstream: Tasmota has no SX1509 driver"
+  sparkfun_line_array: "no driver upstream: Tasmota has no SX1509 driver"
 
 wled:
   # actuator
@@ -192,6 +201,15 @@ wled:
   tuya_switch: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
   # touchscreen
   xpt2046: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
+  # inventory parts
+  lcd_gpio: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
+  sx1509: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
+  sparkfun_line_array: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
+  pc817_board: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
+  tcrt5000: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
+  qtr_8a: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
+  flex_sensor: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
+  rs485_transceiver: "no meaning on this framework: passive hardware, no code on any framework"
 
 lorawan:
   # actuator
@@ -266,3 +284,12 @@ lorawan:
   tuya_switch: "no meaning on this framework: the uplink carries sensor readings"
   # touchscreen
   xpt2046: "no meaning on this framework: the uplink carries sensor readings"
+  # inventory parts
+  rs485_transceiver: "no meaning on this framework: passive hardware, no code on any framework"
+  lcd_gpio: "no meaning on this framework: the standalone firmware drives the ssd1306 status display only"
+  sx1509: "deferred: needs an I2C read of its two data registers"
+  sparkfun_line_array: "deferred: needs the same register read as sx1509"
+  pc817_board: "deferred: one payload byte with a bit per channel"
+  tcrt5000: "deferred: digitalRead and analogReadMilliVolts fields"
+  qtr_8a: "deferred: an analogReadMilliVolts field per channel"
+  flex_sensor: "deferred: an analogReadMilliVolts field"

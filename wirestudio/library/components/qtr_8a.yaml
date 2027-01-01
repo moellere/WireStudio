@@ -1,0 +1,95 @@
+id: qtr_8a
+name: Pololu QTR-8A reflectance sensor array (8 analog outputs)
+category: sensor
+use_cases: [line_following, reflectance, robot]
+aliases: [qtr-8a, qtr8a, "pololu 960", "line sensor array"]
+
+electrical:
+  vcc_min: 3.3
+  vcc_max: 5.0
+  current_ma_typical: 100
+  current_ma_peak: 100
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: OUT1, kind: analog_in, voltage: 3.3}
+  - {role: OUT2, kind: analog_in, voltage: 3.3}
+  - {role: OUT3, kind: analog_in, voltage: 3.3}
+  - {role: OUT4, kind: analog_in, voltage: 3.3}
+  - {role: OUT5, kind: analog_in, voltage: 3.3}
+  - {role: OUT6, kind: analog_in, voltage: 3.3}
+  - {role: OUT7, kind: analog_in, voltage: 3.3}
+  - {role: OUT8, kind: analog_in, voltage: 3.3}
+  - {role: LEDON, kind: digital_out, voltage: 3.3}
+  passives: []
+
+esphome:
+  required_components: []
+  yaml_template: |
+    sensor:
+    {%- for n in [1, 2, 3, 4, 5, 6, 7, 8] if pins['OUT' ~ n] is defined %}
+      - platform: adc
+        pin: {{ pins['OUT' ~ n] | tojson }}
+        name: "{{ label }} {{ n }}"
+        id: {{ id }}_{{ n }}
+        update_interval: {{ params.update_interval | default('1s') }}
+    {%- if board and board.chip_variant.startswith('esp32') %}
+        attenuation: 12db
+    {%- endif %}
+    {%- endfor %}
+    {%- if pins.LEDON is defined %}
+    switch:
+      - platform: gpio
+        pin: {{ pins.LEDON | tojson }}
+        name: "{{ label }} infrared"
+        id: {{ id }}_infrared
+        restore_mode: ALWAYS_ON
+    {%- endif %}
+
+circuitpython:
+  imports: ["import analogio", "import digitalio"]
+  setup: |
+    {{ id }} = [analogio.AnalogIn(P(n)) for n in [{% for n in [1, 2, 3, 4, 5, 6, 7, 8] if pins['OUT' ~ n] is defined %}{{ pins['OUT' ~ n] }}{{ ', ' if not loop.last }}{% endfor %}]]
+    {%- if pins.LEDON is defined %}
+    {{ id }}_infrared = digitalio.DigitalInOut(P({{ pins.LEDON }}))
+    {{ id }}_infrared.switch_to_output(value=True)
+    {%- endif %}
+  loop: |
+    print("{{ label }}:", [s.value * 100 // 65535 for s in {{ id }}])
+
+micropython:
+  imports: ["from machine import ADC"]
+  setup: |
+    {{ id }} = [ADC(Pin(n)) for n in [{% for n in [1, 2, 3, 4, 5, 6, 7, 8] if pins['OUT' ~ n] is defined %}{{ pins['OUT' ~ n] }}{{ ', ' if not loop.last }}{% endfor %}]]
+    for {{ id }}_s in {{ id }}:
+        try:
+            {{ id }}_s.atten(ADC.ATTN_11DB)  # ESP32 family: full 0-3.3 V range
+        except AttributeError:
+            pass
+    {%- if pins.LEDON is defined %}
+    {{ id }}_infrared = Pin({{ pins.LEDON }}, Pin.OUT, value=1)
+    {%- endif %}
+  loop: |
+    print("{{ label }}:", [s.read_u16() * 100 // 65535 for s in {{ id }}])
+
+params_schema:
+  update_interval:
+    type: string
+    default: "1s"
+
+notes: |
+  Each output runs from 0 V over white to VCC over black, so power it from
+  3V3, and join the board's two 3.3V BYPASS pins to keep the LEDs bright.
+  Never join them at 5 V. LEDON is pulled high on the board: leave it
+  unconnected and the LEDs stay on.
+
+  Wire as many outputs as the board has ADC pins. An ESP32 DevKitC brings
+  out six on ADC1, which is the one that works with Wi-Fi; for all eight add
+  an mcp3008. The QTR-8RC looks the same but needs timed reads.
+kicad:
+  symbol_lib: Connector_Generic
+  symbol: Conn_01x11
+  footprint: Connector_PinHeader_2.54mm:PinHeader_1x11_P2.54mm_Vertical
+  value: QTR-8A
+tasmota:
+  pins: {OUT1: ADC_Input, OUT2: ADC_Input, OUT3: ADC_Input, OUT4: ADC_Input, OUT5: ADC_Input, OUT6: ADC_Input, OUT7: ADC_Input, OUT8: ADC_Input}

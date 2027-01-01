@@ -1,0 +1,45 @@
+id: rs485_transceiver
+name: RS-485 to TTL transceiver, 3.3 V (MAX3485, SN65HVD75)
+category: bus
+use_cases: [rs485, modbus_rtu, energy_meter, hvac, inverter]
+aliases: [max3485, sn65hvd75, "rs485 module", "rs485 to ttl", "ttl to rs485"]
+
+electrical:
+  # SN65HVD75, driver and receiver enabled, no load. A terminated bus adds
+  # the driver's output current while it sends.
+  vcc_min: 3.0
+  vcc_max: 3.6
+  current_ma_typical: 0.75
+  current_ma_peak: 0.95
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: RO, kind: uart_tx, voltage: 3.3}
+  - {role: DI, kind: uart_rx, voltage: 3.3}
+  # DE and RE joined. The pin belongs to the protocol part that toggles it.
+  - {role: DE, kind: passthrough}
+  passives:
+  - {kind: capacitor, value: "100nF", between: [VCC, GND], purpose: decoupling}
+
+esphome:
+  required_components: [uart]
+  yaml_template: ""
+
+params_schema: {}
+
+notes: |
+  The converter between a UART and an A/B pair; it has no config of its own.
+  Put the protocol part (modbus, say) on the same UART. If the board has
+  DE and RE pins, join them and point DE at that part's FLOW role. If it
+  switches direction by itself, leave DE and FLOW unconnected.
+
+  A MAX485 is the 5 V version: its RO output swings to 5 V, so it needs a
+  divider or level shifter before a 3.3 V pin. Prefer a 3.3 V part.
+
+  Fit 120 ohm across A and B at the two ends of the cable only. If nothing
+  answers, swap A and B: makers label them both ways.
+kicad:
+  symbol_lib: Connector_Generic
+  symbol: Conn_01x05
+  footprint: Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical
+  value: RS-485

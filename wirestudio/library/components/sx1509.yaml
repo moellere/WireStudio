@@ -1,0 +1,92 @@
+id: sx1509
+name: Semtech SX1509 (16-bit I2C GPIO expander)
+category: io_expander
+use_cases: [gpio_expansion, switch_inputs, led_outputs, keypad]
+aliases: [sx1509b, sx1509q]
+
+electrical:
+  # One supply for the core and both I/O banks. The banks alone go to 1.2 V.
+  vcc_min: 1.425
+  vcc_max: 3.6
+  current_ma_typical: 0.365
+  current_ma_peak: 0.46
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - role: SDA
+    kind: i2c_sda
+    pull_up: {required: true, value: "4.7k", to: VCC}
+  - role: SCL
+    kind: i2c_scl
+    pull_up: {required: true, value: "4.7k", to: VCC}
+  passives:
+  - {kind: capacitor, value: "100nF", between: [VCC, GND], purpose: decoupling}
+
+esphome:
+  required_components: [i2c]
+  yaml_template: |
+    sx1509:
+      - id: {{ id }}
+        address: "{{ params.address | default('0x3E') }}"
+        i2c_id: {{ bus.id }}
+
+# RegDataB (0x10) and RegDataA (0x11) hold the pins' levels; every pin is an
+# input at power-on.
+circuitpython:
+  setup: |
+    {{ id }}_addr = {{ params.address | default('0x3E') }}
+    def {{ id }}_write(reg, value):
+        while not {{ bus_var }}.try_lock():
+            pass
+        try:
+            {{ bus_var }}.writeto({{ id }}_addr, bytes([reg, value]))
+        finally:
+            {{ bus_var }}.unlock()
+    def {{ id }}_read(reg):
+        buf = bytearray(1)
+        while not {{ bus_var }}.try_lock():
+            pass
+        try:
+            {{ bus_var }}.writeto_then_readfrom({{ id }}_addr, bytes([reg]), buf)
+        finally:
+            {{ bus_var }}.unlock()
+        return buf[0]
+    def {{ id }}_inputs():
+        return {{ id }}_read(0x10) << 8 | {{ id }}_read(0x11)
+  loop: |
+    print("{{ label }}: 0x%04x" % {{ id }}_inputs())
+
+micropython:
+  setup: |
+    {{ id }}_addr = {{ params.address | default('0x3E') }}
+    def {{ id }}_write(reg, value):
+        {{ bus_var }}.writeto_mem({{ id }}_addr, reg, bytes([value]))
+    def {{ id }}_read(reg):
+        return {{ bus_var }}.readfrom_mem({{ id }}_addr, reg, 1)[0]
+    def {{ id }}_inputs():
+        return {{ id }}_read(0x10) << 8 | {{ id }}_read(0x11)
+  loop: |
+    print("{{ label }}: 0x%04x" % {{ id }}_inputs())
+
+params_schema:
+  address:
+    type: string
+    enum: ["0x3E", "0x3F", "0x70", "0x71"]
+    default: "0x3E"
+
+notes: |
+  16 GPIOs numbered 0-15, wired through expander_pin connections. A pin sinks
+  up to 15 mA and sources up to 8 mA, and takes 5.5 V as an input, but the
+  chip itself runs from 3.6 V at most: power it from 3V3, never 5V. ADDR0
+  and ADDR1 pick the address. ESPHome can also PWM its pins and scan a
+  keypad with it; write those in esphome_extras.
+# KiCad 8 has no SX1509 symbol: a header for a breakout, power and bus first.
+kicad:
+  symbol_lib: Connector_Generic
+  symbol: Conn_01x20
+  footprint: Connector_PinHeader_2.54mm:PinHeader_1x20_P2.54mm_Vertical
+  value: SX1509
+  pin_map: {VCC: '1', GND: '2', SDA: '3', SCL: '4'}
+  expander_pins: ['5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20']
+tasmota:
+  driver: false

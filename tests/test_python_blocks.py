@@ -35,6 +35,8 @@ ATTRS = {
     ("circuitpython", "mpu6886"): _I2C,
     ("circuitpython", "axp192"): _I2C,
     ("circuitpython", "lcd_pcf8574"): _I2C,
+    ("circuitpython", "sx1509"): _I2C,
+    ("circuitpython", "sparkfun_line_array"): _I2C,
     ("circuitpython", "xpt2046"): {"try_lock": lambda: True},
     ("circuitpython", "rc522"): {"try_lock": lambda: True},
     ("circuitpython", "esp32_camera"): {"take": lambda timeout: b"\xff\xd8"},
