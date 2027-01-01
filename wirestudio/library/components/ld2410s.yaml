@@ -1,0 +1,35 @@
+# Drafted by scripts/esphome_absorb.py from ESPHome 2026.12.3's schema.
+# https://esphome.io/components/sensor/ld2410s
+id: ld2410s
+name: LD2410S Sensor
+category: binary_sensor
+use_cases:
+- occupancy
+- binary_sensor
+unverified:
+- electrical
+- kicad
+
+electrical:
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: TX, kind: uart_tx}
+  - {role: RX, kind: uart_rx}
+
+esphome:
+  required_components: [uart]
+  yaml_template: |
+    ld2410s:
+      id: {{ id }}
+      uart_id: {{ bus.id }}
+    binary_sensor:
+      - platform: ld2410s
+        ld2410s_id: {{ id }}
+        has_target:
+          id: {{ id }}_has_target
+          name: "{{ label }} Has Target"
+
+notes: Drafted from ESPHome's schema, which has no electrical data. Check the supply voltage, logic level
+  and pull-ups against the datasheet before wiring it. Set its UART bus to baud rate 115200; ESPHome refuses
+  any other.

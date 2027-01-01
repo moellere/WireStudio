@@ -147,7 +147,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the bar a change has to
 clear before merging, [`CHANGELOG.md`](CHANGELOG.md) for per-release
 deltas, and [`docs/architecture.md`](docs/architecture.md) for the design decisions.
 
-Tested against ESPHome **`==2026.6.5`** (pinned in
+Tested against ESPHome **`==2026.12.3`** (pinned in
 `scripts/esphome_version.txt`, moved by the weekly `esphome-absorb`
 workflow's pull request). The releases around the pin
 that every example also validates on, and the component behind any
@@ -211,7 +211,7 @@ The [User guide](docs/user_guide.md) walks the panes and header actions.
 python -m pytest                          # ~2200 cases
 python -m ruff check .                    # lint
 cd web && npx vitest run                  # vitest + jsdom
-pip install 'esphome==2026.6.5'
+pip install 'esphome==2026.12.3'
 python scripts/check_examples.py          # the YAML gate -- every example through `esphome config`
 ```
 

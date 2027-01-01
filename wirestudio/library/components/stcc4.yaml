@@ -1,0 +1,65 @@
+# Drafted by scripts/esphome_absorb.py from ESPHome 2026.12.3's schema.
+# https://esphome.io/components/sensor/stcc4
+id: stcc4
+name: STCC4 CO₂, Temperature and Relative Humidity Sensor
+category: sensor
+use_cases:
+- carbon_dioxide
+- humidity
+- temperature
+- sensor
+unverified:
+- electrical
+- kicad
+
+electrical:
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: SDA, kind: i2c_sda}
+  - {role: SCL, kind: i2c_scl}
+
+esphome:
+  required_components: [i2c]
+  yaml_template: |
+    sensor:
+      - platform: stcc4
+        id: {{ id }}
+        i2c_id: {{ bus.id }}
+        address: {{ params.address | default('0x64') }}
+      {%- if params.ambient_pressure_compensation is defined %}
+        ambient_pressure_compensation: {{ params.ambient_pressure_compensation | tojson }}
+      {%- endif %}
+      {%- if params.measurement_mode is defined %}
+        measurement_mode: {{ params.measurement_mode | tojson }}
+      {%- endif %}
+      {%- if params.update_interval is defined %}
+        update_interval: {{ params.update_interval | tojson }}
+      {%- endif %}
+        co2:
+          id: {{ id }}_co2
+          name: "{{ label }} Co2"
+        humidity:
+          id: {{ id }}_humidity
+          name: "{{ label }} Humidity"
+        temperature:
+          id: {{ id }}_temperature
+          name: "{{ label }} Temperature"
+
+params_schema:
+  address:
+    type: string
+    default: '0x64'
+  ambient_pressure_compensation:
+    type: string
+  measurement_mode:
+    type: string
+    enum:
+    - continuous
+    - single_shot
+    description: 'ESPHome default: continuous'
+  update_interval:
+    type: string
+
+notes: Drafted from ESPHome's schema, which has no electrical data. Check the supply voltage, logic level
+  and pull-ups against the datasheet before wiring it.

@@ -1,0 +1,52 @@
+# Drafted by scripts/esphome_absorb.py from ESPHome 2026.12.3's schema.
+# https://esphome.io/components/sensor/max17048
+id: max17048
+name: Analog Devices MAX17048 battery fuel gauge
+category: sensor
+use_cases:
+- battery
+- voltage
+- rate
+- sensor
+unverified:
+- electrical
+- kicad
+
+electrical:
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: SDA, kind: i2c_sda}
+  - {role: SCL, kind: i2c_scl}
+
+esphome:
+  required_components: [i2c]
+  yaml_template: |
+    sensor:
+      - platform: max17048
+        id: {{ id }}
+        i2c_id: {{ bus.id }}
+        address: {{ params.address | default('0x36') }}
+      {%- if params.update_interval is defined %}
+        update_interval: {{ params.update_interval | tojson }}
+      {%- endif %}
+        battery_level:
+          id: {{ id }}_battery_level
+          name: "{{ label }} Battery Level"
+        battery_voltage:
+          id: {{ id }}_battery_voltage
+          name: "{{ label }} Battery Voltage"
+        rate:
+          id: {{ id }}_rate
+          name: "{{ label }} Rate"
+
+params_schema:
+  address:
+    type: string
+    default: '0x36'
+  update_interval:
+    type: string
+    description: 'ESPHome default: 60s'
+
+notes: Drafted from ESPHome's schema, which has no electrical data. Check the supply voltage, logic level
+  and pull-ups against the datasheet before wiring it.

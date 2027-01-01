@@ -1,0 +1,473 @@
+# Drafted by scripts/esphome_absorb.py from ESPHome 2026.12.3's schema.
+id: bq25186
+name: BQ25186
+category: binary_sensor
+use_cases:
+- battery_ocp_flag
+- running
+- battery_uvlo_flag
+- charge_done
+- battery_charging
+- ilim_flag
+- plug
+- safety_timer_flag
+- thermreg_flag
+- opening
+- ts_flag
+- vdppm_flag
+- vin_ovp_flag
+- vindpm_flag
+- binary_sensor
+unverified:
+- electrical
+- kicad
+
+electrical:
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: SDA, kind: i2c_sda}
+  - {role: SCL, kind: i2c_scl}
+
+esphome:
+  required_components: [i2c]
+  yaml_template: |
+    bq25186:
+      id: {{ id }}
+      i2c_id: {{ bus.id }}
+      address: {{ params.address | default('0x6A') }}
+    {%- if params.autowake is defined %}
+      autowake: {{ params.autowake | tojson }}
+    {%- endif %}
+    {%- if params.battery_ocp_limit is defined %}
+      battery_ocp_limit: {{ params.battery_ocp_limit | tojson }}
+    {%- endif %}
+    {%- if params.battery_regulation_voltage is defined %}
+      battery_regulation_voltage: {{ params.battery_regulation_voltage | tojson }}
+    {%- endif %}
+    {%- if params.battery_uvlo is defined %}
+      battery_uvlo: {{ params.battery_uvlo | tojson }}
+    {%- endif %}
+    {%- if params.charge_enabled is defined %}
+      charge_enabled: {{ params.charge_enabled | tojson }}
+    {%- endif %}
+    {%- if params.configure_on_boot is defined %}
+      configure_on_boot: {{ params.configure_on_boot | tojson }}
+    {%- endif %}
+    {%- if params.disable_vdppm is defined %}
+      disable_vdppm: {{ params.disable_vdppm | tojson }}
+    {%- endif %}
+    {%- if params.double_timer_during_dpm is defined %}
+      double_timer_during_dpm: {{ params.double_timer_during_dpm | tojson }}
+    {%- endif %}
+    {%- if params.enable_push_button is defined %}
+      enable_push_button: {{ params.enable_push_button | tojson }}
+    {%- endif %}
+    {%- if params.fast_charge_current is defined %}
+      fast_charge_current: {{ params.fast_charge_current | tojson }}
+    {%- endif %}
+    {%- if params.flash_charging_mode is defined %}
+      flash_charging_mode: {{ params.flash_charging_mode | tojson }}
+    {%- endif %}
+    {%- if params.hw_reset_requires_vin is defined %}
+      hw_reset_requires_vin: {{ params.hw_reset_requires_vin | tojson }}
+    {%- endif %}
+    {%- if params.input_current_limit is defined %}
+      input_current_limit: {{ params.input_current_limit | tojson }}
+    {%- endif %}
+    {%- if params.long_press_duration is defined %}
+      long_press_duration: {{ params.long_press_duration | tojson }}
+    {%- endif %}
+    {%- if params.mask_bat_interrupt is defined %}
+      mask_bat_interrupt: {{ params.mask_bat_interrupt | tojson }}
+    {%- endif %}
+    {%- if params.mask_charge_status_interrupt is defined %}
+      mask_charge_status_interrupt: {{ params.mask_charge_status_interrupt | tojson }}
+    {%- endif %}
+    {%- if params.mask_ilim_interrupt is defined %}
+      mask_ilim_interrupt: {{ params.mask_ilim_interrupt | tojson }}
+    {%- endif %}
+    {%- if params.mask_pg_interrupt is defined %}
+      mask_pg_interrupt: {{ params.mask_pg_interrupt | tojson }}
+    {%- endif %}
+    {%- if params.mask_treg_interrupt is defined %}
+      mask_treg_interrupt: {{ params.mask_treg_interrupt | tojson }}
+    {%- endif %}
+    {%- if params.mask_ts_interrupt is defined %}
+      mask_ts_interrupt: {{ params.mask_ts_interrupt | tojson }}
+    {%- endif %}
+    {%- if params.mask_vindpm_interrupt is defined %}
+      mask_vindpm_interrupt: {{ params.mask_vindpm_interrupt | tojson }}
+    {%- endif %}
+    {%- if params.precharge_is_iterm is defined %}
+      precharge_is_iterm: {{ params.precharge_is_iterm | tojson }}
+    {%- endif %}
+    {%- if params.push_button_long_press_action is defined %}
+      push_button_long_press_action: {{ params.push_button_long_press_action | tojson }}
+    {%- endif %}
+    {%- if params.recharge_threshold is defined %}
+      recharge_threshold: {{ params.recharge_threshold | tojson }}
+    {%- endif %}
+    {%- if params.safety_timer is defined %}
+      safety_timer: {{ params.safety_timer | tojson }}
+    {%- endif %}
+    {%- if params.sys_mode is defined %}
+      sys_mode: {{ params.sys_mode | tojson }}
+    {%- endif %}
+    {%- if params.system_regulation is defined %}
+      system_regulation: {{ params.system_regulation | tojson }}
+    {%- endif %}
+    {%- if params.termination_percent is defined %}
+      termination_percent: {{ params.termination_percent | tojson }}
+    {%- endif %}
+    {%- if params.thermal_regulation is defined %}
+      thermal_regulation: {{ params.thermal_regulation | tojson }}
+    {%- endif %}
+    {%- if params.ts_auto_function is defined %}
+      ts_auto_function: {{ params.ts_auto_function | tojson }}
+    {%- endif %}
+    {%- if params.ts_cold is defined %}
+      ts_cold: {{ params.ts_cold | tojson }}
+    {%- endif %}
+    {%- if params.ts_cool_disable is defined %}
+      ts_cool_disable: {{ params.ts_cool_disable | tojson }}
+    {%- endif %}
+    {%- if params.ts_hot is defined %}
+      ts_hot: {{ params.ts_hot | tojson }}
+    {%- endif %}
+    {%- if params.ts_ichg is defined %}
+      ts_ichg: {{ params.ts_ichg | tojson }}
+    {%- endif %}
+    {%- if params.ts_vrcg is defined %}
+      ts_vrcg: {{ params.ts_vrcg | tojson }}
+    {%- endif %}
+    {%- if params.ts_warm_disable is defined %}
+      ts_warm_disable: {{ params.ts_warm_disable | tojson }}
+    {%- endif %}
+    {%- if params.update_interval is defined %}
+      update_interval: {{ params.update_interval | tojson }}
+    {%- endif %}
+    {%- if params.vindpm_mode is defined %}
+      vindpm_mode: {{ params.vindpm_mode | tojson }}
+    {%- endif %}
+    {%- if params.vlowv is defined %}
+      vlowv: {{ params.vlowv | tojson }}
+    {%- endif %}
+    {%- if params.wake1_timer is defined %}
+      wake1_timer: {{ params.wake1_timer | tojson }}
+    {%- endif %}
+    {%- if params.wake2_timer is defined %}
+      wake2_timer: {{ params.wake2_timer | tojson }}
+    {%- endif %}
+    {%- if params.watchdog is defined %}
+      watchdog: {{ params.watchdog | tojson }}
+    {%- endif %}
+    {%- if params.watchdog_15s_enable is defined %}
+      watchdog_15s_enable: {{ params.watchdog_15s_enable | tojson }}
+    {%- endif %}
+    binary_sensor:
+      - platform: bq25186
+        bq25186_id: {{ id }}
+        battery_ocp_flag:
+          id: {{ id }}_battery_ocp_flag
+          name: "{{ label }} Battery Ocp Flag"
+        battery_uvlo:
+          id: {{ id }}_battery_uvlo
+          name: "{{ label }} Battery Uvlo"
+        battery_uvlo_flag:
+          id: {{ id }}_battery_uvlo_flag
+          name: "{{ label }} Battery Uvlo Flag"
+        charge_done:
+          id: {{ id }}_charge_done
+          name: "{{ label }} Charge Done"
+        charging:
+          id: {{ id }}_charging
+          name: "{{ label }} Charging"
+        ilim:
+          id: {{ id }}_ilim
+          name: "{{ label }} Ilim"
+        ilim_flag:
+          id: {{ id }}_ilim_flag
+          name: "{{ label }} Ilim Flag"
+        power_good:
+          id: {{ id }}_power_good
+          name: "{{ label }} Power Good"
+        safety_timer_flag:
+          id: {{ id }}_safety_timer_flag
+          name: "{{ label }} Safety Timer Flag"
+        thermreg:
+          id: {{ id }}_thermreg
+          name: "{{ label }} Thermreg"
+        thermreg_flag:
+          id: {{ id }}_thermreg_flag
+          name: "{{ label }} Thermreg Flag"
+        ts:
+          id: {{ id }}_ts
+          name: "{{ label }} Ts"
+        ts_flag:
+          id: {{ id }}_ts_flag
+          name: "{{ label }} Ts Flag"
+        vdppm:
+          id: {{ id }}_vdppm
+          name: "{{ label }} Vdppm"
+        vdppm_flag:
+          id: {{ id }}_vdppm_flag
+          name: "{{ label }} Vdppm Flag"
+        vin_ovp:
+          id: {{ id }}_vin_ovp
+          name: "{{ label }} Vin Ovp"
+        vin_ovp_flag:
+          id: {{ id }}_vin_ovp_flag
+          name: "{{ label }} Vin Ovp Flag"
+        vindpm:
+          id: {{ id }}_vindpm
+          name: "{{ label }} Vindpm"
+        vindpm_flag:
+          id: {{ id }}_vindpm_flag
+          name: "{{ label }} Vindpm Flag"
+        wake1_flag:
+          id: {{ id }}_wake1_flag
+          name: "{{ label }} Wake1 Flag"
+        wake2_flag:
+          id: {{ id }}_wake2_flag
+          name: "{{ label }} Wake2 Flag"
+
+params_schema:
+  address:
+    type: string
+    default: '0x6A'
+  autowake:
+    type: string
+    enum:
+    - 0.5s
+    - 1s
+    - 2s
+    - 4s
+    description: 'ESPHome default: 1s'
+  battery_ocp_limit:
+    type: string
+    enum:
+    - 500ma
+    - 1000ma
+    - 1500ma
+    - 3000ma
+    description: 'ESPHome default: 3000ma'
+  battery_regulation_voltage:
+    type: string
+    description: 'ESPHome default: 4.2V'
+  battery_uvlo:
+    type: string
+    enum:
+    - 3.0v
+    - 2.8v
+    - 2.6v
+    - 2.4v
+    - 2.2v
+    - 2.0v
+    description: 'ESPHome default: 3.0v'
+  charge_enabled:
+    type: boolean
+    description: 'ESPHome default: True'
+  configure_on_boot:
+    type: boolean
+    description: 'ESPHome default: True'
+  disable_vdppm:
+    type: boolean
+    description: 'ESPHome default: False'
+  double_timer_during_dpm:
+    type: boolean
+    description: 'ESPHome default: False'
+  enable_push_button:
+    type: boolean
+    description: 'ESPHome default: True'
+  fast_charge_current:
+    type: string
+    description: 'ESPHome default: 10mA'
+  flash_charging_mode:
+    type: boolean
+    description: 'ESPHome default: False'
+  hw_reset_requires_vin:
+    type: boolean
+    description: 'ESPHome default: False'
+  input_current_limit:
+    type: string
+    enum:
+    - 50ma
+    - 100ma
+    - 200ma
+    - 300ma
+    - 400ma
+    - 500ma
+    - 665ma
+    - 1050ma
+    description: 'ESPHome default: 500ma'
+  long_press_duration:
+    type: string
+    enum:
+    - 5s
+    - 10s
+    - 15s
+    - 20s
+    description: 'ESPHome default: 10s'
+  mask_bat_interrupt:
+    type: boolean
+    description: 'ESPHome default: False'
+  mask_charge_status_interrupt:
+    type: boolean
+    description: 'ESPHome default: True'
+  mask_ilim_interrupt:
+    type: boolean
+    description: 'ESPHome default: True'
+  mask_pg_interrupt:
+    type: boolean
+    description: 'ESPHome default: False'
+  mask_treg_interrupt:
+    type: boolean
+    description: 'ESPHome default: True'
+  mask_ts_interrupt:
+    type: boolean
+    description: 'ESPHome default: False'
+  mask_vindpm_interrupt:
+    type: boolean
+    description: 'ESPHome default: False'
+  precharge_is_iterm:
+    type: boolean
+    description: 'ESPHome default: False'
+  push_button_long_press_action:
+    type: string
+    enum:
+    - none
+    - hardware_reset
+    - ship_mode
+    - shutdown_mode
+    description: 'ESPHome default: ship_mode'
+  recharge_threshold:
+    type: string
+    enum:
+    - 100mv
+    - 200mv
+    description: 'ESPHome default: 100mv'
+  safety_timer:
+    type: string
+    enum:
+    - 3h
+    - 6h
+    - 12h
+    - disabled
+    description: 'ESPHome default: 6h'
+  sys_mode:
+    type: string
+    enum:
+    - normal
+    - battery_only
+    - floating_off
+    - pulldown_off
+    description: 'ESPHome default: normal'
+  system_regulation:
+    type: string
+    enum:
+    - battery_tracking
+    - 4.4v
+    - 4.5v
+    - 4.6v
+    - 4.7v
+    - 4.8v
+    - 4.9v
+    - pass_through
+    description: 'ESPHome default: 4.5v'
+  termination_percent:
+    type: string
+    enum:
+    - disabled
+    - 5%
+    - 10%
+    - 20%
+    description: 'ESPHome default: 10%'
+  thermal_regulation:
+    type: string
+    enum:
+    - 100c
+    - 80c
+    - 60c
+    - disabled
+    description: 'ESPHome default: 100c'
+  ts_auto_function:
+    type: boolean
+    description: 'ESPHome default: True'
+  ts_cold:
+    type: string
+    enum:
+    - 0c
+    - 3c
+    - 5c
+    - -3c
+    description: 'ESPHome default: 0c'
+  ts_cool_disable:
+    type: boolean
+    description: 'ESPHome default: False'
+  ts_hot:
+    type: string
+    enum:
+    - 60c
+    - 65c
+    - 50c
+    - 45c
+    description: 'ESPHome default: 60c'
+  ts_ichg:
+    type: string
+    enum:
+    - 0.5x
+    - 0.2x
+    description: 'ESPHome default: 0.5x'
+  ts_vrcg:
+    type: string
+    enum:
+    - -100mv
+    - -200mv
+    description: 'ESPHome default: -100mv'
+  ts_warm_disable:
+    type: boolean
+    description: 'ESPHome default: False'
+  update_interval:
+    type: string
+    description: 'ESPHome default: 60s'
+  vindpm_mode:
+    type: string
+    enum:
+    - battery_tracking
+    - 4.5v
+    - 4.7v
+    - disabled
+    description: 'ESPHome default: 4.5v'
+  vlowv:
+    type: string
+    enum:
+    - 3.0v
+    - 2.8v
+    description: 'ESPHome default: 3.0v'
+  wake1_timer:
+    type: string
+    enum:
+    - 300ms
+    - 1s
+    description: 'ESPHome default: 300ms'
+  wake2_timer:
+    type: string
+    enum:
+    - 2s
+    - 3s
+    description: 'ESPHome default: 2s'
+  watchdog:
+    type: string
+    enum:
+    - 160s_software_reset
+    - 160s_hardware_reset
+    - 40s_hardware_reset
+    - disabled
+    description: 'ESPHome default: disabled'
+  watchdog_15s_enable:
+    type: boolean
+    description: 'ESPHome default: False'
+
+notes: Drafted from ESPHome's schema, which has no electrical data. Check the supply voltage, logic level
+  and pull-ups against the datasheet before wiring it.

@@ -1,0 +1,104 @@
+# Drafted by scripts/esphome_absorb.py from ESPHome 2026.12.3's schema.
+# https://esphome.io/components/sensor/apc1
+id: apc1
+name: APC1 Air Quality Combo Sensor
+category: sensor
+use_cases:
+- aqi
+- carbon_dioxide
+- error_code
+- humidity
+- temperature
+- volatile_organic_compounds_parts
+- sensor
+unverified:
+- electrical
+- kicad
+
+electrical:
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: TX, kind: uart_tx}
+  - {role: RX, kind: uart_rx}
+
+esphome:
+  required_components: [uart]
+  yaml_template: |
+    sensor:
+      - platform: apc1
+        id: {{ id }}
+        uart_id: {{ bus.id }}
+        aqi:
+          id: {{ id }}_aqi
+          name: "{{ label }} Aqi"
+        eco2:
+          id: {{ id }}_eco2
+          name: "{{ label }} Eco2"
+        error_code:
+          id: {{ id }}_error_code
+          name: "{{ label }} Error Code"
+        humidity:
+          id: {{ id }}_humidity
+          name: "{{ label }} Humidity"
+        pm_0_3um:
+          id: {{ id }}_pm_0_3um
+          name: "{{ label }} Pm 0 3um"
+        pm_0_5um:
+          id: {{ id }}_pm_0_5um
+          name: "{{ label }} Pm 0 5um"
+        pm_10_0:
+          id: {{ id }}_pm_10_0
+          name: "{{ label }} Pm 10 0"
+        pm_10_0_std:
+          id: {{ id }}_pm_10_0_std
+          name: "{{ label }} Pm 10 0 Std"
+        pm_10_0um:
+          id: {{ id }}_pm_10_0um
+          name: "{{ label }} Pm 10 0um"
+        pm_1_0:
+          id: {{ id }}_pm_1_0
+          name: "{{ label }} Pm 1 0"
+        pm_1_0_std:
+          id: {{ id }}_pm_1_0_std
+          name: "{{ label }} Pm 1 0 Std"
+        pm_1_0um:
+          id: {{ id }}_pm_1_0um
+          name: "{{ label }} Pm 1 0um"
+        pm_2_5:
+          id: {{ id }}_pm_2_5
+          name: "{{ label }} Pm 2 5"
+        pm_2_5_std:
+          id: {{ id }}_pm_2_5_std
+          name: "{{ label }} Pm 2 5 Std"
+        pm_2_5um:
+          id: {{ id }}_pm_2_5um
+          name: "{{ label }} Pm 2 5um"
+        pm_5_0um:
+          id: {{ id }}_pm_5_0um
+          name: "{{ label }} Pm 5 0um"
+        raw_humidity:
+          id: {{ id }}_raw_humidity
+          name: "{{ label }} Raw Humidity"
+        raw_temperature:
+          id: {{ id }}_raw_temperature
+          name: "{{ label }} Raw Temperature"
+        rs0:
+          id: {{ id }}_rs0
+          name: "{{ label }} Rs0"
+        rs2:
+          id: {{ id }}_rs2
+          name: "{{ label }} Rs2"
+        rs3:
+          id: {{ id }}_rs3
+          name: "{{ label }} Rs3"
+        temperature:
+          id: {{ id }}_temperature
+          name: "{{ label }} Temperature"
+        tvoc:
+          id: {{ id }}_tvoc
+          name: "{{ label }} Tvoc"
+
+notes: Drafted from ESPHome's schema, which has no electrical data. Check the supply voltage, logic level
+  and pull-ups against the datasheet before wiring it. ESPHome also takes reset_pin, set_pin, which this
+  entry does not expose.

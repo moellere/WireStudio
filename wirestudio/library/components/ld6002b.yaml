@@ -1,0 +1,81 @@
+# Drafted by scripts/esphome_absorb.py from ESPHome 2026.12.3's schema.
+# https://esphome.io/components/sensor/ld6002b
+id: ld6002b
+name: LD6002B 3D Presence Radar
+category: sensor
+use_cases:
+- point_count
+- target_count
+- occupancy
+- sensor
+unverified:
+- electrical
+- kicad
+
+electrical:
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: TX, kind: uart_tx}
+  - {role: RX, kind: uart_rx}
+
+esphome:
+  required_components: [uart]
+  yaml_template: |
+    ld6002b:
+      id: {{ id }}
+      uart_id: {{ bus.id }}
+    {%- if params.auto_wake is defined %}
+      auto_wake: {{ params.auto_wake | tojson }}
+    {%- endif %}
+    {%- if params.wakeup_pulse is defined %}
+      wakeup_pulse: {{ params.wakeup_pulse | tojson }}
+    {%- endif %}
+    sensor:
+      - platform: ld6002b
+        ld6002b_id: {{ id }}
+        point_count:
+          id: {{ id }}_point_count
+          name: "{{ label }} Point Count"
+        target_count:
+          id: {{ id }}_target_count
+          name: "{{ label }} Target Count"
+    binary_sensor:
+      - platform: ld6002b
+        ld6002b_id: {{ id }}
+        detection_area_0:
+          id: {{ id }}_detection_area_0
+          name: "{{ label }} Detection Area 0"
+        detection_area_1:
+          id: {{ id }}_detection_area_1
+          name: "{{ label }} Detection Area 1"
+        detection_area_2:
+          id: {{ id }}_detection_area_2
+          name: "{{ label }} Detection Area 2"
+        detection_area_3:
+          id: {{ id }}_detection_area_3
+          name: "{{ label }} Detection Area 3"
+        target:
+          id: {{ id }}_target
+          name: "{{ label }} Target"
+        target_1:
+          id: {{ id }}_target_1
+          name: "{{ label }} Target 1"
+        target_2:
+          id: {{ id }}_target_2
+          name: "{{ label }} Target 2"
+        target_3:
+          id: {{ id }}_target_3
+          name: "{{ label }} Target 3"
+
+params_schema:
+  auto_wake:
+    type: boolean
+    description: 'ESPHome default: True'
+  wakeup_pulse:
+    type: string
+    description: 'ESPHome default: 50ms'
+
+notes: Drafted from ESPHome's schema, which has no electrical data. Check the supply voltage, logic level
+  and pull-ups against the datasheet before wiring it. Set its UART bus to baud rate 115200; ESPHome refuses
+  any other. ESPHome also takes wakeup_pin, which this entry does not expose.

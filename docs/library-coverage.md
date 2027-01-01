@@ -151,6 +151,56 @@ Components without an example (7): `connector_1x02`, `connector_1x05`, `connecto
 
 Adding an example for any of these earns the ✅ on the next regeneration. The new example also has to pass the `esphome config` gate.
 
+## Unverified components
+
+45 components drafted from ESPHome's schema by `scripts/esphome_absorb.py`. Each passed `esphome config` when it was added. The blocks named here are still to be filled in from a datasheet; removing the marker moves the part into the tables above.
+
+- `pcm1863` (audio_adc): electrical, kicad
+- `es9038q2m_katana` (audio_dac): electrical, kicad
+- `tas2780` (audio_dac): electrical, kicad
+- `bq25186` (binary_sensor): electrical, kicad
+- `cst328` (binary_sensor): electrical, kicad
+- `husb238` (binary_sensor): electrical, kicad
+- `ld2410s` (binary_sensor): electrical, kicad
+- `mt6701_spi` (binary_sensor): electrical, kicad
+- `rx8111` (binary_sensor): electrical, kicad
+- `ht16k33_char` (display): electrical, kicad
+- `sh1122_spi` (display): electrical, kicad
+- `icm20689` (motion): electrical, kicad
+- `lis3dh` (motion): electrical, kicad
+- `qmi8658` (motion): electrical, kicad
+- `lp5562` (output): electrical, kicad
+- `apc1` (sensor): electrical, kicad
+- `apds9930` (sensor): electrical, kicad
+- `bh1745` (sensor): electrical, kicad
+- `bq25820` (sensor): electrical, kicad
+- `bq27220` (sensor): electrical, kicad
+- `bq76972` (sensor): electrical, kicad
+- `d01` (sensor): electrical, kicad
+- `ds1603l` (sensor): electrical, kicad
+- `ds3231` (sensor): electrical, kicad
+- `gy39` (sensor): electrical, kicad
+- `ld2451` (sensor): electrical, kicad
+- `ld2460` (sensor): electrical, kicad
+- `ld6002b` (sensor): electrical, kicad
+- `ld6004` (sensor): electrical, kicad
+- `max17048` (sensor): electrical, kicad
+- `max31888` (sensor): electrical, kicad
+- `sfa40` (sensor): electrical, kicad
+- `stcc4` (sensor): electrical, kicad
+- `tfluna` (sensor): electrical, kicad
+- `ufm01` (sensor): electrical, kicad
+- `veml6040` (sensor): electrical, kicad
+- `vl53l1x` (sensor): electrical, kicad
+- `vl53l4cx` (sensor): electrical, kicad
+- `vl6180x` (sensor): electrical, kicad
+- `rx8025t` (time): electrical, kicad
+- `cst3240` (touchscreen): electrical, kicad
+- `cst9220` (touchscreen): electrical, kicad
+- `icnt86` (touchscreen): electrical, kicad
+- `spd2010` (touchscreen): electrical, kicad
+- `st7123` (touchscreen): electrical, kicad
+
 ## Framework gaps
 
 Every component a framework cannot use, with the reason from `scripts/framework_baseline.yaml`. `deferred:` names the fragment or template rule still to write; `no driver upstream` means the framework's own library has nothing to wrap; `no meaning on this framework` means the part has no code on that framework at all. A gap with no reason fails `--strict`.

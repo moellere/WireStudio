@@ -1,0 +1,277 @@
+# Drafted by scripts/esphome_absorb.py from ESPHome 2026.12.3's schema.
+# https://esphome.io/components/bq25820
+id: bq25820
+name: BQ25820
+category: sensor
+use_cases:
+- current
+- temperature
+- voltage
+- problem
+- charged
+- battery_charging
+- battery
+- power
+- reverse
+- sensor
+unverified:
+- electrical
+- kicad
+
+electrical:
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: SDA, kind: i2c_sda}
+  - {role: SCL, kind: i2c_scl}
+
+esphome:
+  required_components: [i2c]
+  yaml_template: |
+    bq25820:
+      id: {{ id }}
+      i2c_id: {{ bus.id }}
+      address: {{ params.address | default('0x6B') }}
+    {%- if params.ac_sns_res is defined %}
+      ac_sns_res: {{ params.ac_sns_res | tojson }}
+    {%- endif %}
+    {%- if params.bat_sns_res is defined %}
+      bat_sns_res: {{ params.bat_sns_res | tojson }}
+    {%- endif %}
+    {%- if params.charge_current is defined %}
+      charge_current: {{ params.charge_current | tojson }}
+    {%- endif %}
+    {%- if params.charge_enabled is defined %}
+      charge_enabled: {{ params.charge_enabled | tojson }}
+    {%- endif %}
+    {%- if params.charge_timer is defined %}
+      charge_timer: {{ params.charge_timer | tojson }}
+    {%- endif %}
+    {%- if params.charge_voltage is defined %}
+      charge_voltage: {{ params.charge_voltage | tojson }}
+    {%- endif %}
+    {%- if params.force_mppt_sweep is defined %}
+      force_mppt_sweep: {{ params.force_mppt_sweep | tojson }}
+    {%- endif %}
+    {%- if params.hiz_enabled is defined %}
+      hiz_enabled: {{ params.hiz_enabled | tojson }}
+    {%- endif %}
+    {%- if params.ideal_diode is defined %}
+      ideal_diode: {{ params.ideal_diode | tojson }}
+    {%- endif %}
+    {%- if params.input_current_limit is defined %}
+      input_current_limit: {{ params.input_current_limit | tojson }}
+    {%- endif %}
+    {%- if params.input_voltage_limit is defined %}
+      input_voltage_limit: {{ params.input_voltage_limit | tojson }}
+    {%- endif %}
+    {%- if params.mppt_enabled is defined %}
+      mppt_enabled: {{ params.mppt_enabled | tojson }}
+    {%- endif %}
+    {%- if params.mppt_sweep_timer is defined %}
+      mppt_sweep_timer: {{ params.mppt_sweep_timer | tojson }}
+    {%- endif %}
+    {%- if params.precharge_current is defined %}
+      precharge_current: {{ params.precharge_current | tojson }}
+    {%- endif %}
+    {%- if params.reverse_system_voltage is defined %}
+      reverse_system_voltage: {{ params.reverse_system_voltage | tojson }}
+    {%- endif %}
+    {%- if params.temp_en is defined %}
+      temp_en: {{ params.temp_en | tojson }}
+    {%- endif %}
+    {%- if params.topoff_timer is defined %}
+      topoff_timer: {{ params.topoff_timer | tojson }}
+    {%- endif %}
+    {%- if params.ts_t1 is defined %}
+      ts_t1: {{ params.ts_t1 | tojson }}
+    {%- endif %}
+    {%- if params.ts_t2 is defined %}
+      ts_t2: {{ params.ts_t2 | tojson }}
+    {%- endif %}
+    {%- if params.ts_t3 is defined %}
+      ts_t3: {{ params.ts_t3 | tojson }}
+    {%- endif %}
+    {%- if params.ts_t5 is defined %}
+      ts_t5: {{ params.ts_t5 | tojson }}
+    {%- endif %}
+    {%- if params.update_interval is defined %}
+      update_interval: {{ params.update_interval | tojson }}
+    {%- endif %}
+    {%- if params.watchdog is defined %}
+      watchdog: {{ params.watchdog | tojson }}
+    {%- endif %}
+    sensor:
+      - platform: bq25820
+        bq25820_id: {{ id }}
+        iac:
+          id: {{ id }}_iac
+          name: "{{ label }} Iac"
+        ibat:
+          id: {{ id }}_ibat
+          name: "{{ label }} Ibat"
+        temp_in_c:
+          id: {{ id }}_temp_in_c
+          name: "{{ label }} Temp In C"
+        vac:
+          id: {{ id }}_vac
+          name: "{{ label }} Vac"
+        vbat:
+          id: {{ id }}_vbat
+          name: "{{ label }} Vbat"
+        vsys:
+          id: {{ id }}_vsys
+          name: "{{ label }} Vsys"
+    binary_sensor:
+      - platform: bq25820
+        bq25820_id: {{ id }}
+        charge_safety_timer:
+          id: {{ id }}_charge_safety_timer
+          name: "{{ label }} Charge Safety Timer"
+        charged:
+          id: {{ id }}_charged
+          name: "{{ label }} Charged"
+        charging:
+          id: {{ id }}_charging
+          name: "{{ label }} Charging"
+        drv_supply_invalid:
+          id: {{ id }}_drv_supply_invalid
+          name: "{{ label }} Drv Supply Invalid"
+        ibat_overcurrent:
+          id: {{ id }}_ibat_overcurrent
+          name: "{{ label }} Ibat Overcurrent"
+        low_battery:
+          id: {{ id }}_low_battery
+          name: "{{ label }} Low Battery"
+        pg:
+          id: {{ id }}_pg
+          name: "{{ label }} Pg"
+        reverse:
+          id: {{ id }}_reverse
+          name: "{{ label }} Reverse"
+        thermal_shutdown:
+          id: {{ id }}_thermal_shutdown
+          name: "{{ label }} Thermal Shutdown"
+        vac_overvoltage:
+          id: {{ id }}_vac_overvoltage
+          name: "{{ label }} Vac Overvoltage"
+        vac_undervoltage:
+          id: {{ id }}_vac_undervoltage
+          name: "{{ label }} Vac Undervoltage"
+        vbat_overvoltage:
+          id: {{ id }}_vbat_overvoltage
+          name: "{{ label }} Vbat Overvoltage"
+
+params_schema:
+  address:
+    type: string
+    default: '0x6B'
+  ac_sns_res:
+    type: string
+    description: 'ESPHome default: 2mΩ'
+  bat_sns_res:
+    type: string
+    description: 'ESPHome default: 5mΩ'
+  charge_current:
+    type: string
+  charge_enabled:
+    type: boolean
+    description: 'ESPHome default: True'
+  charge_timer:
+    type: string
+    enum:
+    - 5h
+    - 8h
+    - 12h
+    - 24h
+    description: 'ESPHome default: 8h'
+  charge_voltage:
+    type: string
+    description: 'ESPHome default: 1.536V'
+  force_mppt_sweep:
+    type: boolean
+    description: 'ESPHome default: False'
+  hiz_enabled:
+    type: boolean
+    description: 'ESPHome default: False'
+  ideal_diode:
+    type: boolean
+    description: 'ESPHome default: False'
+  input_current_limit:
+    type: string
+  input_voltage_limit:
+    type: string
+    description: 'ESPHome default: 4.4V'
+  mppt_enabled:
+    type: boolean
+    description: 'ESPHome default: False'
+  mppt_sweep_timer:
+    type: string
+    enum:
+    - 3m
+    - 10m
+    - 15m
+    - 20m
+    description: 'ESPHome default: 3m'
+  precharge_current:
+    type: string
+  reverse_system_voltage:
+    type: string
+    description: 'ESPHome default: 5V'
+  temp_en:
+    type: boolean
+    description: 'ESPHome default: True'
+  topoff_timer:
+    type: string
+    enum:
+    - disabled
+    - 15m
+    - 30m
+    - 45m
+    description: 'ESPHome default: disabled'
+  ts_t1:
+    type: string
+    enum:
+    - '0'
+    - '5'
+    - '-10'
+    - '-5'
+    description: 'ESPHome default: 0C'
+  ts_t2:
+    type: string
+    enum:
+    - '5'
+    - '10'
+    - '15'
+    - '20'
+    description: 'ESPHome default: 10C'
+  ts_t3:
+    type: string
+    enum:
+    - '40'
+    - '45'
+    - '50'
+    - '55'
+    description: 'ESPHome default: 45C'
+  ts_t5:
+    type: string
+    enum:
+    - '50'
+    - '55'
+    - '60'
+    - '65'
+    description: 'ESPHome default: 50C'
+  update_interval:
+    type: string
+    description: 'ESPHome default: 60s'
+  watchdog:
+    type: string
+    enum:
+    - disabled
+    - 40s
+    - 80s
+    - 160s
+    description: 'ESPHome default: disabled'
+
+notes: Drafted from ESPHome's schema, which has no electrical data. Check the supply voltage, logic level
+  and pull-ups against the datasheet before wiring it.

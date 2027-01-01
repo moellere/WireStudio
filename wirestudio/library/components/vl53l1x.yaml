@@ -1,0 +1,87 @@
+# Drafted by scripts/esphome_absorb.py from ESPHome 2026.12.3's schema.
+# https://esphome.io/components/sensor/vl53l1x
+id: vl53l1x
+name: VL53L1X Time Of Flight Distance Sensor
+category: sensor
+use_cases:
+- sensor
+unverified:
+- electrical
+- kicad
+
+electrical:
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: SDA, kind: i2c_sda}
+  - {role: SCL, kind: i2c_scl}
+
+esphome:
+  required_components: [i2c]
+  yaml_template: |
+    sensor:
+      - platform: vl53l1x
+        id: {{ id }}
+        i2c_id: {{ bus.id }}
+        name: "{{ label }}"
+        address: {{ params.address | default('0x29') }}
+      {%- if params.distance_mode is defined %}
+        distance_mode: {{ params.distance_mode | tojson }}
+      {%- endif %}
+      {%- if params.offset is defined %}
+        offset: {{ params.offset | tojson }}
+      {%- endif %}
+      {%- if params.roi_center is defined %}
+        roi_center: {{ params.roi_center | tojson }}
+      {%- endif %}
+      {%- if params.roi_height is defined %}
+        roi_height: {{ params.roi_height | tojson }}
+      {%- endif %}
+      {%- if params.roi_width is defined %}
+        roi_width: {{ params.roi_width | tojson }}
+      {%- endif %}
+      {%- if params.signal_rate_limit is defined %}
+        signal_rate_limit: {{ params.signal_rate_limit | tojson }}
+      {%- endif %}
+      {%- if params.timing_budget is defined %}
+        timing_budget: {{ params.timing_budget | tojson }}
+      {%- endif %}
+      {%- if params.update_interval is defined %}
+        update_interval: {{ params.update_interval | tojson }}
+      {%- endif %}
+
+params_schema:
+  address:
+    type: string
+    default: '0x29'
+  distance_mode:
+    type: string
+    enum:
+    - short
+    - medium
+    - long
+    description: 'ESPHome default: long'
+  offset:
+    type: integer
+    description: 'ESPHome default: 0'
+  roi_center:
+    type: integer
+  roi_height:
+    type: integer
+    description: 'ESPHome default: 16'
+  roi_width:
+    type: integer
+    description: 'ESPHome default: 16'
+  signal_rate_limit:
+    type: string
+    description: 'ESPHome default: 1.0'
+  timing_budget:
+    type: string
+    description: 'ESPHome default: 50ms'
+  update_interval:
+    type: string
+    description: 'ESPHome default: 1s'
+
+notes: Drafted from ESPHome's schema, which has no electrical data. Check the supply voltage, logic level
+  and pull-ups against the datasheet before wiring it. ESPHome also takes enable_pin, which this entry
+  does not expose.

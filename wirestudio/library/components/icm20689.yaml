@@ -1,0 +1,68 @@
+# Drafted by scripts/esphome_absorb.py from ESPHome 2026.12.3's schema.
+# https://esphome.io/components/motion/icm20689
+id: icm20689
+name: ICM-20689 Accelerometer/Gyroscope Sensor
+category: motion
+use_cases:
+- temperature
+- motion
+unverified:
+- electrical
+- kicad
+
+electrical:
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: CLK, kind: spi_clk}
+  - {role: MOSI, kind: spi_mosi}
+  - {role: MISO, kind: spi_miso}
+  - {role: CS, kind: spi_cs}
+
+esphome:
+  required_components: [spi]
+  yaml_template: |
+    motion:
+      - platform: icm20689
+        id: {{ id }}
+        spi_id: {{ bus.id }}
+        cs_pin: {{ pins.CS | tojson }}
+      {%- if params.accelerometer_range is defined %}
+        accelerometer_range: {{ params.accelerometer_range | tojson }}
+      {%- endif %}
+      {%- if params.gyroscope_range is defined %}
+        gyroscope_range: {{ params.gyroscope_range | tojson }}
+      {%- endif %}
+    sensor:
+      - platform: icm20689
+        id: {{ id }}_sensor
+        icm20689_id: {{ id }}
+        name: "{{ label }}"
+      {%- if params.type is defined %}
+        type: {{ params.type | tojson }}
+      {%- endif %}
+
+params_schema:
+  accelerometer_range:
+    type: string
+    enum:
+    - 2G
+    - 4G
+    - 8G
+    - 16G
+    description: 'ESPHome default: 2G'
+  gyroscope_range:
+    type: string
+    enum:
+    - 250DPS
+    - 500DPS
+    - 1000DPS
+    - 2000DPS
+    description: 'ESPHome default: 250DPS'
+  type:
+    type: string
+    enum:
+    - temperature
+
+notes: Drafted from ESPHome's schema, which has no electrical data. Check the supply voltage, logic level
+  and pull-ups against the datasheet before wiring it.

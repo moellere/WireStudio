@@ -1,0 +1,86 @@
+# Drafted by scripts/esphome_absorb.py from ESPHome 2026.12.3's schema.
+# https://esphome.io/components/motion/lis3dh
+id: lis3dh
+name: LIS3DH Accelerometer
+category: motion
+use_cases:
+- temperature
+- motion
+unverified:
+- electrical
+- kicad
+
+electrical:
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: SDA, kind: i2c_sda}
+  - {role: SCL, kind: i2c_scl}
+
+esphome:
+  required_components: [i2c]
+  yaml_template: |
+    lis3dh:
+      id: {{ id }}
+    motion:
+      - platform: lis3dh
+        id: {{ id }}_motion
+        i2c_id: {{ bus.id }}
+        address: {{ params.address | default('0x18') }}
+      {%- if params.accelerometer_odr is defined %}
+        accelerometer_odr: {{ params.accelerometer_odr | tojson }}
+      {%- endif %}
+      {%- if params.accelerometer_range is defined %}
+        accelerometer_range: {{ params.accelerometer_range | tojson }}
+      {%- endif %}
+      {%- if params.operating_mode is defined %}
+        operating_mode: {{ params.operating_mode | tojson }}
+      {%- endif %}
+    sensor:
+      - platform: lis3dh
+        id: {{ id }}_sensor
+        lis3dh_id: {{ id }}_motion
+        name: "{{ label }}"
+      {%- if params.type is defined %}
+        type: {{ params.type | tojson }}
+      {%- endif %}
+
+params_schema:
+  address:
+    type: string
+    default: '0x18'
+  accelerometer_odr:
+    type: string
+    enum:
+    - 1HZ
+    - 10HZ
+    - 25HZ
+    - 50HZ
+    - 100HZ
+    - 200HZ
+    - 400HZ
+    - 1620HZ
+    - 1344HZ
+    description: 'ESPHome default: 100HZ'
+  accelerometer_range:
+    type: string
+    enum:
+    - 2G
+    - 4G
+    - 8G
+    - 16G
+    description: 'ESPHome default: 2G'
+  operating_mode:
+    type: string
+    enum:
+    - LOW_POWER
+    - NORMAL
+    - HIGH_RESOLUTION
+    description: 'ESPHome default: HIGH_RESOLUTION'
+  type:
+    type: string
+    enum:
+    - temperature
+
+notes: Drafted from ESPHome's schema, which has no electrical data. Check the supply voltage, logic level
+  and pull-ups against the datasheet before wiring it.

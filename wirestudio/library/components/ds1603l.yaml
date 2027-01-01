@@ -1,0 +1,29 @@
+# Drafted by scripts/esphome_absorb.py from ESPHome 2026.12.3's schema.
+id: ds1603l
+name: DS1603L
+category: sensor
+use_cases:
+- distance
+- sensor
+unverified:
+- electrical
+- kicad
+
+electrical:
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: TX, kind: uart_tx}
+  - {role: RX, kind: uart_rx}
+
+esphome:
+  required_components: [uart]
+  yaml_template: |
+    sensor:
+      - platform: ds1603l
+        id: {{ id }}
+        uart_id: {{ bus.id }}
+        name: "{{ label }}"
+
+notes: Drafted from ESPHome's schema, which has no electrical data. Check the supply voltage, logic level
+  and pull-ups against the datasheet before wiring it.
