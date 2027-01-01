@@ -38,7 +38,7 @@ def test_latest_stable_skips_previews_and_matches_the_variant(monkeypatch):
 def test_every_board_maps_to_a_port_image():
     lib = default_library()
     for board in lib.list_boards():
-        if board.mcu == "rp2040":
+        if board.mcu in ("rp2040", "avr"):
             continue
         img = M.image_for(board)
         assert img is not None, board.id

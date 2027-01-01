@@ -30,6 +30,7 @@ class BoardSummary(_S):
     chip_variant: str = Field(description="Specific chip variant, e.g. 'esp32c3'.")
     framework: str = Field(description="Default build framework ('arduino' or 'esp-idf').")
     platformio_board: str = Field(description="PlatformIO board key used in the generated YAML.")
+    hardware_only: bool = Field(default=False, description="No firmware is generated for it: wiring, schematic and PCB only.")
     flash_size_mb: Optional[int] = Field(default=None, description="Onboard flash size in MB, if known.")
     image: Optional[str] = Field(default=None, description="Product-image URL for the board picker, if known.")
     rail_names: list[str] = Field(description="Power rail names the board exposes, e.g. ['3V3', 'GND'].")
@@ -45,6 +46,7 @@ class ComponentSummary(_S):
     category: str = Field(description="Component category, e.g. 'sensor' or 'display'.")
     use_cases: list[str] = Field(description="Capability tags the recommender matches queries against.")
     aliases: list[str] = Field(description="Alternative names/part numbers the component is known by.")
+    hardware_only: bool = Field(default=False, description="ESPHome has no driver for it: wiring, schematic and PCB only.")
     required_components: list[str] = Field(
         description="Library ids this component depends on, e.g. an I2C bus."
     )

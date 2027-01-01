@@ -34,6 +34,7 @@ import os
 import sys
 from pathlib import Path
 
+from wirestudio.kicad.libs import footprint_path
 from wirestudio.library import default_library, render_param_template
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -60,8 +61,7 @@ def _resolves(footprint: str, fp_dir: Path) -> bool:
     """A footprint reference is `LIB:NAME` -> `LIB.pretty/NAME.kicad_mod`."""
     if ":" not in footprint:
         return False
-    lib, name = footprint.split(":", 1)
-    return (fp_dir / f"{lib}.pretty" / f"{name}.kicad_mod").is_file()
+    return footprint_path(footprint, fp_dir).is_file()
 
 
 def _footprints(kind: str, entry) -> list[str]:

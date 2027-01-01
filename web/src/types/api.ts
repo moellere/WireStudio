@@ -10,6 +10,7 @@ export interface BoardSummary {
   chip_variant: string;
   framework: string;
   platformio_board: string;
+  hardware_only?: boolean; // wiring, schematic and PCB only, no firmware
   flash_size_mb: number | null;
   image: string | null;
   rail_names: string[];
@@ -64,6 +65,7 @@ export interface ComponentSummary {
   category: string;
   use_cases: string[];
   aliases: string[];
+  hardware_only?: boolean; // ESPHome has no driver for it
   required_components: string[];
   current_ma_typical: number | null;
   current_ma_peak: number | null;

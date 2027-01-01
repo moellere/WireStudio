@@ -2,8 +2,8 @@
 
 [← docs index](index.md)
 
-Every board, component and module currently shipped: 30 boards, 163
-components (45 of them unverified drafts), 11 modules. For which entries are
+Every board, component and module currently shipped: 34 boards, 173
+components (48 with data still missing), 15 modules. For which entries are
 exercised by a bundled example, see
 [library-coverage.md](library-coverage.md).
 
@@ -33,8 +33,7 @@ pins from the USB end (`null` for a pad with no role, such as RST), plus
 `row_spacing_mm` and the body size. `board_check` checks every pin is a
 known role and, for a `Conn_02xNN_Odd_Even` symbol, that the order agrees
 with `kicad.pin_map`. It warns when the spacing is not a whole number of
-pitches, and lists the GPIOs that are on no header row. Only
-`esp32-s3-supermini` carries one so far.
+pitches, and lists the GPIOs that are on no header row.
 
 - `esp32-devkitc-v4` — ESP32 DevKitC V4 (ESP32-WROOM-32, 4MB flash)
 - `nodemcu-32s` — NodeMCU-32S (ESP32-WROOM-32, marks I2S-capable pins)
@@ -82,6 +81,28 @@ boards in three ways the checks know about:
 Its first flash is a UF2 file: hold BOOTSEL while plugging in USB and copy
 the file to the drive that appears. Updates then go over Wi-Fi. The
 Tasmota, WLED, LoRaWAN and Meshtastic targets don't support it.
+
+### Boards without firmware
+
+ESPHome does not run on an AVR, so the Arduino boards are marked
+`hardware_only: true`. They work for inventory, wiring, the schematic,
+the PCB and the BOM. They produce no firmware, so a compile or push is
+refused.
+
+- `arduino-uno` — Arduino Uno R3 (ATmega328P)
+- `arduino-nano` — Arduino Nano v3 (ATmega328P)
+- `arduino-mega` — Arduino Mega 2560 R3
+- `pro-micro` — SparkFun Pro Micro, the 5 V/16 MHz version (ATmega32U4)
+
+`logic_voltage` is what a board's pins drive when high, 3.3 unless the
+file says otherwise. These drive 5 V, and a part whose inputs take less
+reports `logic_level`. The limit is the part's `vcc_max`, or
+`electrical.input_max_v` where the datasheet gives the inputs their own.
+
+The Uno and Mega footprints are the board plugged in face down, since
+their sockets point up. To make a shield, flip the footprint to the back of
+the PCB. KiCad has no Mega or through-hole XBee, so those footprints ship in
+`wirestudio/library/kicad/`.
 
 ## Components
 
@@ -253,6 +274,24 @@ The library spans the device classes used across the
 [`moellere/esphome`](https://github.com/moellere/esphome) device
 configurations and keeps growing as new device configs land.
 
+### Parts without a driver
+
+ESPHome has no driver for these, so they are marked `hardware_only: true`.
+They are wired and drawn on any board and are absent from its firmware:
+`validate` says so with a `hardware_only` note, and the recommender leaves
+them out.
+
+- `nrf24l01` — nRF24L01+ 2.4 GHz radio (3.3 V; its inputs take 5 V)
+- `nrf24l01_yl105` — the same radio on a YL-105 5 V adapter
+- `xbee_s2` — Digi XBee S2 (Zigbee, UART)
+- `xbee_pro_s2b` — Digi XBee-PRO S2B (Zigbee, UART, 205 mA while sending)
+- `ultrasonic_3pin` — ultrasonic sensor with trigger and echo on one pin
+- `sd_card_shield` — SD card slot with level shifting (Seeed)
+- `usb_host_shield` — USB host (MAX3421E)
+- `xbee_shield` — XBee carrier (SparkFun); supply figures missing
+- `mcufriend_tft` — 2.4" parallel TFT shield; supply figures missing
+- `sbus_converter` — SBUS/PPM/PWM converter; inventory only until its pinout is known
+
 ## Modules
 
 `wirestudio/library/modules/`
@@ -281,6 +320,13 @@ replaces the design's supply and current budget.
 - `motion-light` — HC-SR501 PIR paired with an addressable status LED
 - `oled-knob-13` — 1.3-inch SH1106 OLED, EC11 rotary encoder and two push buttons on one board
 - `relay-4ch` — four independently switched relay / MOSFET outputs
+
+The four Arduino Uno shields:
+
+- `uno-sd-card` — SD card on SPI, CS on D4 (Seeed)
+- `uno-tft-24` — MCUFRIEND 2.4" parallel TFT on D2-D9 and A0-A4
+- `uno-usb-host` — MAX3421E USB host, SS on D10 and INT on D9
+- `uno-xbee` — XBee carrier on D2 and D3 (SparkFun)
 
 ## Protoboards
 

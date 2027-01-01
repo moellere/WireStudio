@@ -69,6 +69,8 @@ def generate_code(design: Design, library: Library) -> dict:
     with everything that is mapped. `deps` are mip package specs.
     """
     board = library.board(design.board.library_id)
+    if board.hardware_only:
+        return {"code": "", "deps": [], "warnings": [f"{board.name}: no MicroPython port runs on this board"]}
     warnings: list[str] = []
     deps: list[str] = []
     imports: set[str] = set()

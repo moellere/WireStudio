@@ -41,6 +41,7 @@ from pathlib import Path
 from typing import Optional
 
 from wirestudio.kicad.generator import header_pin
+from wirestudio.kicad.libs import footprint_path, symbol_lib_path
 from wirestudio.kicad.netlist import BOARD_KEY, assign_refs, build_netlist, placed_parts
 from wirestudio.kicad.symbol_parser import load_symbols, resolve_symbol
 from wirestudio.library import Library
@@ -131,12 +132,6 @@ def pcb_status() -> dict:
     }
 
 
-def _mod_path(footprint_ref: str, fp_dir: Path) -> Path:
-    """`LIB:NAME` -> `<fp_dir>/LIB.pretty/NAME.kicad_mod`."""
-    lib, name = footprint_ref.split(":", 1)
-    return fp_dir / f"{lib}.pretty" / f"{name}.kicad_mod"
-
-
 def _resolve_pad_number(
     role: str, lib_comp, sym_dir: Path, sym_cache: dict,
 ) -> Optional[str]:
@@ -159,7 +154,7 @@ def _symbol_pad_number(kicad, pin_name: str, sym_dir: Path, sym_cache: dict) -> 
     doesn't name its pins usefully (``Device:R`` calls both of them ``~``)."""
     syms = sym_cache.get(kicad.symbol_lib)
     if syms is None:
-        path = sym_dir / f"{kicad.symbol_lib}.kicad_sym"
+        path = symbol_lib_path(kicad.symbol_lib, sym_dir)
         syms = load_symbols(path) if path.is_file() else {}
         sym_cache[kicad.symbol_lib] = syms
     if kicad.symbol not in syms:
@@ -283,7 +278,7 @@ def plan_placements(design: Design, library: Library, fp_dir: Path) -> list[Plac
     loaded: list[tuple[str, str, str, bool, str, float, float]] = []
     unresolved: list[str] = []
     for ref, footprint_ref, value, is_board in entries:
-        mod = _mod_path(footprint_ref, fp_dir)
+        mod = footprint_path(footprint_ref, fp_dir)
         if not mod.is_file():
             unresolved.append(f"{ref}: {footprint_ref}")
             continue

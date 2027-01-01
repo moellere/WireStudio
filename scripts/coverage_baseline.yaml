@@ -25,6 +25,8 @@
 # connector_1x08 and connector_1x04, `usbc-led-strip` through connector_1x03.
 # The rest differ only in pin count. An example that needs one closes its
 # entry here.
+# The AVR boards and driverless parts below have no firmware to exercise; the
+# two Arduino examples and tests/test_hardware_only.py cover the shared path.
 components:
   - axp192
   - battery_adc
@@ -33,4 +35,10 @@ components:
   - connector_1x06
   - connector_1x07
   - connector_2x05_idc
-boards: []
+  - nrf24l01
+  - usb_host_shield
+  - xbee_pro_s2b
+  - xbee_s2
+boards:
+  - arduino-nano
+  - pro-micro

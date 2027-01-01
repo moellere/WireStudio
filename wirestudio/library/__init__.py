@@ -66,6 +66,8 @@ class PassiveSpec(_Strict):
 class Electrical(_Strict):
     vcc_min: Optional[float] = None
     vcc_max: Optional[float] = None
+    # The most its inputs take, when that is not its supply voltage.
+    input_max_v: Optional[float] = None
     current_ma_typical: Optional[float] = None
     current_ma_peak: Optional[float] = None
     pins: list[Pin] = Field(default_factory=list)
@@ -338,6 +340,9 @@ class LibraryComponent(_Strict):
     # Blocks nobody has filled in from a datasheet yet. ESPHome's schema
     # gives a drafted part its template and pin roles, nothing more.
     unverified: list[Literal["electrical", "kicad"]] = Field(default_factory=list)
+    # A part with a job for the firmware to do and no driver to do it. A
+    # passive part, which needs no driver, leaves this off.
+    hardware_only: bool = False
     electrical: Electrical = Field(default_factory=Electrical)
     esphome: EsphomeSpec = Field(default_factory=EsphomeSpec)
     lorawan: Optional[LorawanSpec] = None
@@ -741,6 +746,11 @@ class LibraryBoard(_Strict):
     chip_variant: str
     framework: str
     platformio_board: str
+    # No firmware target builds for this board: it serves inventory, wiring,
+    # schematics and PCBs only.
+    hardware_only: bool = False
+    # What a GPIO drives when high. A part whose inputs stop below it warns.
+    logic_voltage: float = 3.3
     flash_size_mb: Optional[int] = None
     # Onboard current draw of the bare board (MCU + integrated peripherals:
     # USB-UART, regulator, status LEDs, onboard radios/displays/PMIC). Added

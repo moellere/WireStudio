@@ -1,0 +1,140 @@
+{
+  "schema_version": "1.0",
+  "id": "uno-parking-sensor",
+  "name": "Uno parking sensor",
+  "description": "Arduino Uno reading a 3-pin ultrasonic sensor and sending the distance over nRF24L01+. Wiring, schematic and PCB only: ESPHome does not run on an Uno.",
+  "board": {
+    "library_id": "arduino-uno",
+    "mcu": "avr",
+    "framework": "arduino"
+  },
+  "power": {
+    "supply": "usb-5v",
+    "rail_voltage_v": 5.0,
+    "budget_ma": 500
+  },
+  "requirements": [
+    {
+      "id": "r1",
+      "kind": "capability",
+      "text": "send the distance to the garage wall over 2.4 GHz"
+    }
+  ],
+  "components": [
+    {
+      "id": "distance",
+      "library_id": "ultrasonic_3pin",
+      "label": "Distance",
+      "params": {}
+    },
+    {
+      "id": "radio",
+      "library_id": "nrf24l01_yl105",
+      "label": "2.4 GHz link",
+      "params": {}
+    }
+  ],
+  "buses": [
+    {
+      "id": "spi_1",
+      "type": "spi",
+      "clk": "D13",
+      "mosi": "D11",
+      "miso": "D12"
+    }
+  ],
+  "connections": [
+    {
+      "component_id": "distance",
+      "pin_role": "GND",
+      "target": {
+        "kind": "rail",
+        "rail": "GND"
+      }
+    },
+    {
+      "component_id": "distance",
+      "pin_role": "VCC",
+      "target": {
+        "kind": "rail",
+        "rail": "5V"
+      }
+    },
+    {
+      "component_id": "distance",
+      "pin_role": "SIG",
+      "target": {
+        "kind": "gpio",
+        "pin": "D7"
+      }
+    },
+    {
+      "component_id": "radio",
+      "pin_role": "VCC",
+      "target": {
+        "kind": "rail",
+        "rail": "5V"
+      }
+    },
+    {
+      "component_id": "radio",
+      "pin_role": "GND",
+      "target": {
+        "kind": "rail",
+        "rail": "GND"
+      }
+    },
+    {
+      "component_id": "radio",
+      "pin_role": "CE",
+      "target": {
+        "kind": "gpio",
+        "pin": "D9"
+      }
+    },
+    {
+      "component_id": "radio",
+      "pin_role": "CSN",
+      "target": {
+        "kind": "gpio",
+        "pin": "D10"
+      }
+    },
+    {
+      "component_id": "radio",
+      "pin_role": "SCK",
+      "target": {
+        "kind": "bus",
+        "bus_id": "spi_1"
+      }
+    },
+    {
+      "component_id": "radio",
+      "pin_role": "MOSI",
+      "target": {
+        "kind": "bus",
+        "bus_id": "spi_1"
+      }
+    },
+    {
+      "component_id": "radio",
+      "pin_role": "MISO",
+      "target": {
+        "kind": "bus",
+        "bus_id": "spi_1"
+      }
+    },
+    {
+      "component_id": "radio",
+      "pin_role": "IRQ",
+      "target": {
+        "kind": "gpio",
+        "pin": "D2"
+      }
+    }
+  ],
+  "fleet": {
+    "device_name": "uno-parking-sensor",
+    "tags": []
+  }
+}

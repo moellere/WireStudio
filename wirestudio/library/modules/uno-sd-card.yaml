@@ -1,0 +1,14 @@
+id: uno-sd-card
+name: Arduino Uno SD card shield
+category: module
+description: >-
+  Seeed's SD card shield on the SPI pins with CS on D4. Other makers put CS
+  on D8 or D10; change the pin lock to match.
+use_cases: [sd_card, storage, data_logging]
+aliases: [sd-card-shield]
+fits: [arduino-uno]
+components:
+  - id_hint: sd
+    library_id: sd_card_shield
+    label: SD card
+    pins: { CS: D4 }

@@ -22,6 +22,7 @@ from wirestudio.csp.compatibility import check_pin_compatibility
 from wirestudio.enclosure import EnclosureUnavailable, generate_scad
 from wirestudio.generate.yaml_gen import render_yaml
 from wirestudio.kicad.importer import default_symbol_dirs
+from wirestudio.kicad.libs import footprint_path, symbol_lib_path
 from wirestudio.kicad.symbol_parser import load_symbols, resolve_symbol
 from wirestudio.library import Library, LibraryBoard
 from wirestudio.library.check import _FOOTPRINT_ENV_VARS, _ID_RE
@@ -129,6 +130,9 @@ def create_board(text: str, library: Library, *, overwrite: bool = False) -> Boa
 
 
 def _check_platform(board: LibraryBoard, report: BoardCheck) -> None:
+    if board.hardware_only:
+        report.unverified.append("chip_variant and framework not checked: the board is hardware_only")
+        return
     variant = board.chip_variant
     if variant.startswith("esp32"):
         if variant not in _ESP32_VARIANTS:
@@ -259,8 +263,8 @@ def _check_kicad(board: LibraryBoard, report: BoardCheck) -> None:
             f"GPIOs with no kicad.pin_map entry, unconnected on the PCB: {', '.join(unmapped)}")
 
     symbol_dirs = [d for d in default_symbol_dirs() if d.is_dir()]
-    path = next((d / f"{ref.symbol_lib}.kicad_sym" for d in symbol_dirs
-                 if (d / f"{ref.symbol_lib}.kicad_sym").is_file()), None)
+    path = next((p for d in symbol_dirs
+                 if (p := symbol_lib_path(ref.symbol_lib, d)).is_file()), None)
     if not symbol_dirs:
         report.unverified.append("KiCad symbol not checked: no symbol library found (set KICAD8_SYMBOL_DIR)")
     elif path is None:
@@ -295,8 +299,7 @@ def _check_kicad(board: LibraryBoard, report: BoardCheck) -> None:
     elif ":" not in ref.footprint:
         report.errors.append(f"kicad.footprint {ref.footprint!r} must be LIB:NAME")
     else:
-        lib, name = ref.footprint.split(":", 1)
-        if (fp_dir / f"{lib}.pretty" / f"{name}.kicad_mod").is_file():
+        if footprint_path(ref.footprint, fp_dir).is_file():
             report.verified.append(f"KiCad footprint {ref.footprint} exists")
         else:
             report.errors.append(f"kicad.footprint {ref.footprint!r} not in the KiCad footprint library")
@@ -393,6 +396,8 @@ def _check_render(board: LibraryBoard, library: Library, report: BoardCheck) -> 
         return
     if not rendered.strip():
         report.errors.append("ESPHome YAML renders empty")
+        return
+    if board.hardware_only:
         return
     seeded = ", ".join(c.library_id for c in design.components) or "no onboard peripherals"
     report.verified.append(f"ESPHome YAML renders with {seeded}")

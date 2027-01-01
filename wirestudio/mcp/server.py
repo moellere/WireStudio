@@ -1111,6 +1111,7 @@ def _register_resources(mcp: MCPServer, library: Library, designs: DesignStore) 
                     "name": b.name,
                     "mcu": b.mcu,
                     "chip_variant": b.chip_variant,
+                    "hardware_only": b.hardware_only,
                     "framework": b.framework,
                     "platformio_board": b.platformio_board,
                     "flash_size_mb": b.flash_size_mb,

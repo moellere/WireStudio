@@ -56,7 +56,9 @@ def generate_code(design: Design, library: Library) -> dict:
     `circuitpython:` block are skipped with a warning; the code still
     runs with everything that is mapped.
     """
-    library.board(design.board.library_id)  # unknown board raises here
+    board = library.board(design.board.library_id)
+    if board.hardware_only:
+        return {"code": "", "deps": [], "warnings": [f"{board.name}: no CircuitPython port runs on this board"]}
     warnings: list[str] = []
     deps: list[str] = []
     imports: set[str] = set()

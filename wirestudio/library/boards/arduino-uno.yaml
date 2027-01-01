@@ -1,0 +1,70 @@
+id: arduino-uno
+name: Arduino Uno R3
+mcu: avr
+chip_variant: atmega328p
+framework: arduino
+platformio_board: uno
+hardware_only: true
+logic_voltage: 5.0
+
+rails:
+  - {name: "5V",  voltage: 5.0, source: usb}
+  - {name: "3V3", voltage: 3.3, source: onboard_regulator, note: "it supplies 50 mA at most"}
+  - {name: "GND", voltage: 0.0}
+
+default_buses:
+  i2c: {sda: A4, scl: A5}
+  spi: {clk: D13, mosi: D11, miso: D12}
+  uart: {tx: D1, rx: D0, baud_rate: 9600}
+
+gpio_capabilities:
+  D0: [gpio, no_pwm, serial_rx, uart_rx]
+  D1: [gpio, no_pwm, serial_tx, uart_tx]
+  D2: [gpio, no_pwm]
+  D3: [gpio, pwm]
+  D4: [gpio, no_pwm]
+  D5: [gpio, pwm]
+  D6: [gpio, pwm]
+  D7: [gpio, no_pwm]
+  D8: [gpio, no_pwm]
+  D9: [gpio, pwm]
+  D10: [gpio, pwm, spi_cs]
+  D11: [gpio, pwm, spi_mosi]
+  D12: [gpio, no_pwm, spi_miso]
+  D13: [gpio, no_pwm, spi_clk, builtin_led]
+  A0: [gpio, adc, no_pwm]
+  A1: [gpio, adc, no_pwm]
+  A2: [gpio, adc, no_pwm]
+  A3: [gpio, adc, no_pwm]
+  A4: [gpio, adc, no_pwm, i2c_sda]
+  A5: [gpio, adc, no_pwm, i2c_scl]
+
+kicad:
+  symbol_lib: MCU_Module
+  symbol: Arduino_UNO_R3
+  footprint: Module:Arduino_UNO_R3
+  value: Arduino Uno R3
+  pin_map:
+    D0: "D0/RX"
+    D1: "D1/TX"
+    D2: "D2"
+    D3: "D3"
+    D4: "D4"
+    D5: "D5"
+    D6: "D6"
+    D7: "D7"
+    D8: "D8"
+    D9: "D9"
+    D10: "D10"
+    D11: "D11"
+    D12: "D12"
+    D13: "D13"
+    A0: "A0"
+    A1: "A1"
+    A2: "A2"
+    A3: "A3"
+    A4: "SDA/A4"
+    A5: "SCL/A5"
+    5V: "+5V"
+    3V3: "3V3"
+    GND: "GND"

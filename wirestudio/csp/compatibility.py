@@ -60,6 +60,13 @@ _INPUT_KINDS = {
 }
 
 
+# Lines the MCU puts its own logic level on. `uart_rx` is the part's input.
+_MCU_DRIVES = {
+    "digital_out", "spi_cs", "spi_clk", "spi_mosi", "uart_rx", "i2c_sda", "i2c_scl",
+    "i2s_dout", "i2s_lrclk", "i2s_bclk",
+}
+
+
 def _direction_for(kind: str) -> Optional[str]:
     if kind in _OUTPUT_KINDS:
         return "out"
@@ -360,6 +367,28 @@ def check_pin_compatibility(design: dict, library: Library) -> list[Compatibilit
                     "of its 512 RMT symbols by default, so the third fails at boot "
                     "(out of RMT symbol memory). Set rmt_symbols lower (e.g. 128) on "
                     "each, or use two."
+                ),
+            ))
+
+    # 10. A board whose GPIOs swing above what a part's inputs take.
+    flagged: set[str] = set()
+    for conn in design.get("connections") or []:
+        cid = conn.get("component_id")
+        lib_comp = lib_components.get(cid)
+        if lib_comp is None or cid in flagged or (conn.get("target") or {}).get("kind") not in ("gpio", "bus"):
+            continue
+        elec = lib_comp.electrical
+        limit = elec.input_max_v or elec.vcc_max
+        kind = next((p.kind for p in elec.pins if p.role == conn["pin_role"]), None)
+        if limit and limit < board.logic_voltage - 0.2 and kind in _MCU_DRIVES:
+            flagged.add(cid)
+            out.append(CompatibilityWarning(
+                severity="warn", code="logic_level", pin=str(conn["target"].get("pin") or ""),
+                component_id=str(cid), pin_role=str(conn["pin_role"]),
+                message=(
+                    f"{board.name} drives its pins at {board.logic_voltage:g}V and {cid}'s inputs "
+                    f"take {limit:g}V at most. Put a level shifter between them, unless the "
+                    f"module has one."
                 ),
             ))
 

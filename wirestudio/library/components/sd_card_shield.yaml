@@ -1,0 +1,36 @@
+id: sd_card_shield
+name: SD card slot with level shifting (Seeed SD Card Shield)
+category: storage
+use_cases: [sd_card, storage, data_logging]
+aliases: ["sd card shield", "sd card module", "microsd module"]
+hardware_only: true
+
+electrical:
+  # Seeed SD Card Shield V4.
+  vcc_min: 3.5
+  vcc_max: 5.5
+  current_ma_typical: 100
+  current_ma_peak: 200
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: SCK, kind: spi_clk}
+  - {role: MOSI, kind: spi_mosi}
+  - {role: MISO, kind: spi_miso}
+  - {role: CS, kind: spi_cs}
+  passives: []
+
+esphome:
+  required_components: [spi]
+  yaml_template: ""
+
+params_schema: {}
+
+notes: |
+  CS is D4 on Seeed's shield; other makers use D8 or D10. The schematic and
+  PCB draw it as a 1x6 header, since a shield stacks on the Arduino itself.
+kicad:
+  symbol_lib: Connector_Generic
+  symbol: Conn_01x06
+  footprint: Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical
+  value: SD card

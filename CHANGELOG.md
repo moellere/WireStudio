@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Parts without firmware** (`hardware_only`), for inventory, wiring,
+  schematic and PCB: boards `arduino-uno`, `arduino-nano`, `arduino-mega`
+  and `pro-micro`; `nrf24l01`, `nrf24l01_yl105`, `xbee_s2`, `xbee_pro_s2b`,
+  `ultrasonic_3pin` and `sbus_converter`; and the Uno shields `uno-sd-card`,
+  `uno-usb-host`, `uno-xbee` and `uno-tft-24`. `uno-parking-sensor` and
+  `mega-radio-logger` are the examples.
+- **`logic_level`** warns when a 5 V board drives a part whose inputs take
+  less.
+- **A bundled KiCad library** with the Arduino Mega and the through-hole
+  XBee, which KiCad's own lack.
 - **`uda1334a`**, the CJMCU-1334 stereo I2S line-out DAC, with its six mode
   pins tied to ground. `line-out-player` is the example.
 - **Boards `nodemcu-v3`** (LoLin, CH340) **and `esp12e`** (a bare ESP-12E/F

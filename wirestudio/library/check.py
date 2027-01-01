@@ -22,6 +22,7 @@ from pydantic import ValidationError
 
 from wirestudio.generate.yaml_gen import render_component
 from wirestudio.kicad.importer import default_symbol_dirs
+from wirestudio.kicad.libs import footprint_path, symbol_lib_path
 from wirestudio.kicad.symbol_parser import KicadSymbol, load_symbols, resolve_symbol
 from wirestudio.library import Library, LibraryComponent, part_value, render_param_template
 from wirestudio.library.electrical import run_checks
@@ -319,8 +320,8 @@ def _check_kicad(comp: LibraryComponent, report: ComponentCheck) -> None:
         libs: dict[str, Optional[dict[str, KicadSymbol]]] = {}
         for where, ref, part in refs:
             if ref.symbol_lib not in libs:
-                path = next((d / f"{ref.symbol_lib}.kicad_sym" for d in symbol_dirs
-                             if (d / f"{ref.symbol_lib}.kicad_sym").is_file()), None)
+                path = next((p for d in symbol_dirs
+                             if (p := symbol_lib_path(ref.symbol_lib, d)).is_file()), None)
                 libs[ref.symbol_lib] = load_symbols(path) if path else None
             symbols = libs[ref.symbol_lib]
             if symbols is None:
@@ -349,8 +350,7 @@ def _check_kicad(comp: LibraryComponent, report: ComponentCheck) -> None:
             if ":" not in fp:
                 report.errors.append(f"{where}: footprint {fp!r} must be LIB:NAME")
                 continue
-            lib, name = fp.split(":", 1)
-            if not (fp_dir / f"{lib}.pretty" / f"{name}.kicad_mod").is_file():
+            if not footprint_path(fp, fp_dir).is_file():
                 report.errors.append(f"{where}: footprint {fp!r} not in the KiCad footprint library")
 
 

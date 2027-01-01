@@ -50,6 +50,8 @@ def test_module_inserts_solves_and_renders(module_id, board_id, mcu):
     ESPHome YAML -- on both an ESP32 and an ESP8266 host."""
     lib = default_library()
     m = lib.module(module_id)
+    if module_id == "uno-tft-24" and mcu == "esp8266":
+        board_id, mcu = "arduino-uno", "avr"  # 13 signals; a D1 mini has 11 pins
     d = _base_design()
     d["board"] = {"library_id": board_id, "mcu": mcu, "framework": "arduino"}
     d["power"]["budget_ma"] = 1000

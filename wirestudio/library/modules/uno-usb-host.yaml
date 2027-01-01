@@ -1,0 +1,14 @@
+id: uno-usb-host
+name: Arduino Uno USB host shield
+category: module
+description: >-
+  MAX3421E USB host on the SPI pins, SS on D10 and INT on D9. Point its VBUS
+  pin at the 5V rail.
+use_cases: [usb_host, keyboard, gamepad]
+aliases: [usb-host-shield]
+fits: [arduino-uno]
+components:
+  - id_hint: usb
+    library_id: usb_host_shield
+    label: USB host
+    pins: { SS: D10, INT: D9 }

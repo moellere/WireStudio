@@ -1,0 +1,14 @@
+id: uno-xbee
+name: Arduino Uno XBee shield
+category: module
+description: >-
+  SparkFun's XBee carrier with its switch at DLINE: the radio sends to D2 and
+  listens on D3. Add the radio itself as its own part.
+use_cases: [xbee, zigbee, wireless_link]
+aliases: [xbee-shield]
+fits: [arduino-uno]
+components:
+  - id_hint: xbee
+    library_id: xbee_shield
+    label: XBee shield
+    pins: { DOUT: D2, DIN: D3 }

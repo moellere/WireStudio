@@ -1,0 +1,38 @@
+id: xbee_s2
+name: Digi XBee S2 (ZB) Zigbee module
+category: radio
+use_cases: [radio, zigbee, mesh, 2_4ghz, wireless_link, uart]
+aliases: [xbee, "xbee series 2", "xbee zb", xb24-z7]
+hardware_only: true
+
+electrical:
+  # Digi 90000976. Receiving and sending, both in boost mode.
+  vcc_min: 2.1
+  vcc_max: 3.6
+  current_ma_typical: 40
+  current_ma_peak: 40
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: DOUT, kind: uart_tx, voltage: 3.3}
+  - {role: DIN, kind: uart_rx, voltage: 3.3}
+  passives:
+  - {kind: capacitor, value: "1uF", between: [VCC, GND], purpose: decoupling}
+
+esphome:
+  required_components: [uart]
+  yaml_template: ""
+
+params_schema: {}
+
+notes: |
+  Series 2 does not talk to Series 1 (802.15.4) modules.
+  Its pins are 3.3 V only: shift or divide a 5 V board's TX before DIN.
+  The pins are 2.00 mm apart, so it does not fit a breadboard. The firmware
+  on the module (coordinator, router, end device) is set with Digi's XCTU.
+kicad:
+  symbol_lib: Connector_Generic
+  symbol: Conn_02x10_Counter_Clockwise
+  footprint: WireStudio:XBee_TH
+  value: XBee S2
+  pin_map: {VCC: "1", DOUT: "2", DIN: "3", GND: "10"}
