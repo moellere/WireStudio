@@ -98,8 +98,10 @@ class Schema:
     def load(cls, version: str, path: Path | None = None) -> Schema:
         if path and path.is_dir():
             return cls({p.stem: json.loads(p.read_text()) for p in path.rglob("*.json")})
-        raw = path.read_bytes() if path else urllib.request.urlopen(
-            SCHEMA_URL.format(version=version), timeout=60).read()
+        # The host answers urllib's default User-Agent with a 403.
+        request = urllib.request.Request(SCHEMA_URL.format(version=version),
+                                         headers={"User-Agent": "esphome-absorb/1.0"})
+        raw = path.read_bytes() if path else urllib.request.urlopen(request, timeout=60).read()
         with zipfile.ZipFile(io.BytesIO(raw)) as z:
             return cls({Path(n).stem: json.loads(z.read(n)) for n in z.namelist() if n.endswith(".json")})
 
