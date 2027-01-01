@@ -156,6 +156,8 @@ def _check_board_key(board: LibraryBoard, report: BoardCheck) -> None:
             from esphome.components.esp32.boards import BOARDS
         elif board.chip_variant == "esp8266":
             from esphome.components.esp8266.boards import BOARDS
+        elif board.chip_variant == "rp2040":
+            from esphome.components.rp2.boards import BOARDS
         else:
             return
     except ImportError:
@@ -167,7 +169,7 @@ def _check_board_key(board: LibraryBoard, report: BoardCheck) -> None:
             f"platformio_board {board.platformio_board!r} is not in ESPHome's {board.mcu} board list; "
             "ESPHome falls back to the chip variant, and PlatformIO must still know the key")
         return
-    variant = str(info.get("variant", "")).lower()
+    variant = str(info.get("variant") or (info.get("mcu", "") if board.mcu == "rp2040" else "")).lower()
     if variant and variant != board.chip_variant:
         report.errors.append(
             f"platformio_board {board.platformio_board!r} is an {variant} board in ESPHome, "

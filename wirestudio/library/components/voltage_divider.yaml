@@ -52,9 +52,9 @@ circuitpython:
 micropython:
   imports: ["from machine import ADC"]
   setup: |
-    {{ id }} = ADC(Pin({{ pins.IN }}), atten=ADC.{{ {'0db': 'ATTN_0DB', '2.5db': 'ATTN_2_5DB', '6db': 'ATTN_6DB'}.get(params.attenuation | default('12db'), 'ATTN_11DB') }})
+    {{ id }} = ADC(Pin({{ pins.IN }}){% if board.mcu == 'esp32' %}, atten=ADC.{{ {'0db': 'ATTN_0DB', '2.5db': 'ATTN_2_5DB', '6db': 'ATTN_6DB'}.get(params.attenuation | default('12db'), 'ATTN_11DB') }}{% endif %})
   loop: |
-    print("{{ label }}: %.2fV" % ({{ id }}.read_uv() / 1000000 * {{ ((params.r_top | default(100000)) + (params.r_bottom | default(27000))) / (params.r_bottom | default(27000)) }}))
+    print("{{ label }}: %.2fV" % ({{ id }}{% if board.mcu == 'esp32' %}.read_uv() / 1000000{% else %}.read_u16() * 3.3 / 65535{% endif %} * {{ ((params.r_top | default(100000)) + (params.r_bottom | default(27000))) / (params.r_bottom | default(27000)) }}))
 
 params_schema:
   sense_v:

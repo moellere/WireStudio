@@ -39,6 +39,7 @@ electrical:
   - {kind: capacitor, value: "10uF", between: [VCC, GND], purpose: bulk decoupling}
 
 esphome:
+  platforms: [esp32]
   required_components: []
   yaml_template: |
     esp32_camera:

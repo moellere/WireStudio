@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Raspberry Pi Pico W** (`rpi-pico-w`), the first board that isn't from
+  Espressif, with its pinout, header layout and enclosure.
+  `pico-w-desk-fan` is the example. PWM parts pick `rp2040_pwm` there and
+  `ws2812b` its PIO driver.
+- **Three checks**: `platform_unsupported` for a part whose ESPHome driver
+  doesn't build for the board's chip, which also covers ESP8266 designs, and
+  for the RP2040 `bus_peripheral` and `pwm_shared`.
 - **D1 mini shields** as modules: `d1-mini-button`, `d1-mini-rgb-led`,
   `d1-mini-pir`, `d1-mini-oled-066`, `d1-mini-battery` and
   `d1-mini-dc-power`. A module can now name the boards it plugs onto
@@ -57,6 +64,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`ct_clamp` gets an ADC pin** from the pin solver; it could land on any
+  GPIO.
+- **`adc`, `potentiometer` and `ct_clamp` off the ESP32**: the `attenuation`
+  key, which ESPHome takes only there, is left out.
 - The studio named a new 1-Wire bus `1wire0`, which ESPHome refuses: an id
   can't start with a digit. It is `wire0` now.
 - An IR transmitter and a second one, or two receivers, in one design

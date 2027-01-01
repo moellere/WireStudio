@@ -1,0 +1,125 @@
+id: rpi-pico-w
+name: Raspberry Pi Pico W
+mcu: rp2040
+chip_variant: rp2040
+framework: arduino
+platformio_board: rpipicow
+flash_size_mb: 2
+
+# 5V is VBUS (pin 40), live only while USB is plugged in. VSYS (pin 39)
+# takes an external 1.8-5.5 V supply. Keep the 3V3 load under 300 mA.
+rails:
+  - {name: "5V",  voltage: 5.0, source: usb}
+  - {name: "3V3", voltage: 3.3, source: onboard_regulator}
+  - {name: "GND", voltage: 0.0}
+
+default_buses:
+  i2c: {sda: GPIO4, scl: GPIO5}
+  spi: {clk: GPIO18, miso: GPIO16, mosi: GPIO19}
+  uart: {tx: GPIO0, rx: GPIO1}
+
+# The user LED hangs off the wireless chip, not the RP2040, so it has a
+# name instead of a GPIO number.
+onboard_peripherals:
+  led: {pin: LED}
+
+# `i2c0_sda` and the like name the peripheral and line a pin can be routed
+# to (RP2040 datasheet, table 2). The pins of one bus must share a
+# peripheral; two pins with one `pwm` tag output the same signal.
+# GPIO23-25 and GPIO29 run the wireless chip and are not broken out. No
+# pin is a boot strap.
+gpio_capabilities:
+  GPIO0: [gpio, pwm, pwm0_a, i2c0_sda, spi0_miso, uart0_tx]
+  GPIO1: [gpio, pwm, pwm0_b, i2c0_scl, spi0_cs, uart0_rx]
+  GPIO2: [gpio, pwm, pwm1_a, i2c1_sda, spi0_clk]
+  GPIO3: [gpio, pwm, pwm1_b, i2c1_scl, spi0_mosi]
+  GPIO4: [gpio, pwm, pwm2_a, i2c0_sda, spi0_miso, uart1_tx]
+  GPIO5: [gpio, pwm, pwm2_b, i2c0_scl, spi0_cs, uart1_rx]
+  GPIO6: [gpio, pwm, pwm3_a, i2c1_sda, spi0_clk]
+  GPIO7: [gpio, pwm, pwm3_b, i2c1_scl, spi0_mosi]
+  GPIO8: [gpio, pwm, pwm4_a, i2c0_sda, spi1_miso, uart1_tx]
+  GPIO9: [gpio, pwm, pwm4_b, i2c0_scl, spi1_cs, uart1_rx]
+  GPIO10: [gpio, pwm, pwm5_a, i2c1_sda, spi1_clk]
+  GPIO11: [gpio, pwm, pwm5_b, i2c1_scl, spi1_mosi]
+  GPIO12: [gpio, pwm, pwm6_a, i2c0_sda, spi1_miso, uart0_tx]
+  GPIO13: [gpio, pwm, pwm6_b, i2c0_scl, spi1_cs, uart0_rx]
+  GPIO14: [gpio, pwm, pwm7_a, i2c1_sda, spi1_clk]
+  GPIO15: [gpio, pwm, pwm7_b, i2c1_scl, spi1_mosi]
+  GPIO16: [gpio, pwm, pwm0_a, i2c0_sda, spi0_miso, uart0_tx]
+  GPIO17: [gpio, pwm, pwm0_b, i2c0_scl, spi0_cs, uart0_rx]
+  GPIO18: [gpio, pwm, pwm1_a, i2c1_sda, spi0_clk]
+  GPIO19: [gpio, pwm, pwm1_b, i2c1_scl, spi0_mosi]
+  GPIO20: [gpio, pwm, pwm2_a, i2c0_sda, spi0_miso, uart1_tx]
+  GPIO21: [gpio, pwm, pwm2_b, i2c0_scl, spi0_cs, uart1_rx]
+  GPIO22: [gpio, pwm, pwm3_a, i2c1_sda, spi0_clk]
+  GPIO26: [gpio, pwm, pwm5_a, adc, i2c1_sda, spi1_clk]
+  GPIO27: [gpio, pwm, pwm5_b, adc, i2c1_scl, spi1_mosi]
+  GPIO28: [gpio, pwm, pwm6_a, adc, i2c0_sda, spi1_miso, uart0_tx]
+  LED: [builtin_led]
+
+# Pico W datasheet figure 3: 51 x 21 x 1, 2.1 holes 11.4 apart and 2.0
+# from each end, micro-USB 8 wide and centred, overhanging 1.3. The
+# antenna is at the far end; keep metal away from it. The datasheet gives
+# no heights: the USB and component heights are estimates to measure.
+enclosure:
+  pcb: {length_mm: 51.0, width_mm: 21.0, thickness_mm: 1.0}
+  mount_holes:
+    - {x_mm: 2.0, y_mm: 4.8, hole_diameter_mm: 2.1}
+    - {x_mm: 2.0, y_mm: 16.2, hole_diameter_mm: 2.1}
+    - {x_mm: 49.0, y_mm: 4.8, hole_diameter_mm: 2.1}
+    - {x_mm: 49.0, y_mm: 16.2, hole_diameter_mm: 2.1}
+  ports:
+    - kind: usb_micro
+      edge: short_a
+      offset_mm: 6.5
+      width_mm: 8.0
+      height_mm: 3.0
+      height_above_pcb_mm: 1.5
+  component_height_max_mm: 4.0
+
+header_layout:
+  rows:
+    - [GPIO0, GPIO1, GND, GPIO2, GPIO3, GPIO4, GPIO5, null, GPIO6, GPIO7, GPIO8, GPIO9, null, GPIO10, GPIO11, GPIO12, GPIO13, null, GPIO14, GPIO15]
+    - [5V, null, null, null, 3V3, null, GPIO28, null, GPIO27, GPIO26, null, GPIO22, null, GPIO21, GPIO20, GPIO19, GPIO18, null, GPIO17, GPIO16]
+  row_spacing_mm: 17.78
+  body_length_mm: 51.0
+  body_width_mm: 21.0
+
+# KiCad 8 has no Pico W symbol. Two rows on a Conn_02xNN_Odd_Even, seen
+# component side with USB up: left-row position k is pad 2k-1, right-row
+# position k is pad 2k.
+kicad:
+  symbol_lib: Connector_Generic
+  symbol: Conn_02x20_Odd_Even
+  footprint: Connector_PinHeader_2.54mm:PinHeader_2x20_P2.54mm_Vertical
+  value: Raspberry-Pi-Pico-W
+  pin_map:
+    GPIO0: "1"
+    GPIO1: "3"
+    GPIO2: "7"
+    GPIO3: "9"
+    GPIO4: "11"
+    GPIO5: "13"
+    GPIO6: "17"
+    GPIO7: "19"
+    GPIO8: "21"
+    GPIO9: "23"
+    GPIO10: "27"
+    GPIO11: "29"
+    GPIO12: "31"
+    GPIO13: "33"
+    GPIO14: "37"
+    GPIO15: "39"
+    GPIO16: "40"
+    GPIO17: "38"
+    GPIO18: "34"
+    GPIO19: "32"
+    GPIO20: "30"
+    GPIO21: "28"
+    GPIO22: "24"
+    GPIO26: "20"
+    GPIO27: "18"
+    GPIO28: "14"
+    5V: "2"
+    3V3: "10"
+    GND: "5"

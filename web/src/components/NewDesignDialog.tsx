@@ -10,9 +10,9 @@ interface Props {
   onAdopt: (design: Design) => void;
 }
 
-// Group the picker by chip family: esp8266 first, then esp32; within a
+// Group the picker by chip family: esp8266 first, then esp32, then rp2040; within a
 // family, by name.
-const MCU_ORDER: Record<string, number> = { esp8266: 0, esp32: 1 };
+const MCU_ORDER: Record<string, number> = { esp8266: 0, esp32: 1, rp2040: 2 };
 
 /**
  * Manual "New design" picker. Same payload shape as the USB detect flow,

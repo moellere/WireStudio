@@ -20,7 +20,7 @@ esphome:
   required_components: []
   yaml_template: |
     output:
-      - platform: {{ params.output_platform | default(('ledc' if board and board.chip_variant.startswith('esp32') else 'esp8266_pwm')) }}
+      - platform: {{ params.output_platform | default(board.pwm_platform) }}
         id: {{ id }}_pwm
         pin: {{ pins.PWM | tojson }}
         frequency: 50 Hz
@@ -76,7 +76,7 @@ params_schema:
     default: "1s"
   output_platform:
     type: string
-    enum: [ledc, esp8266_pwm]
+    enum: [ledc, esp8266_pwm, rp2040_pwm]
     description: "Defaults by chip: ledc on ESP32-family, esp8266_pwm on ESP8266."
 
 notes: |

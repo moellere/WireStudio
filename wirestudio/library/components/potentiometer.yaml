@@ -25,7 +25,7 @@ esphome:
         name: "{{ label }}"
         id: {{ id }}
         update_interval: {{ params.update_interval | default('0.5s') }}
-    {%- if params.attenuation is defined %}
+    {%- if params.attenuation is defined and board.mcu == 'esp32' %}
         attenuation: {{ params.attenuation }}
     {%- endif %}
     {%- if params.unit_of_measurement is defined %}

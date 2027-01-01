@@ -17,6 +17,7 @@ electrical:
   - {kind: capacitor, value: "100nF", between: [VCC, GND], purpose: decoupling}
 
 esphome:
+  platforms: [esp32]
   required_components: []
   yaml_template: |
     light:

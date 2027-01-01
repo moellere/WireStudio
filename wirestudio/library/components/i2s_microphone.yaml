@@ -16,6 +16,7 @@ electrical:
   passives: []
 
 esphome:
+  platforms: [esp32]
   required_components: []
   yaml_template: |
     i2s_audio:

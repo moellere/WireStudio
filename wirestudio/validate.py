@@ -246,6 +246,26 @@ def check_electrical(design: Design, library: Library) -> list[DesignWarning]:
     return out
 
 
+def check_platforms(design: Design, library: Library) -> list[DesignWarning]:
+    """Parts whose ESPHome driver does not build for the board's chip."""
+    try:
+        mcu = library.board(design.board.library_id).mcu
+    except FileNotFoundError:
+        return []
+    out: list[DesignWarning] = []
+    for comp in design.components:
+        try:
+            platforms = library.component(comp.library_id).esphome.platforms
+        except FileNotFoundError:
+            continue
+        if platforms and mcu not in platforms:
+            out.append(DesignWarning(
+                level="error", code="platform_unsupported",
+                text=f"{comp.id} ({comp.library_id}): ESPHome has no driver for it on {mcu}, "
+                     f"only on {', '.join(platforms)}"))
+    return out
+
+
 def check_unverified(design: Design, library: Library) -> list[DesignWarning]:
     """One warning per library part whose electrical or KiCad data nobody
     has filled in: the other checks pass over what an entry leaves out."""

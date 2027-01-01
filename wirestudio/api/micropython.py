@@ -114,11 +114,17 @@ def _pin_num(pin: object) -> str | None:
     return s.removeprefix("GPIO") if s.startswith("GPIO") else None
 
 
+def _pin_arg(pin: object) -> str | None:
+    """The `Pin()` argument: a GPIO number, or a quoted name for a pin the
+    chip doesn't number (the Pico W's `LED`)."""
+    return _pin_num(pin) or (f'"{pin}"' if pin == "LED" else None)
+
+
 def starter_code(board: LibraryBoard) -> str:
     """A dependency-free main.py from the board's library metadata: Vext
     power-up, LED blink, I2C scan on the default bus."""
     onboard = board.onboard_peripherals or {}
-    led = _pin_num((onboard.get("led") or {}).get("pin"))
+    led = _pin_arg((onboard.get("led") or {}).get("pin"))
     vext = onboard.get("vext") or {}
     vext_pin = _pin_num(vext.get("pin"))
     i2c = (board.default_buses or {}).get("i2c") or {}
@@ -147,7 +153,7 @@ def starter_code(board: LibraryBoard) -> str:
         ]
 
     if led:
-        lines += ["", f"# Onboard LED (GPIO{led} in the wirestudio board library).", f"led = Pin({led}, Pin.OUT)", ""]
+        lines += ["", f"# Onboard LED ({onboard['led']['pin']} in the wirestudio board library).", f"led = Pin({led}, Pin.OUT)", ""]
 
     if sda and scl:
         lines += [
@@ -177,6 +183,10 @@ def router(lib: Library) -> APIRouter:
         except FileNotFoundError as e:
             raise HTTPException(status_code=404, detail=str(e)) from e
         img = image_for(lib_board)
+        if lib_board.mcu == "rp2040":
+            raise HTTPException(status_code=422, detail=(
+                "the RP2040 takes a UF2 file, not a serial flash: download the board's image from "
+                "micropython.org, hold BOOTSEL while plugging in USB, and copy it to the drive that appears"))
         if img is None:
             raise HTTPException(status_code=422, detail=f"no MicroPython port for chip '{lib_board.chip_variant}'")
         return lib_board, img
@@ -218,7 +228,10 @@ def router(lib: Library) -> APIRouter:
 
     @router.get("/code", response_class=Response)
     def micropython_code(board: str):
-        lib_board, _ = _entry(board)
+        try:
+            lib_board = lib.board(board)
+        except FileNotFoundError as e:
+            raise HTTPException(status_code=404, detail=str(e)) from e
         return Response(
             content=starter_code(lib_board),
             media_type="text/x-python",

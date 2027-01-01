@@ -8,7 +8,7 @@ electrical:
   current_ma_typical: 0
   current_ma_peak: 0
   pins:
-    - {role: OUT, kind: adc}
+    - {role: OUT, kind: analog_in}
   passives:
     - {kind: resistor, value: "33R", between: [OUT, GND], purpose: burden (SCT-013-000 current-output type only)}
     - {kind: resistor, value: "10k", between: [OUT, VCC], purpose: bias divider to mid-rail}
@@ -22,7 +22,9 @@ esphome:
       - platform: adc
         id: {{ id }}_adc
         pin: {{ pins.OUT | tojson }}
+    {%- if board.mcu == 'esp32' %}
         attenuation: 12db
+    {%- endif %}
         internal: true
       - platform: ct_clamp
         sensor: {{ id }}_adc
@@ -71,12 +73,12 @@ circuitpython:
 micropython:
   imports: ["from machine import ADC"]
   setup: |
-    {{ id }}_adc = ADC(Pin({{ pins.OUT }}), atten=ADC.ATTN_11DB)
+    {{ id }}_adc = ADC(Pin({{ pins.OUT }}){% if board.mcu == 'esp32' %}, atten=ADC.ATTN_11DB{% endif %})
     def {{ id }}_sample(seconds):
         out = []
         until = time.ticks_add(time.ticks_ms(), int(seconds * 1000))
         while time.ticks_diff(until, time.ticks_ms()) > 0:
-            out.append({{ id }}_adc.read_uv() / 1000000)
+            out.append({{ id }}_adc{% if board.mcu == 'esp32' %}.read_uv() / 1000000{% else %}.read_u16() * 3.3 / 65535{% endif %})
         return out
     {%- set point = (params.calibration_point | default('0.0125 -> 1.25')).split('->') %}
     {%- set d = (params.sample_duration | default('200ms')) | string | trim %}

@@ -114,6 +114,8 @@ class LorawanSpec(_Strict):
 
 class EsphomeSpec(_Strict):
     required_components: list[str] = Field(default_factory=list)
+    # The chip families (`mcu`) ESPHome's driver builds for; empty is any.
+    platforms: list[str] = Field(default_factory=list)
     yaml_template: str = ""
     expander_pin_key: Optional[str] = None
     # Set on display components to enable the `params.show` content

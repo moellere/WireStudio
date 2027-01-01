@@ -35,6 +35,9 @@ esphome:
         dc_pin: {{ pins.DC | tojson }}
         reset_pin: {{ pins.RESET | tojson }}
         id: {{ id }}
+    {%- if board.mcu == 'rp2040' %}
+        data_rate: 31.25MHz
+    {%- endif %}
         invert_colors: {{ params.invert_colors | default(false) | tojson }}
     {%- if params.color_order is defined %}
         color_order: {{ params.color_order }}

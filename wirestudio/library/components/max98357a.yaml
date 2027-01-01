@@ -22,6 +22,7 @@ electrical:
   - {kind: capacitor, value: "10uF", between: [VCC, GND], purpose: bulk decoupling}
 
 esphome:
+  platforms: [esp32]
   required_components: [i2s_audio]
   # ESPHome 2026.x removed the i2s_audio media_player; the replacement
   # is an i2s_audio speaker wrapped by the speaker media_player, whose

@@ -2,7 +2,7 @@
 
 [← docs index](index.md)
 
-Every board, component and module currently shipped: 27 boards, 160
+Every board, component and module currently shipped: 28 boards, 160
 components (45 of them unverified drafts), 11 modules. For which entries are
 exercised by a bundled example, see
 [library-coverage.md](library-coverage.md).
@@ -59,10 +59,27 @@ pitches, and lists the GPIOs that are on no header row. Only
 - `m5stack-atomu` — M5Stack AtomU (ESP32-PICO-D4 USB-A stick + SK6812 + PDM mic + IR)
 - `m5stack-atoms3` — M5Stack AtomS3 (ESP32-S3 + onboard 0.85" 128×128 ST7789 + IMU)
 - `m5stack-atoms3-lite` — M5Stack AtomS3 Lite (ESP32-S3-FN8 + WS2812 + button + IR)
+- `rpi-pico-w` — Raspberry Pi Pico W (RP2040, the one non-Espressif board; see below)
 - `wemos-d1-mini` — WeMos D1 Mini (ESP-12F module, ESP8266)
 - `nodemcu-v2` — NodeMCU v2 (ESP-12E/F module, ESP8266, breaks out RX/TX/MISO/MOSI as D9-D12)
 - `esp01_1m` — ESP-01S 1MB module / Sonoff Basic-class devices
 - `esp8285-1m` — Generic ESP8285 1MB SoC (Athom / Sonoff Basic R3+ / Tuya smart plugs)
+
+The Pico W builds on ESPHome's `rp2` platform. It differs from the ESP
+boards in three ways the checks know about:
+
+- Each I2C, SPI and UART peripheral reaches fixed pins only. The board file
+  tags every pin with what it reaches (`i2c0_sda`), and a bus no one
+  peripheral can serve reports `bus_peripheral`.
+- PWM pins share hardware in pairs. Outputs that would copy each other or
+  fight over one frequency report `pwm_shared`.
+- ESPHome has no RP2040 driver for the camera, I2S audio, APA102 and
+  `esp32_rmt_led_strip` parts; using one reports `platform_unsupported`.
+  For addressable strips use `ws2812b`.
+
+Its first flash is a UF2 file: hold BOOTSEL while plugging in USB and copy
+the file to the drive that appears. Updates then go over Wi-Fi. The
+Tasmota, WLED, LoRaWAN and Meshtastic targets don't support it.
 
 ## Components
 
