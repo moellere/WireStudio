@@ -70,6 +70,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Unused pins in a drawn circuit block** get a no-connect in the
+  schematic instead of a wire that ends nowhere.
 - **`dht` and `tcrt5000` avoid pins without an internal pull-up**. The
   solver gave a DHT the D1 mini's D0, which ESPHome refuses.
 - **`ct_clamp` gets an ADC pin** from the pin solver; it could land on any
