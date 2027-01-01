@@ -1,0 +1,90 @@
+# Drafted by scripts/esphome_absorb.py from ESPHome 2026.12.3's schema.
+# https://esphome.io/components/audio_dac/es9038q2m_katana
+id: es9038q2m_katana
+name: ES9038Q2M Katana
+category: audio_dac
+use_cases:
+- audio_dac
+unverified:
+- electrical
+- kicad
+
+electrical:
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: SDA, kind: i2c_sda}
+  - {role: SCL, kind: i2c_scl}
+
+esphome:
+  required_components: [i2c]
+  yaml_template: |
+    audio_dac:
+      - platform: es9038q2m_katana
+        id: {{ id }}
+        i2c_id: {{ bus.id }}
+        address: {{ params.address | default('0x30') }}
+      {%- if params.bits_per_sample is defined %}
+        bits_per_sample: {{ params.bits_per_sample | tojson }}
+      {%- endif %}
+      {%- if params.deemphasis is defined %}
+        deemphasis: {{ params.deemphasis | tojson }}
+      {%- endif %}
+      {%- if params.dop is defined %}
+        dop: {{ params.dop | tojson }}
+      {%- endif %}
+      {%- if params.filter_shape is defined %}
+        filter_shape: {{ params.filter_shape | tojson }}
+      {%- endif %}
+      {%- if params.sample_rate is defined %}
+        sample_rate: {{ params.sample_rate | tojson }}
+      {%- endif %}
+
+params_schema:
+  address:
+    type: string
+    default: '0x30'
+  bits_per_sample:
+    type: string
+    enum:
+    - '16'
+    - '24'
+    - '32'
+    description: 'ESPHome default: 16bit'
+  deemphasis:
+    type: string
+    enum:
+    - bypass
+    - 32khz
+    - 44_1khz
+    - 48khz
+    description: 'ESPHome default: bypass'
+  dop:
+    type: boolean
+    description: 'ESPHome default: False'
+  filter_shape:
+    type: string
+    enum:
+    - linear_phase_fast
+    - linear_phase_slow
+    - minimum_phase_fast
+    - minimum_phase_slow
+    - apodizing
+    - hybrid
+    - brick_wall
+    description: 'ESPHome default: apodizing'
+  sample_rate:
+    type: string
+    enum:
+    - '44100'
+    - '48000'
+    - '88200'
+    - '96000'
+    - '176400'
+    - '192000'
+    - '352800'
+    - '384000'
+    description: 'ESPHome default: 48000'
+
+notes: Drafted from ESPHome's schema, which has no electrical data. Check the supply voltage, logic level
+  and pull-ups against the datasheet before wiring it.

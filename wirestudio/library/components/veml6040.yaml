@@ -1,0 +1,89 @@
+# Drafted by scripts/esphome_absorb.py from ESPHome 2026.12.3's schema.
+# https://esphome.io/components/sensor/veml6040
+id: veml6040
+name: VEML6040 RGBW Color Sensor
+category: sensor
+use_cases:
+- blue_channel
+- color_temperature
+- green_channel
+- illuminance
+- red_channel
+- white_channel
+- sensor
+unverified:
+- electrical
+- kicad
+
+electrical:
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: SDA, kind: i2c_sda}
+  - {role: SCL, kind: i2c_scl}
+
+esphome:
+  required_components: [i2c]
+  yaml_template: |
+    sensor:
+      - platform: veml6040
+        id: {{ id }}
+        i2c_id: {{ bus.id }}
+        address: {{ params.address | default('0x10') }}
+      {%- if params.color_temperature_offset is defined %}
+        color_temperature_offset: {{ params.color_temperature_offset | tojson }}
+      {%- endif %}
+      {%- if params.glass_attenuation_factor is defined %}
+        glass_attenuation_factor: {{ params.glass_attenuation_factor | tojson }}
+      {%- endif %}
+      {%- if params.integration_time is defined %}
+        integration_time: {{ params.integration_time | tojson }}
+      {%- endif %}
+      {%- if params.update_interval is defined %}
+        update_interval: {{ params.update_interval | tojson }}
+      {%- endif %}
+        blue_channel:
+          id: {{ id }}_blue_channel
+          name: "{{ label }} Blue Channel"
+        color_temperature:
+          id: {{ id }}_color_temperature
+          name: "{{ label }} Color Temperature"
+        green_channel:
+          id: {{ id }}_green_channel
+          name: "{{ label }} Green Channel"
+        illuminance:
+          id: {{ id }}_illuminance
+          name: "{{ label }} Illuminance"
+        red_channel:
+          id: {{ id }}_red_channel
+          name: "{{ label }} Red Channel"
+        white_channel:
+          id: {{ id }}_white_channel
+          name: "{{ label }} White Channel"
+
+params_schema:
+  address:
+    type: string
+    default: '0x10'
+  color_temperature_offset:
+    type: string
+    description: 'ESPHome default: 0.5'
+  glass_attenuation_factor:
+    type: string
+    description: 'ESPHome default: 1.0'
+  integration_time:
+    type: string
+    enum:
+    - 40ms
+    - 80ms
+    - 160ms
+    - 320ms
+    - 640ms
+    - 1280ms
+    description: 'ESPHome default: 160ms'
+  update_interval:
+    type: string
+    description: 'ESPHome default: 60s'
+
+notes: Drafted from ESPHome's schema, which has no electrical data. Check the supply voltage, logic level
+  and pull-ups against the datasheet before wiring it.

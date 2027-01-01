@@ -1,0 +1,34 @@
+# Drafted by scripts/esphome_absorb.py from ESPHome 2026.12.3's schema.
+# https://esphome.io/components/sensor/ld2460
+id: ld2460
+name: LD2460 Sensor
+category: sensor
+use_cases:
+- target_count
+- sensor
+unverified:
+- electrical
+- kicad
+
+electrical:
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: TX, kind: uart_tx}
+  - {role: RX, kind: uart_rx}
+
+esphome:
+  required_components: [uart]
+  yaml_template: |
+    ld2460:
+      id: {{ id }}
+      uart_id: {{ bus.id }}
+    sensor:
+      - platform: ld2460
+        ld2460_id: {{ id }}
+        target_count:
+          id: {{ id }}_target_count
+          name: "{{ label }} Target Count"
+
+notes: Drafted from ESPHome's schema, which has no electrical data. Check the supply voltage, logic level
+  and pull-ups against the datasheet before wiring it.

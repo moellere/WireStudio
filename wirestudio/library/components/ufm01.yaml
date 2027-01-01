@@ -1,0 +1,59 @@
+# Drafted by scripts/esphome_absorb.py from ESPHome 2026.12.3's schema.
+# https://esphome.io/components/ufm01
+id: ufm01
+name: UFM-01 Flow Meter
+category: sensor
+use_cases:
+- water
+- volume_flow_rate
+- temperature
+- problem
+- sensor
+unverified:
+- electrical
+- kicad
+
+electrical:
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: TX, kind: uart_tx}
+  - {role: RX, kind: uart_rx}
+
+esphome:
+  required_components: [uart]
+  yaml_template: |
+    ufm01:
+      id: {{ id }}
+      uart_id: {{ bus.id }}
+    sensor:
+      - platform: ufm01
+        ufm01_id: {{ id }}
+        accumulated_flow:
+          id: {{ id }}_accumulated_flow
+          name: "{{ label }} Accumulated Flow"
+        flow:
+          id: {{ id }}_flow
+          name: "{{ label }} Flow"
+        temperature:
+          id: {{ id }}_temperature
+          name: "{{ label }} Temperature"
+    binary_sensor:
+      - platform: ufm01
+        ufm01_id: {{ id }}
+        empty_tube:
+          id: {{ id }}_empty_tube
+          name: "{{ label }} Empty Tube"
+        flow_direction_wrong:
+          id: {{ id }}_flow_direction_wrong
+          name: "{{ label }} Flow Direction Wrong"
+        flow_rate_out_of_range:
+          id: {{ id }}_flow_rate_out_of_range
+          name: "{{ label }} Flow Rate Out Of Range"
+        ufc_chip_error:
+          id: {{ id }}_ufc_chip_error
+          name: "{{ label }} Ufc Chip Error"
+
+notes: Drafted from ESPHome's schema, which has no electrical data. Check the supply voltage, logic level
+  and pull-ups against the datasheet before wiring it. Set its UART bus to baud rate 2400, parity EVEN;
+  ESPHome refuses any other.

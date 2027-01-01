@@ -23,6 +23,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`ims-1`**, the IMS-1 high-current H-bridge module: an hbridge fan with
   the duty capped at the datasheet's 98%, and the motor's supply voltage
   and current read through dividers. `winch-driver` is its example.
+- **45 components drafted from ESPHome 2026.12.3's schema**, marked
+  `unverified:` until their electrical and KiCad data is filled in:
+  `apc1`, `apds9930`, `bh1745`, `bq25186`, `bq25820`, `bq27220`,
+  `bq76972`, `cst3240`, `cst328`, `cst9220`, `d01`, `ds1603l`, `ds3231`,
+  `es9038q2m_katana`, `gy39`, `ht16k33_char`, `husb238`, `icm20689`,
+  `icnt86`, `ld2410s`, `ld2451`, `ld2460`, `ld6002b`, `ld6004`,
+  `lis3dh`, `lp5562`, `max17048`, `max31888`, `mt6701_spi`, `pcm1863`,
+  `qmi8658`, `rx8025t`, `rx8111`, `sfa40`, `sh1122_spi`, `spd2010`,
+  `st7123`, `stcc4`, `tas2780`, `tfluna`, `ufm01`, `veml6040`,
+  `vl53l1x`, `vl53l4cx`, `vl6180x`.
+- **ESPHome pin moved from 2026.6.5 to 2026.12.3**; every bundled example
+  validates on it.
 - **The library follows ESPHome.** A weekly `esphome-absorb` workflow runs
   every bundled example on the newest ESPHome release, moves the pin, and
   opens a pull request with a draft component for each part the library

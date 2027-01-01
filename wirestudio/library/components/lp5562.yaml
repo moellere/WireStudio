@@ -1,0 +1,59 @@
+# Drafted by scripts/esphome_absorb.py from ESPHome 2026.12.3's schema.
+# https://esphome.io/components/output/lp5562
+id: lp5562
+name: LP5562
+category: output
+use_cases:
+- output
+unverified:
+- electrical
+- kicad
+
+electrical:
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: SDA, kind: i2c_sda}
+  - {role: SCL, kind: i2c_scl}
+
+esphome:
+  required_components: [i2c]
+  yaml_template: |
+    lp5562:
+      id: {{ id }}
+      i2c_id: {{ bus.id }}
+      address: {{ params.address | default('0x30') }}
+    {%- if params.logarithmic_dimming is defined %}
+      logarithmic_dimming: {{ params.logarithmic_dimming | tojson }}
+    {%- endif %}
+    output:
+      - platform: lp5562
+        id: {{ id }}_output
+        lp5562_id: {{ id }}
+        channel: {{ params.channel | default('blue') | tojson }}
+      {%- if params.current is defined %}
+        current: {{ params.current | tojson }}
+      {%- endif %}
+
+params_schema:
+  address:
+    type: string
+    default: '0x30'
+  logarithmic_dimming:
+    type: boolean
+    description: 'ESPHome default: False'
+  channel:
+    type: string
+    enum:
+    - blue
+    - green
+    - red
+    - white
+    default: blue
+    description: ESPHome requires this; the default is only its first value.
+  current:
+    type: string
+    description: 'ESPHome default: 17.5mA'
+
+notes: Drafted from ESPHome's schema, which has no electrical data. Check the supply voltage, logic level
+  and pull-ups against the datasheet before wiring it.

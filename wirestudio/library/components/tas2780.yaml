@@ -1,0 +1,74 @@
+# Drafted by scripts/esphome_absorb.py from ESPHome 2026.12.3's schema.
+# https://esphome.io/components/audio_dac/tas2780
+id: tas2780
+name: TAS2780
+category: audio_dac
+use_cases:
+- audio_dac
+unverified:
+- electrical
+- kicad
+
+electrical:
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: SDA, kind: i2c_sda}
+  - {role: SCL, kind: i2c_scl}
+
+esphome:
+  required_components: [i2c]
+  yaml_template: |
+    audio_dac:
+      - platform: tas2780
+        id: {{ id }}
+        i2c_id: {{ bus.id }}
+        address: {{ params.address | default('0x38') }}
+      {%- if params.amp_level is defined %}
+        amp_level: {{ params.amp_level | tojson }}
+      {%- endif %}
+      {%- if params.channel is defined %}
+        channel: {{ params.channel | tojson }}
+      {%- endif %}
+      {%- if params.power_mode is defined %}
+        power_mode: {{ params.power_mode | tojson }}
+      {%- endif %}
+      {%- if params.update_interval is defined %}
+        update_interval: {{ params.update_interval | tojson }}
+      {%- endif %}
+      {%- if params.vol_range_max is defined %}
+        vol_range_max: {{ params.vol_range_max | tojson }}
+      {%- endif %}
+      {%- if params.vol_range_min is defined %}
+        vol_range_min: {{ params.vol_range_min | tojson }}
+      {%- endif %}
+
+params_schema:
+  address:
+    type: string
+    default: '0x38'
+  amp_level:
+    type: integer
+    description: 'ESPHome default: 8'
+  channel:
+    type: string
+    enum:
+    - mono
+    - left
+    - right
+    description: 'ESPHome default: mono'
+  power_mode:
+    type: integer
+    description: 'ESPHome default: 2'
+  update_interval:
+    type: string
+    description: 'ESPHome default: 5s'
+  vol_range_max:
+    type: string
+    description: 'ESPHome default: 1.0'
+  vol_range_min:
+    type: string
+    description: 'ESPHome default: 0.3'
+
+notes: Drafted from ESPHome's schema, which has no electrical data. Check the supply voltage, logic level
+  and pull-ups against the datasheet before wiring it.

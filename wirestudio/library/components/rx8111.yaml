@@ -1,0 +1,169 @@
+# Drafted by scripts/esphome_absorb.py from ESPHome 2026.12.3's schema.
+# https://esphome.io/components/binary_sensor/rx8111
+id: rx8111
+name: RX8111 Binary Sensor
+category: binary_sensor
+use_cases:
+- alarm_flag
+- battery
+- event_flag
+- evin
+- timer_flag
+- problem
+- binary_sensor
+unverified:
+- electrical
+- kicad
+
+electrical:
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: SDA, kind: i2c_sda}
+  - {role: SCL, kind: i2c_scl}
+
+esphome:
+  required_components: [i2c]
+  yaml_template: |
+    binary_sensor:
+      - platform: rx8111
+        alarm_flag:
+          id: {{ id }}_alarm_flag
+          name: "{{ label }} Alarm Flag"
+        battery_low:
+          id: {{ id }}_battery_low
+          name: "{{ label }} Battery Low"
+        event_flag:
+          id: {{ id }}_event_flag
+          name: "{{ label }} Event Flag"
+        evin:
+          id: {{ id }}_evin
+          name: "{{ label }} Evin"
+        timer_flag:
+          id: {{ id }}_timer_flag
+          name: "{{ label }} Timer Flag"
+        vlf:
+          id: {{ id }}_vlf
+          name: "{{ label }} Vlf"
+        xst:
+          id: {{ id }}_xst
+          name: "{{ label }} Xst"
+    time:
+      - platform: rx8111
+        id: {{ id }}_time
+        i2c_id: {{ bus.id }}
+        address: {{ params.address | default('0x32') }}
+      {%- if params.alarm_day is defined %}
+        alarm_day: {{ params.alarm_day | tojson }}
+      {%- endif %}
+      {%- if params.alarm_enabled is defined %}
+        alarm_enabled: {{ params.alarm_enabled | tojson }}
+      {%- endif %}
+      {%- if params.alarm_hour is defined %}
+        alarm_hour: {{ params.alarm_hour | tojson }}
+      {%- endif %}
+      {%- if params.alarm_minute is defined %}
+        alarm_minute: {{ params.alarm_minute | tojson }}
+      {%- endif %}
+      {%- if params.alarm_second is defined %}
+        alarm_second: {{ params.alarm_second | tojson }}
+      {%- endif %}
+      {%- if params.alarm_weekday is defined %}
+        alarm_weekday: {{ params.alarm_weekday | tojson }}
+      {%- endif %}
+      {%- if params.battery_backup is defined %}
+        battery_backup: {{ params.battery_backup | tojson }}
+      {%- endif %}
+      {%- if params.battery_charging is defined %}
+        battery_charging: {{ params.battery_charging | tojson }}
+      {%- endif %}
+      {%- if params.event_enabled is defined %}
+        event_enabled: {{ params.event_enabled | tojson }}
+      {%- endif %}
+      {%- if params.event_level is defined %}
+        event_level: {{ params.event_level | tojson }}
+      {%- endif %}
+      {%- if params.event_poll_interval is defined %}
+        event_poll_interval: {{ params.event_poll_interval | tojson }}
+      {%- endif %}
+      {%- if params.evin_filter is defined %}
+        evin_filter: {{ params.evin_filter | tojson }}
+      {%- endif %}
+      {%- if params.evin_pull is defined %}
+        evin_pull: {{ params.evin_pull | tojson }}
+      {%- endif %}
+      {%- if params.fout_frequency is defined %}
+        fout_frequency: {{ params.fout_frequency | tojson }}
+      {%- endif %}
+      {%- if params.timer_clock is defined %}
+        timer_clock: {{ params.timer_clock | tojson }}
+      {%- endif %}
+      {%- if params.timer_count is defined %}
+        timer_count: {{ params.timer_count | tojson }}
+      {%- endif %}
+      {%- if params.timer_enabled is defined %}
+        timer_enabled: {{ params.timer_enabled | tojson }}
+      {%- endif %}
+
+params_schema:
+  address:
+    type: string
+    default: '0x32'
+  alarm_day:
+    type: integer
+  alarm_enabled:
+    type: boolean
+  alarm_hour:
+    type: integer
+  alarm_minute:
+    type: integer
+  alarm_second:
+    type: integer
+  alarm_weekday:
+    type: integer
+  battery_backup:
+    type: boolean
+  battery_charging:
+    type: boolean
+  event_enabled:
+    type: boolean
+  event_level:
+    type: string
+    enum:
+    - low
+    - high
+  event_poll_interval:
+    type: string
+    description: 'ESPHome default: 1s'
+  evin_filter:
+    type: integer
+  evin_pull:
+    type: string
+    enum:
+    - none
+    - pullup_500k
+    - pullup_1m
+    - pullup_10m
+    - pulldown_500k
+  fout_frequency:
+    type: string
+    enum:
+    - 32768hz
+    - 1024hz
+    - 1hz
+    - 'off'
+  timer_clock:
+    type: string
+    enum:
+    - 4096hz
+    - 64hz
+    - 1hz
+    - 1_60hz
+    description: 'ESPHome default: 1hz'
+  timer_count:
+    type: integer
+  timer_enabled:
+    type: boolean
+
+notes: Drafted from ESPHome's schema, which has no electrical data. Check the supply voltage, logic level
+  and pull-ups against the datasheet before wiring it.

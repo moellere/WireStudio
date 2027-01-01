@@ -1,0 +1,81 @@
+# Drafted by scripts/esphome_absorb.py from ESPHome 2026.12.3's schema.
+# https://esphome.io/components/sensor/apds9930
+id: apds9930
+name: APDS9930 Sensor
+category: sensor
+use_cases:
+- illuminance
+- proximity
+- sensor
+unverified:
+- electrical
+- kicad
+
+electrical:
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: SDA, kind: i2c_sda}
+  - {role: SCL, kind: i2c_scl}
+
+esphome:
+  required_components: [i2c]
+  yaml_template: |
+    sensor:
+      - platform: apds9930
+        id: {{ id }}
+        i2c_id: {{ bus.id }}
+        address: {{ params.address | default('0x39') }}
+      {%- if params.ambient_light_gain is defined %}
+        ambient_light_gain: {{ params.ambient_light_gain | tojson }}
+      {%- endif %}
+      {%- if params.led_drive is defined %}
+        led_drive: {{ params.led_drive | tojson }}
+      {%- endif %}
+      {%- if params.proximity_gain is defined %}
+        proximity_gain: {{ params.proximity_gain | tojson }}
+      {%- endif %}
+      {%- if params.update_interval is defined %}
+        update_interval: {{ params.update_interval | tojson }}
+      {%- endif %}
+        illuminance:
+          id: {{ id }}_illuminance
+          name: "{{ label }} Illuminance"
+        proximity:
+          id: {{ id }}_proximity
+          name: "{{ label }} Proximity"
+
+params_schema:
+  address:
+    type: string
+    default: '0x39'
+  ambient_light_gain:
+    type: string
+    enum:
+    - 1x
+    - 8x
+    - 16x
+    - 120x
+    description: 'ESPHome default: 1x'
+  led_drive:
+    type: string
+    enum:
+    - 100ma
+    - 50ma
+    - 25ma
+    - 12.5ma
+    description: 'ESPHome default: 100ma'
+  proximity_gain:
+    type: string
+    enum:
+    - 1x
+    - 2x
+    - 4x
+    - 8x
+    description: 'ESPHome default: 8x'
+  update_interval:
+    type: string
+    description: 'ESPHome default: 60s'
+
+notes: Drafted from ESPHome's schema, which has no electrical data. Check the supply voltage, logic level
+  and pull-ups against the datasheet before wiring it.

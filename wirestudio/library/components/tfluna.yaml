@@ -1,0 +1,58 @@
+# Drafted by scripts/esphome_absorb.py from ESPHome 2026.12.3's schema.
+# https://esphome.io/components/sensor/tfluna
+id: tfluna
+name: TF-Luna LiDAR Distance Sensor
+category: sensor
+use_cases:
+- distance
+- signal_strength
+- temperature
+- duration
+- sensor
+unverified:
+- electrical
+- kicad
+
+electrical:
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: SDA, kind: i2c_sda}
+  - {role: SCL, kind: i2c_scl}
+
+esphome:
+  required_components: [i2c]
+  yaml_template: |
+    tfluna:
+      id: {{ id }}
+      i2c_id: {{ bus.id }}
+      address: {{ params.address | default('0x10') }}
+    {%- if params.update_interval is defined %}
+      update_interval: {{ params.update_interval | tojson }}
+    {%- endif %}
+    sensor:
+      - platform: tfluna
+        tfluna_id: {{ id }}
+        distance:
+          id: {{ id }}_distance
+          name: "{{ label }} Distance"
+        signal_strength:
+          id: {{ id }}_signal_strength
+          name: "{{ label }} Signal Strength"
+        temperature:
+          id: {{ id }}_temperature
+          name: "{{ label }} Temperature"
+        timestamp:
+          id: {{ id }}_timestamp
+          name: "{{ label }} Timestamp"
+
+params_schema:
+  address:
+    type: string
+    default: '0x10'
+  update_interval:
+    type: string
+    description: 'ESPHome default: 1s'
+
+notes: Drafted from ESPHome's schema, which has no electrical data. Check the supply voltage, logic level
+  and pull-ups against the datasheet before wiring it.

@@ -1,0 +1,50 @@
+# Drafted by scripts/esphome_absorb.py from ESPHome 2026.12.3's schema.
+# https://esphome.io/components/sensor/mt6701
+id: mt6701_spi
+name: MT6701 14-Bit Magnetic Angle Sensor (SPI)
+category: binary_sensor
+use_cases:
+- push_button
+- problem
+- binary_sensor
+unverified:
+- electrical
+- kicad
+
+electrical:
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: CLK, kind: spi_clk}
+  - {role: MOSI, kind: spi_mosi}
+  - {role: MISO, kind: spi_miso}
+  - {role: CS, kind: spi_cs}
+
+esphome:
+  required_components: [spi]
+  yaml_template: |
+    mt6701_spi:
+      id: {{ id }}
+      spi_id: {{ bus.id }}
+      cs_pin: {{ pins.CS | tojson }}
+    binary_sensor:
+      - platform: mt6701_spi
+        id: {{ id }}_binary_sensor
+        mt6701_spi_id: {{ id }}
+      {%- if params.update_interval is defined %}
+        update_interval: {{ params.update_interval | tojson }}
+      {%- endif %}
+        push_button:
+          id: {{ id }}_push_button
+          name: "{{ label }} Push Button"
+        track_loss:
+          id: {{ id }}_track_loss
+          name: "{{ label }} Track Loss"
+
+params_schema:
+  update_interval:
+    type: string
+    description: 'ESPHome default: 50ms'
+
+notes: Drafted from ESPHome's schema, which has no electrical data. Check the supply voltage, logic level
+  and pull-ups against the datasheet before wiring it.
