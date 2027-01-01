@@ -1,0 +1,56 @@
+esphome:
+  name: dual-motor
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+  flash_size: 4MB
+logger: {}
+api:
+  encryption:
+    key: !secret api_key
+ota:
+- platform: esphome
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+output:
+- platform: ledc
+  pin: GPIO26
+  id: left_in1
+  frequency: 1000 Hz
+- platform: ledc
+  pin: GPIO27
+  id: left_in2
+  frequency: 1000 Hz
+- platform: ledc
+  pin: GPIO25
+  id: left_en
+  frequency: 1000 Hz
+- platform: ledc
+  pin: GPIO33
+  id: right_in1
+  frequency: 1000 Hz
+- platform: ledc
+  pin: GPIO14
+  id: right_in2
+  frequency: 1000 Hz
+- platform: ledc
+  pin: GPIO32
+  id: right_en
+  frequency: 1000 Hz
+fan:
+- platform: hbridge
+  pin_a: left_in1
+  pin_b: left_in2
+  name: Left motor
+  id: left
+  enable_pin: left_en
+  decay_mode: fast
+- platform: hbridge
+  pin_a: right_in1
+  pin_b: right_in2
+  name: Right motor
+  id: right
+  enable_pin: right_en
+  decay_mode: fast

@@ -54,8 +54,10 @@ micropython:
 tasmota:
   # actuator
   hbridge: "deferred: needs a two-relay or two-PWM template rule; Tasmota has no H-bridge function"
+  drv8871: "deferred: needs the same template rule as hbridge"
   hbridge_mosfet: "deferred: needs the same template rule as hbridge"
   ims-1: "deferred: needs the same template rule as hbridge"
+  l298n: "deferred: needs the same template rule as hbridge"
   uln2003: "no driver upstream: Tasmota drives steppers through the A4988 driver only"
   # binary_sensor
   ld2420: "no driver upstream: Tasmota has an LD2410 driver, not an LD2420 one"
@@ -90,12 +92,16 @@ tasmota:
   tuya_sensor: "no meaning on this framework: TuyaMCU datapoints are mapped by the TuyaMCU console command at runtime, which a template cannot carry"
   # switch
   tuya_switch: "no meaning on this framework: TuyaMCU datapoints are mapped by the TuyaMCU console command at runtime, which a template cannot carry"
+  # output
+  rf_transmitter: "deferred: RFsend needs a build with USE_RC_SWITCH, which the stock image leaves out"
 
 wled:
   # actuator
   hbridge: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
+  drv8871: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
   hbridge_mosfet: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
   ims-1: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
+  l298n: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
   servo: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
   uln2003: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
   # audio
@@ -141,6 +147,7 @@ wled:
   led_indicator: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
   # output
   remote_transmitter: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
+  rf_transmitter: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
   # power
   axp192: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
   usb_c_power_in: "no meaning on this framework: passive hardware, no code on any framework"
@@ -189,8 +196,10 @@ wled:
 lorawan:
   # actuator
   hbridge: "no meaning on this framework: the uplink carries sensor readings"
+  drv8871: "no meaning on this framework: the uplink carries sensor readings"
   hbridge_mosfet: "no meaning on this framework: the uplink carries sensor readings"
   ims-1: "no meaning on this framework: the uplink carries sensor readings"
+  l298n: "no meaning on this framework: the uplink carries sensor readings"
   servo: "no meaning on this framework: the uplink carries sensor readings"
   uln2003: "no meaning on this framework: the uplink carries sensor readings"
   # audio
@@ -238,6 +247,7 @@ lorawan:
   ws2812b: "no meaning on this framework: the uplink carries sensor readings"
   # output
   remote_transmitter: "no meaning on this framework: the uplink carries sensor readings"
+  rf_transmitter: "no meaning on this framework: the uplink carries sensor readings"
   # power
   usb_c_power_in: "no meaning on this framework: passive hardware, no code on any framework"
   # radio

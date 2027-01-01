@@ -17,8 +17,9 @@ esphome:
   required_components: []
   yaml_template: |
     remote_transmitter:
-      pin: {{ pins.IR | tojson }}
-      carrier_duty_percent: {{ params.carrier_duty_percent | default('50%') }}
+      - id: {{ id }}
+        pin: {{ pins.IR | tojson }}
+        carrier_duty_percent: {{ params.carrier_duty_percent | default('50%') }}
 
 circuitpython:
   imports: ["import adafruit_irremote", "import pulseio"]

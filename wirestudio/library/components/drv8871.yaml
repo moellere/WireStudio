@@ -1,0 +1,131 @@
+id: drv8871
+name: DRV8871 DC motor driver (6.5-45 V, 3.6 A peak)
+category: actuator
+use_cases: [motor, dc_motor, actuator, linear_actuator, reversible_load]
+aliases: ["drv8871 breakout", "motor driver 45v"]
+
+electrical:
+  vcc_min: 6.5
+  vcc_max: 45.0
+  # The driver's own supply current; the motor's comes on top.
+  current_ma_typical: 3
+  current_ma_peak: 10
+  pins:
+  - {role: IN1, kind: digital_out, voltage: 3.3}
+  - {role: IN2, kind: digital_out, voltage: 3.3}
+  - {role: VM, kind: power}
+  - {role: GND, kind: ground}
+  passives:
+  - {kind: capacitor, value: "100nF", between: [VM, GND], purpose: decoupling}
+  - {kind: capacitor, value: "470uF", between: [VM, GND], purpose: "bulk decoupling for motor start and reversal; rate it above VM"}
+
+esphome:
+  required_components: []
+  yaml_template: |
+    {%- set pwm = params.pwm | default(false) or params.expose | default('none') == 'fan' %}
+    {%- if params.expose | default('none') == 'switches' %}
+    switch:
+      - platform: gpio
+        pin: {{ pins.IN1 | tojson }}
+        name: "{{ label }} forward"
+        id: {{ id }}_in1
+        restore_mode: ALWAYS_OFF
+        interlock: [{{ id }}_in2]
+        interlock_wait_time: {{ params.interlock_wait_time | default('100ms') }}
+      - platform: gpio
+        pin: {{ pins.IN2 | tojson }}
+        name: "{{ label }} reverse"
+        id: {{ id }}_in2
+        restore_mode: ALWAYS_OFF
+        interlock: [{{ id }}_in1]
+        interlock_wait_time: {{ params.interlock_wait_time | default('100ms') }}
+    {%- else %}
+    output:
+    {%- for n in ['IN1', 'IN2'] %}
+      - platform: {{ ('ledc' if board and board.chip_variant.startswith('esp32') else 'esp8266_pwm') if pwm else 'gpio' }}
+        pin: {{ pins[n] | tojson }}
+        id: {{ id }}_{{ n | lower }}
+    {%- if pwm %}
+        frequency: {{ params.frequency | default('1000 Hz') }}
+    {%- endif %}
+    {%- endfor %}
+    {%- endif %}
+    {%- if params.expose | default('none') == 'fan' %}
+    fan:
+      - platform: hbridge
+        pin_a: {{ id }}_in1
+        pin_b: {{ id }}_in2
+        name: "{{ label }}"
+        id: {{ id }}
+        decay_mode: {{ params.decay_mode | default('slow') }}
+    {%- endif %}
+
+circuitpython:
+  imports: ["import pwmio", "from adafruit_motor import motor"]
+  deps: [adafruit_motor]
+  setup: |
+    {%- set f = (params.frequency | default('1000 Hz')) | string | lower | replace(' ', '') %}
+    {%- set hz = ((f[:-3] | float) * 1000) if f.endswith('khz') else (f | replace('hz', '') | float) %}
+    {{ id }} = motor.DCMotor(
+        pwmio.PWMOut(P({{ pins.IN1 }}), frequency={{ hz | int }}),
+        pwmio.PWMOut(P({{ pins.IN2 }}), frequency={{ hz | int }}),
+    )
+    {{ id }}.decay_mode = motor.{{ 'FAST_DECAY' if (params.decay_mode | default('slow')) == 'fast' else 'SLOW_DECAY' }}
+    {{ id }}.throttle = 0
+
+# DRV8833-style truth table: fast decay drives one input with the duty and
+# holds the other low; slow decay holds the driving input high and gives
+# the other the inverted duty. Throttle 0 is coast (fast) or brake (slow).
+micropython:
+  imports: ["from machine import PWM"]
+  setup: |
+    {%- set f = (params.frequency | default('1000 Hz')) | string | lower | replace(' ', '') %}
+    {%- set hz = ((f[:-3] | float) * 1000) if f.endswith('khz') else (f | replace('hz', '') | float) %}
+    {{ id }}_in1 = PWM(Pin({{ pins.IN1 }}), freq={{ hz | int }})
+    {{ id }}_in2 = PWM(Pin({{ pins.IN2 }}), freq={{ hz | int }})
+    def {{ id }}_throttle(speed):
+        duty = int(min(abs(speed), 1.0) * 65535)
+        drive, idle = ({{ id }}_in1, {{ id }}_in2) if speed >= 0 else ({{ id }}_in2, {{ id }}_in1)
+    {%- if (params.decay_mode | default('slow')) == 'fast' %}
+        drive.duty_u16(duty)
+        idle.duty_u16(0)
+    {%- else %}
+        drive.duty_u16(65535)
+        idle.duty_u16(65535 - duty)
+    {%- endif %}
+    {{ id }}_throttle(0)
+
+params_schema:
+  expose:
+    type: string
+    enum: [none, switches, fan]
+    default: none
+  pwm:
+    type: boolean
+    default: false
+  frequency:
+    type: string
+    default: "1000 Hz"
+  decay_mode:
+    type: string
+    enum: [slow, fast]
+    default: slow
+  interlock_wait_time:
+    type: string
+    default: "100ms"
+
+notes: |
+  One brushed motor from 6.5 to 45 V, driven by the same two inputs as the
+  hbridge entry: expose none, switches or fan. Inputs read 1.5 V as high,
+  so a 3.3 V pin drives them, and have pull-downs inside. PWM up to 200 kHz.
+
+  The ILIM resistor sets the current limit, 64 / R(kohm) amps: 30k gives
+  2.1 A, and 15k is the smallest allowed. 3.6 A is the peak; what it
+  carries continuously depends on the board's copper.
+
+  VM is the motor supply. Never join it to the board's 5 V or 3.3 V rail.
+kicad:
+  symbol_lib: Connector_Generic
+  symbol: Conn_01x04
+  footprint: Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical
+  value: DRV8871

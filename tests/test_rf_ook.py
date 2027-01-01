@@ -68,7 +68,7 @@ def test_remote_receiver_takes_rf_timing_and_rc_switch(lora32, library):
         {"component_id": "rf_rx", "pin_role": "GND", "target": {"kind": "rail", "rail": "GND"}},
         {"component_id": "rf_rx", "pin_role": "OUT", "target": {"kind": "gpio", "pin": "GPIO32"}},
     ]
-    rx = _render(lora32, library)["remote_receiver"]
+    [rx] = _render(lora32, library)["remote_receiver"]
     assert rx["pin"]["inverted"] is False
     assert (rx["tolerance"], rx["filter"], rx["idle"], rx["buffer_size"]) == ("25%", "250us", "4ms", "2kb")
     assert rx["on_rc_switch"]["code"] == "100010000000000010111110"

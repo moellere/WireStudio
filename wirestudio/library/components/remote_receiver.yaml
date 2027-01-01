@@ -21,23 +21,23 @@ esphome:
   required_components: []
   yaml_template: |
     remote_receiver:
-      id: {{ id }}
-      pin:
-        number: {{ pins.OUT | tojson }}
-        inverted: {{ params.inverted | default(true) | tojson }}
-        mode:
-          input: true
-      dump: {{ params.dump | default('all') }}
+      - id: {{ id }}
+        pin:
+          number: {{ pins.OUT | tojson }}
+          inverted: {{ params.inverted | default(true) | tojson }}
+          mode:
+            input: true
+        dump: {{ params.dump | default('all') }}
     {%- for key in ['tolerance', 'filter', 'idle', 'buffer_size', 'rmt_symbols'] %}
     {%- if params[key] is defined %}
-      {{ key }}: {{ params[key] }}
+        {{ key }}: {{ params[key] }}
     {%- endif %}
     {%- endfor %}
     {%- if params.on_nec is defined %}
-      on_nec: {{ params.on_nec | tojson }}
+        on_nec: {{ params.on_nec | tojson }}
     {%- endif %}
     {%- if params.on_rc_switch is defined %}
-      on_rc_switch: {{ params.on_rc_switch | tojson }}
+        on_rc_switch: {{ params.on_rc_switch | tojson }}
     {%- endif %}
 
 tasmota:

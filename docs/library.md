@@ -125,7 +125,7 @@ _RFID / radios:_
 - `rf_bridge` — Sonoff RF Bridge 433MHz EFM8 module (UART, singleton)
 
 _Displays:_
-- `ssd1306` — 128×64 OLED (I2C)
+- `ssd1306` — SSD1306 / SH1106 OLED, 128×64 down to the 0.66" 64×48 (I2C)
 - `st7789` — Sitronix ST7789V color TFT (SPI write-only)
 - `ili9xxx` — ILI9341 / ILI9486 / ILI9488 SPI TFT
 - `lcd_pcf8574` — HD44780 16x2 / 20x4 LCD via PCF8574 I2C backpack
@@ -160,7 +160,9 @@ _Actuators / power:_
 - `uln2003` — ULN2003 stepper driver for the 28BYJ-48 geared stepper
 - `pwm_fan` — 12V 4-wire PWM fan with tachometer feedback
 - `servo` — hobby servo (SG90 / MG90S class, 50Hz PWM)
-- `hbridge` — two-input H-bridge DC motor driver (DRV8833 / TB6612 / L298N / relay pair); bare outputs, interlocked switches, or an hbridge fan
+- `hbridge` — two-input H-bridge DC motor driver (DRV8833 / TB6612 / relay pair); bare outputs, interlocked switches, or an hbridge fan
+- `drv8871` — DRV8871 motor driver, 6.5-45 V and 3.6 A peak; the `hbridge` interface
+- `l298n` — one channel of an L298N board, up to 46 V and 2 A, with its enable pin as the PWM input when wired
 - `hbridge_mosfet` — the same interface as a discrete IRF4905 / IRFZ44N bridge; its `subcircuit` expands into 15 parts in the schematic, PCB and BOM
 - `ims-1` — IMS-1 high-current H-bridge module (20-50 A, RPWM / LPWM / EN) as an hbridge fan capped at 98% duty, with motor current and supply voltage read through dividers
 - `usb_c_power_in` — USB-C receptacle feeding the 5 V rail, with the two 5.1k CC pull-downs a C-to-C source needs and a bulk cap; power only, no ESPHome config (`r_cc` / `c_bulk` set the values)
@@ -185,6 +187,7 @@ _Light / audio / camera:_
 - `i2s_microphone` — I2S / PDM microphone (SPM1423 on the M5Stack Atom Echo / AtomU, or a standard I2S mic)
 - `rtttl` — piezo buzzer + RTTTL melody player (PWM output)
 - `remote_transmitter` — IR transmitter / blaster on a single GPIO (the onboard IR LED on the M5Stack Atom family)
+- `rf_transmitter` — 433 / 315 MHz OOK transmitter (STX882, FS1000A), with a Home Assistant button per RC-switch code
 - `remote_receiver` — IR demodulator, or a 433 MHz OOK data line, on a single GPIO
 - `esp32_camera` — ESP32 OV2640 / OV7670 / OV5640 camera
 

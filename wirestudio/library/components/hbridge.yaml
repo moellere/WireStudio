@@ -2,7 +2,7 @@ id: hbridge
 name: H-bridge DC motor driver (2 GPIO inputs)
 category: actuator
 use_cases: [motor, dc_motor, actuator, linear_actuator, reversible_load]
-aliases: [h-bridge, drv8833, tb6612, l298n, l9110, mx1508, motor_driver]
+aliases: [h-bridge, drv8833, tb6612, l9110, mx1508, motor_driver]
 
 electrical:
   vcc_min: 2.7
@@ -117,13 +117,12 @@ params_schema:
     type: string
     default: "100ms"
 
-notes: "Covers one channel of a DRV8833 / TB6612 / L298N / L9110 / MX1508 board, a pair of SPDT relays,
+notes: "Covers one channel of a DRV8833 / TB6612 / L9110 / MX1508 board, a pair of SPDT relays,
   or a discrete bridge (see hbridge_mosfet). expose=none emits two outputs <id>_in1 / <id>_in2 for a
   lambda or automation to drive (a position loop, say); switches emits two interlocked forward/reverse
   switches; fan emits ESPHome's hbridge fan on PWM outputs for speed and direction. For an active-low
   relay board set inverted on both connections. Never energise one input straight after the other on a
-  bridge without its own dead time: go through both-off first. The L298N drops about 2 V, which matters
-  on a 5 V load."
+  bridge without its own dead time: go through both-off first. Above 12 V use the drv8871 or l298n entry."
 kicad:
   symbol_lib: Connector_Generic
   symbol: Conn_01x04

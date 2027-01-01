@@ -9,7 +9,7 @@
 |    TX    -> radar_uart (GPIO16)                                                                           |
 |    RX    -> radar_uart (GPIO17)                                                                           |
 |                                                                                                           |
-|  ir  [IR receiver (TSOP38238/VS1838B, 38kHz demodulated)]  -- IR Receiver                                 |
+|  ir  [Remote receiver (IR demodulator, or a 433 MHz OOK data line)]  -- IR Receiver                       |
 |    VCC   -> rail 3V3                                                                                      |
 |    GND   -> rail GND                                                                                      |
 |    OUT   -> GPIO25                                                                                        |
@@ -17,7 +17,7 @@
 |  BOM:                                                                                                     |
 |    - ESP32-DevKitC-V4                                                                                     |
 |    - Hi-Link LD2410 24GHz mmWave presence sensor (UART)  (presence)                                       |
-|    - IR receiver (TSOP38238/VS1838B, 38kHz demodulated)  (ir)                                             |
+|    - Remote receiver (IR demodulator, or a 433 MHz OOK data line)  (ir)                                   |
 |                                                                                                           |
 |  Power: ~80mA typical, ~121mA peak (budget 500mA)  OK                                                     |
 |                                                                                                           |

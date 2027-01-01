@@ -2,7 +2,7 @@ id: ssd1306
 name: SSD1306 / SH1106 OLED display (I2C)
 category: display
 use_cases: [oled, display, status]
-aliases: [sh1106, sh1107, ssd1309, oled_1in3]
+aliases: [sh1106, sh1107, ssd1309, oled_1in3, oled_0in66, "d1 mini oled shield"]
 
 electrical:
   vcc_min: 3.0
@@ -110,6 +110,9 @@ params_schema:
     enum:
     - "SSD1306 128x64"
     - "SSD1306 128x32"
+    - "SSD1306 64x48"
+    - "SSD1306 64x32"
+    - "SSD1306 72x40"
     - "SH1106 128x64"
     - "SH1106 128x32"
     - "SSD1309 128x64"
@@ -117,7 +120,7 @@ params_schema:
 
 notes: "The same `ssd1306_i2c` platform drives the SSD1306 and SH1106 controllers -- pick via `model`.
   The cheap 0.96\" I2C OLED is SSD1306 128x64; the 1.3\" white OLED (including the EC11-encoder combo
-  modules) is SH1106 128x64. Many breakouts ship with 10kohm pull-ups already; verify before adding more."
+  modules) is SH1106 128x64; the 0.66\" D1 mini OLED shield is SSD1306 64x48. Many breakouts ship with 10kohm pull-ups already; verify before adding more."
 # KiCad symbol mapping (0.9 schematic export). Module symbol for the
 # common 0.96" I2C breakout.
 kicad:
@@ -131,10 +134,11 @@ circuitpython:
   deps: [adafruit_displayio_ssd1306, adafruit_displayio_sh1106, adafruit_display_text]
   setup: |
     {%- set model = params.model | default('SSD1306 128x64') %}
+    {%- set width, height = (params.model | default('SSD1306 128x64')).split(' ')[1].split('x') %}
     {%- set driver = 'adafruit_displayio_sh1106' if model.startswith('SH1106') else 'adafruit_displayio_ssd1306' %}
     import {{ driver }}
     {{ id }}_bus = i2cdisplaybus.I2CDisplayBus({{ bus_var }}, device_address={{ params.address | default('0x3C') }}{% if pins.RESET is defined %}, reset=P({{ pins.RESET }}){% endif %})
-    {{ id }} = {{ driver }}.{{ 'SH1106' if model.startswith('SH1106') else 'SSD1306' }}({{ id }}_bus, width=128, height={{ 32 if '128x32' in model else 64 }})
+    {{ id }} = {{ driver }}.{{ 'SH1106' if model.startswith('SH1106') else 'SSD1306' }}({{ id }}_bus, width={{ width }}, height={{ height }})
     {{ id }}.root_group = displayio.Group()
     {{ id }}.root_group.append(display_label.Label(terminalio.FONT, text="{{ label }}", x=0, y=4))
 
@@ -142,7 +146,8 @@ micropython:
   imports: ["import ssd1306"]
   deps: [ssd1306]
   setup: |
-    {{ id }} = ssd1306.SSD1306_I2C(128, {{ 32 if '128x32' in (params.model | default('SSD1306 128x64')) else 64 }}, {{ bus_var }}, addr={{ params.address | default('0x3C') }})
+    {%- set width, height = (params.model | default('SSD1306 128x64')).split(' ')[1].split('x') %}
+    {{ id }} = ssd1306.SSD1306_I2C({{ width }}, {{ height }}, {{ bus_var }}, addr={{ params.address | default('0x3C') }})
     {{ id }}.text("{{ label }}", 0, 0)
     {{ id }}.show()
 

@@ -1,0 +1,167 @@
+{
+  "schema_version": "1.0",
+  "id": "gate-opener",
+  "name": "Gate opener with a 433 MHz lamp",
+  "description": "D1 Mini driving a 24 V gate motor through a DRV8871, switching a 433 MHz lamp socket, with the 0.66\" OLED shield for status. The motor runs from its own 24 V supply; only its ground joins the board.",
+  "board": {
+    "library_id": "wemos-d1-mini",
+    "mcu": "esp8266",
+    "framework": "arduino"
+  },
+  "power": {
+    "supply": "usb-5v",
+    "rail_voltage_v": 5.0,
+    "regulator": "onboard-ams1117",
+    "budget_ma": 500
+  },
+  "requirements": [
+    {
+      "id": "r1",
+      "kind": "capability",
+      "text": "open and close a 24 V gate and switch a 433 MHz lamp"
+    }
+  ],
+  "components": [
+    {
+      "id": "gate",
+      "library_id": "drv8871",
+      "label": "Gate",
+      "params": {
+        "expose": "fan"
+      }
+    },
+    {
+      "id": "rf_tx",
+      "library_id": "rf_transmitter",
+      "label": "433 MHz",
+      "params": {
+        "codes": [
+          {
+            "name": "Gate lamp on",
+            "code": "010100010101010100110011"
+          },
+          {
+            "name": "Gate lamp off",
+            "code": "010100010101010100111100"
+          }
+        ]
+      }
+    },
+    {
+      "id": "status",
+      "library_id": "ssd1306",
+      "label": "Status",
+      "params": {
+        "model": "SSD1306 64x48"
+      }
+    }
+  ],
+  "buses": [
+    {
+      "id": "i2c0",
+      "type": "i2c",
+      "sda": "D2",
+      "scl": "D1"
+    }
+  ],
+  "connections": [
+    {
+      "component_id": "gate",
+      "pin_role": "IN1",
+      "target": {
+        "kind": "gpio",
+        "pin": "D5"
+      }
+    },
+    {
+      "component_id": "gate",
+      "pin_role": "IN2",
+      "target": {
+        "kind": "gpio",
+        "pin": "D6"
+      }
+    },
+    {
+      "component_id": "gate",
+      "pin_role": "GND",
+      "target": {
+        "kind": "rail",
+        "rail": "GND"
+      }
+    },
+    {
+      "component_id": "rf_tx",
+      "pin_role": "DATA",
+      "target": {
+        "kind": "gpio",
+        "pin": "D7"
+      }
+    },
+    {
+      "component_id": "rf_tx",
+      "pin_role": "VCC",
+      "target": {
+        "kind": "rail",
+        "rail": "5V"
+      }
+    },
+    {
+      "component_id": "rf_tx",
+      "pin_role": "GND",
+      "target": {
+        "kind": "rail",
+        "rail": "GND"
+      }
+    },
+    {
+      "component_id": "status",
+      "pin_role": "SDA",
+      "target": {
+        "kind": "bus",
+        "bus_id": "i2c0"
+      }
+    },
+    {
+      "component_id": "status",
+      "pin_role": "SCL",
+      "target": {
+        "kind": "bus",
+        "bus_id": "i2c0"
+      }
+    },
+    {
+      "component_id": "status",
+      "pin_role": "VCC",
+      "target": {
+        "kind": "rail",
+        "rail": "3V3"
+      }
+    },
+    {
+      "component_id": "status",
+      "pin_role": "GND",
+      "target": {
+        "kind": "rail",
+        "rail": "GND"
+      }
+    }
+  ],
+  "passives": [],
+  "warnings": [],
+  "esphome_extras": {
+    "logger": {}
+  },
+  "fleet": {
+    "device_name": "gate-opener",
+    "tags": [
+      "motor",
+      "rf433",
+      "oled"
+    ],
+    "secrets_ref": {
+      "wifi_ssid": "!secret wifi_ssid",
+      "wifi_password": "!secret wifi_password",
+      "api_key": "!secret api_key"
+    }
+  }
+}
