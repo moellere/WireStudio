@@ -1,0 +1,173 @@
+id: arduino-mega
+name: Arduino Mega 2560 R3
+mcu: avr
+chip_variant: atmega2560
+framework: arduino
+platformio_board: megaatmega2560
+hardware_only: true
+logic_voltage: 5.0
+
+rails:
+  - {name: "5V",  voltage: 5.0, source: usb}
+  - {name: "3V3", voltage: 3.3, source: onboard_regulator, note: "it supplies 50 mA at most"}
+  - {name: "GND", voltage: 0.0}
+
+default_buses:
+  i2c: {sda: D20, scl: D21}
+  spi: {clk: D52, mosi: D51, miso: D50}
+  uart: {tx: D18, rx: D19, baud_rate: 9600}
+
+gpio_capabilities:
+  D0: [gpio, no_pwm, serial_rx, uart_rx]
+  D1: [gpio, no_pwm, serial_tx, uart_tx]
+  D2: [gpio, pwm]
+  D3: [gpio, pwm]
+  D4: [gpio, pwm]
+  D5: [gpio, pwm]
+  D6: [gpio, pwm]
+  D7: [gpio, pwm]
+  D8: [gpio, pwm]
+  D9: [gpio, pwm]
+  D10: [gpio, pwm]
+  D11: [gpio, pwm]
+  D12: [gpio, pwm]
+  D13: [gpio, pwm, builtin_led]
+  D14: [gpio, no_pwm, uart_tx]
+  D15: [gpio, no_pwm, uart_rx]
+  D16: [gpio, no_pwm, uart_tx]
+  D17: [gpio, no_pwm, uart_rx]
+  D18: [gpio, no_pwm, uart_tx]
+  D19: [gpio, no_pwm, uart_rx]
+  D20: [gpio, no_pwm, i2c_sda]
+  D21: [gpio, no_pwm, i2c_scl]
+  D22: [gpio, no_pwm]
+  D23: [gpio, no_pwm]
+  D24: [gpio, no_pwm]
+  D25: [gpio, no_pwm]
+  D26: [gpio, no_pwm]
+  D27: [gpio, no_pwm]
+  D28: [gpio, no_pwm]
+  D29: [gpio, no_pwm]
+  D30: [gpio, no_pwm]
+  D31: [gpio, no_pwm]
+  D32: [gpio, no_pwm]
+  D33: [gpio, no_pwm]
+  D34: [gpio, no_pwm]
+  D35: [gpio, no_pwm]
+  D36: [gpio, no_pwm]
+  D37: [gpio, no_pwm]
+  D38: [gpio, no_pwm]
+  D39: [gpio, no_pwm]
+  D40: [gpio, no_pwm]
+  D41: [gpio, no_pwm]
+  D42: [gpio, no_pwm]
+  D43: [gpio, no_pwm]
+  D44: [gpio, pwm]
+  D45: [gpio, pwm]
+  D46: [gpio, pwm]
+  D47: [gpio, no_pwm]
+  D48: [gpio, no_pwm]
+  D49: [gpio, no_pwm]
+  D50: [gpio, no_pwm, spi_miso]
+  D51: [gpio, no_pwm, spi_mosi]
+  D52: [gpio, no_pwm, spi_clk]
+  D53: [gpio, no_pwm, spi_cs]
+  A0: [gpio, adc, no_pwm]
+  A1: [gpio, adc, no_pwm]
+  A2: [gpio, adc, no_pwm]
+  A3: [gpio, adc, no_pwm]
+  A4: [gpio, adc, no_pwm]
+  A5: [gpio, adc, no_pwm]
+  A6: [gpio, adc, no_pwm]
+  A7: [gpio, adc, no_pwm]
+  A8: [gpio, adc, no_pwm]
+  A9: [gpio, adc, no_pwm]
+  A10: [gpio, adc, no_pwm]
+  A11: [gpio, adc, no_pwm]
+  A12: [gpio, adc, no_pwm]
+  A13: [gpio, adc, no_pwm]
+  A14: [gpio, adc, no_pwm]
+  A15: [gpio, adc, no_pwm]
+
+# KiCad has neither. Both ship in library/kicad, with the pin positions of
+# Arduino's own board file, and like KiCad's Uno it is the board plugged in
+# face down. Flip it to the back of the PCB to make a shield.
+kicad:
+  symbol_lib: WireStudio
+  symbol: Arduino_Mega2560_R3
+  footprint: WireStudio:Arduino_Mega2560_R3
+  value: Arduino Mega 2560
+  pin_map:
+    D0: "D0"
+    D1: "D1"
+    D2: "D2"
+    D3: "D3"
+    D4: "D4"
+    D5: "D5"
+    D6: "D6"
+    D7: "D7"
+    D8: "D8"
+    D9: "D9"
+    D10: "D10"
+    D11: "D11"
+    D12: "D12"
+    D13: "D13"
+    D14: "D14"
+    D15: "D15"
+    D16: "D16"
+    D17: "D17"
+    D18: "D18"
+    D19: "D19"
+    D20: "D20/SDA"
+    D21: "D21/SCL"
+    D22: "D22"
+    D23: "D23"
+    D24: "D24"
+    D25: "D25"
+    D26: "D26"
+    D27: "D27"
+    D28: "D28"
+    D29: "D29"
+    D30: "D30"
+    D31: "D31"
+    D32: "D32"
+    D33: "D33"
+    D34: "D34"
+    D35: "D35"
+    D36: "D36"
+    D37: "D37"
+    D38: "D38"
+    D39: "D39"
+    D40: "D40"
+    D41: "D41"
+    D42: "D42"
+    D43: "D43"
+    D44: "D44"
+    D45: "D45"
+    D46: "D46"
+    D47: "D47"
+    D48: "D48"
+    D49: "D49"
+    D50: "D50"
+    D51: "D51"
+    D52: "D52"
+    D53: "D53"
+    A0: "A0"
+    A1: "A1"
+    A2: "A2"
+    A3: "A3"
+    A4: "A4"
+    A5: "A5"
+    A6: "A6"
+    A7: "A7"
+    A8: "A8"
+    A9: "A9"
+    A10: "A10"
+    A11: "A11"
+    A12: "A12"
+    A13: "A13"
+    A14: "A14"
+    A15: "A15"
+    5V: "5V"
+    3V3: "3V3"
+    GND: "GND"

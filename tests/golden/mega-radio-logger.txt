@@ -1,0 +1,32 @@
++-------------------------------------------------------------------------------+
+|  Arduino Mega 2560 R3  ---  mega-radio-logger                                 |
++-------------------------------------------------------------------------------+
+|  Rails: 5V, 3V3, GND                                                          |
+|                                                                               |
+|  radio  [nRF24L01+ on a YL-105 5 V adapter]  -- 2.4 GHz link                  |
+|    VCC   -> rail 5V                                                           |
+|    GND   -> rail GND                                                          |
+|    CE    -> D49                                                               |
+|    CSN   -> D53                                                               |
+|    SCK   -> spi_1 (D52)                                                       |
+|    MOSI  -> spi_1 (D51)                                                       |
+|    MISO  -> spi_1 (D50)                                                       |
+|    IRQ   -> D2                                                                |
+|                                                                               |
+|  card  [SD card slot with level shifting (Seeed SD Card Shield)]  -- SD card  |
+|    VCC   -> rail 5V                                                           |
+|    GND   -> rail GND                                                          |
+|    SCK   -> spi_1 (D52)                                                       |
+|    MOSI  -> spi_1 (D51)                                                       |
+|    MISO  -> spi_1 (D50)                                                       |
+|    CS    -> D48                                                               |
+|                                                                               |
+|  BOM:                                                                         |
+|    - Arduino Mega 2560 R3                                                     |
+|    - nRF24L01+ on a YL-105 5 V adapter  (radio)                               |
+|    - SD card slot with level shifting (Seeed SD Card Shield)  (card)          |
+|                                                                               |
+|  Power: ~111mA typical, ~213mA peak (budget 500mA)  OK                        |
+|                                                                               |
+|  Warnings: none                                                               |
++-------------------------------------------------------------------------------+

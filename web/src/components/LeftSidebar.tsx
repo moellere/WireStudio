@@ -558,6 +558,9 @@ function ComponentsList({
                 {c.source === "user" && (
                   <Chip variant="source" className="ml-1.5">user</Chip>
                 )}
+                {c.hardware_only && (
+                  <Chip variant="state" className="ml-1.5">no firmware</Chip>
+                )}
                 {!!c.unverified?.length && (
                   <Chip variant="unverified" className="ml-1.5">unverified</Chip>
                 )}

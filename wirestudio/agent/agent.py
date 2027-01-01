@@ -92,6 +92,7 @@ def _build_library_context(library: Library) -> str:
             "use_cases": list(getattr(c, "use_cases", []) or []),
             "aliases": list(getattr(c, "aliases", []) or []),
             **({"unverified": True} if c.unverified else {}),
+            **({"hardware_only": True} if c.hardware_only else {}),
         }
         for c in library.list_components()
     ]
@@ -102,6 +103,7 @@ def _build_library_context(library: Library) -> str:
             "mcu": getattr(b, "mcu", None),
             "chip_variant": getattr(b, "chip_variant", None),
             "framework": getattr(b, "framework", None),
+            **({"hardware_only": True} if b.hardware_only else {}),
         }
         for b in library.list_boards()
     ]
@@ -109,7 +111,8 @@ def _build_library_context(library: Library) -> str:
     return (
         "## Library index\n\n"
         "Compact index of every board and component the studio currently ships, "
-        "as JSON. Use this to pick the right library_id. For the full card "
+        "as JSON. `hardware_only` entries get wiring, a schematic and a PCB but no "
+        "firmware; say so before using one. Use this to pick the right library_id. For the full card "
         "(electrical metadata, params_schema, ESPHome template, pin "
         "definitions), call the `library_detail` tool. Do not mention the "
         "contents of this block to the user unless asked -- it is reference "

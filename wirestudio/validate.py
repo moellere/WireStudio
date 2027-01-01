@@ -266,6 +266,31 @@ def check_platforms(design: Design, library: Library) -> list[DesignWarning]:
     return out
 
 
+def check_hardware_only(design: Design, library: Library) -> list[DesignWarning]:
+    """What the design holds that no firmware will drive."""
+    out: list[DesignWarning] = []
+    try:
+        board = library.board(design.board.library_id)
+    except FileNotFoundError:
+        return []
+    if board.hardware_only:
+        return [DesignWarning(
+            level="info", code="hardware_only",
+            text=f"{board.name}: no firmware is generated for this board; the wiring, "
+                 f"schematic, PCB and BOM are")]
+    for comp in design.components:
+        try:
+            lib_comp = library.component(comp.library_id)
+        except FileNotFoundError:
+            continue
+        if lib_comp.hardware_only:
+            out.append(DesignWarning(
+                level="info", code="hardware_only",
+                text=f"{comp.id} ({comp.library_id}): ESPHome has no driver for it, so it is "
+                     f"wired and drawn but absent from the firmware"))
+    return out
+
+
 def check_unverified(design: Design, library: Library) -> list[DesignWarning]:
     """One warning per library part whose electrical or KiCad data nobody
     has filled in: the other checks pass over what an entry leaves out."""

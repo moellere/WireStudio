@@ -1,0 +1,81 @@
+id: arduino-nano
+name: Arduino Nano v3
+mcu: avr
+chip_variant: atmega328p
+framework: arduino
+platformio_board: nanoatmega328
+hardware_only: true
+logic_voltage: 5.0
+
+rails:
+  - {name: "5V",  voltage: 5.0, source: usb}
+  - {name: "3V3", voltage: 3.3, source: usb_serial_chip, note: "it comes from the USB serial chip, which supplies 50 mA at most and less on some clones"}
+  - {name: "GND", voltage: 0.0}
+
+default_buses:
+  i2c: {sda: A4, scl: A5}
+  spi: {clk: D13, mosi: D11, miso: D12}
+  uart: {tx: D1, rx: D0, baud_rate: 9600}
+
+gpio_capabilities:
+  D0: [gpio, no_pwm, serial_rx, uart_rx]
+  D1: [gpio, no_pwm, serial_tx, uart_tx]
+  D2: [gpio, no_pwm]
+  D3: [gpio, pwm]
+  D4: [gpio, no_pwm]
+  D5: [gpio, pwm]
+  D6: [gpio, pwm]
+  D7: [gpio, no_pwm]
+  D8: [gpio, no_pwm]
+  D9: [gpio, pwm]
+  D10: [gpio, pwm, spi_cs]
+  D11: [gpio, pwm, spi_mosi]
+  D12: [gpio, no_pwm, spi_miso]
+  D13: [gpio, no_pwm, spi_clk, builtin_led]
+  A0: [gpio, adc, no_pwm]
+  A1: [gpio, adc, no_pwm]
+  A2: [gpio, adc, no_pwm]
+  A3: [gpio, adc, no_pwm]
+  A4: [gpio, adc, no_pwm, i2c_sda]
+  A5: [gpio, adc, no_pwm, i2c_scl]
+  A6: [adc, input_only]
+  A7: [adc, input_only]
+
+# Two rows 0.6 in apart, as KiCad's Module:Arduino_Nano draws them.
+header_layout:
+  rows:
+    - [D13, 3V3, null, A0, A1, A2, A3, A4, A5, A6, A7, 5V, null, GND, null]
+    - [D12, D11, D10, D9, D8, D7, D6, D5, D4, D3, D2, GND, null, D0, D1]
+  row_spacing_mm: 15.24
+
+kicad:
+  symbol_lib: MCU_Module
+  symbol: Arduino_Nano_v3.x
+  footprint: Module:Arduino_Nano
+  value: Arduino Nano
+  pin_map:
+    D0: "D0/RX"
+    D1: "D1/TX"
+    D2: "D2"
+    D3: "D3"
+    D4: "D4"
+    D5: "D5"
+    D6: "D6"
+    D7: "D7"
+    D8: "D8"
+    D9: "D9"
+    D10: "D10"
+    D11: "D11"
+    D12: "D12"
+    D13: "D13"
+    A0: "A0"
+    A1: "A1"
+    A2: "A2"
+    A3: "A3"
+    A4: "A4"
+    A5: "A5"
+    A6: "A6"
+    A7: "A7"
+    5V: "+5V"
+    3V3: "3V3"
+    GND: "GND"

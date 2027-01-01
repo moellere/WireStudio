@@ -1,0 +1,39 @@
+id: xbee_pro_s2b
+name: Digi XBee-PRO S2B (ZB) Zigbee module
+category: radio
+use_cases: [radio, zigbee, mesh, 2_4ghz, wireless_link, uart]
+aliases: ["xbee pro", "xbee-pro zb", xbp24bz7]
+hardware_only: true
+
+electrical:
+  # Digi 90000976. Receiving, and sending at 63 mW. The programmable variant
+  # draws up to 15 mA more, the international one less.
+  vcc_min: 2.7
+  vcc_max: 3.6
+  current_ma_typical: 47
+  current_ma_peak: 205
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: DOUT, kind: uart_tx, voltage: 3.3}
+  - {role: DIN, kind: uart_rx, voltage: 3.3}
+  passives:
+  - {kind: capacitor, value: "1uF", between: [VCC, GND], purpose: decoupling}
+
+esphome:
+  required_components: [uart]
+  yaml_template: ""
+
+params_schema: {}
+
+notes: |
+  Sending takes 205 mA, more than an Arduino's 3V3 pin gives.
+  Its pins are 3.3 V only: shift or divide a 5 V board's TX before DIN.
+  The pins are 2.00 mm apart, so it does not fit a breadboard. The firmware
+  on the module (coordinator, router, end device) is set with Digi's XCTU.
+kicad:
+  symbol_lib: Connector_Generic
+  symbol: Conn_02x10_Counter_Clockwise
+  footprint: WireStudio:XBee-PRO_TH
+  value: XBee-PRO S2B
+  pin_map: {VCC: "1", DOUT: "2", DIN: "3", GND: "10"}

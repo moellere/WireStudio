@@ -1,0 +1,42 @@
+id: usb_host_shield
+name: USB host shield (MAX3421E)
+category: usb
+use_cases: [usb_host, keyboard, gamepad, usb_device]
+aliases: [max3421e, "usb host", "usb host shield 2.0"]
+hardware_only: true
+
+electrical:
+  # The MAX3421E's own supply. What is plugged in draws from VBUS on top.
+  vcc_min: 3.0
+  vcc_max: 3.6
+  # The shield shifts its SPI lines.
+  input_max_v: 5.0
+  current_ma_typical: 45
+  current_ma_peak: 45
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: SCK, kind: spi_clk}
+  - {role: MOSI, kind: spi_mosi}
+  - {role: MISO, kind: spi_miso}
+  - {role: SS, kind: spi_cs}
+  - {role: INT, kind: digital_in, driven: true}
+  # A second supply, which the seeder would put on VCC's rail.
+  - {role: VBUS, kind: passthrough}
+  passives: []
+
+esphome:
+  required_components: [spi]
+  yaml_template: ""
+
+params_schema: {}
+
+notes: |
+  Point VBUS at the 5V rail: it powers the USB socket. SS is D10 and INT D9
+  on the full-size shield unless its jumpers were cut. The schematic and PCB
+  draw it as a 1x8 header, since a shield stacks on the Arduino itself.
+kicad:
+  symbol_lib: Connector_Generic
+  symbol: Conn_01x08
+  footprint: Connector_PinSocket_2.54mm:PinSocket_1x08_P2.54mm_Vertical
+  value: USB host

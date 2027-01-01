@@ -1,0 +1,47 @@
+id: mcufriend_tft
+name: MCUFRIEND 2.4" TFT shield (8-bit parallel, touch)
+category: display
+use_cases: [display, tft, touchscreen, graphics]
+aliases: [mcufriend, "2.4 tft lcd shield", "uno tft shield"]
+hardware_only: true
+unverified: [electrical]
+
+electrical:
+  # Nobody publishes its supply figures, so VCC is not wired to a rail.
+  pins:
+  - {role: VCC, kind: passthrough}
+  - {role: GND, kind: ground}
+  - {role: RD, kind: digital_out}
+  - {role: WR, kind: digital_out}
+  - {role: RS, kind: digital_out}
+  - {role: CS, kind: digital_out}
+  - {role: RST, kind: digital_out}
+  - {role: D0, kind: digital_out}
+  - {role: D1, kind: digital_out}
+  - {role: D2, kind: digital_out}
+  - {role: D3, kind: digital_out}
+  - {role: D4, kind: digital_out}
+  - {role: D5, kind: digital_out}
+  - {role: D6, kind: digital_out}
+  - {role: D7, kind: digital_out}
+  passives: []
+
+esphome:
+  required_components: []
+  yaml_template: ""
+
+params_schema: {}
+
+notes: |
+  On the Arduino it feeds itself from the headers. Off it, point VCC at the
+  supply its maker names.
+
+  The controller chip varies from batch to batch (ILI9341, ILI9325, others);
+  Arduino's MCUFRIEND_kbv library reads its id. The resistive touch panel
+  reuses A1, A2, D6 and D7, and the card slot takes D10 to D13. The schematic
+  and PCB draw it as a 1x15 header, since a shield stacks on the Arduino.
+kicad:
+  symbol_lib: Connector_Generic
+  symbol: Conn_01x15
+  footprint: Connector_PinSocket_2.54mm:PinSocket_1x15_P2.54mm_Vertical
+  value: MCUFRIEND TFT

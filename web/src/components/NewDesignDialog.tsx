@@ -12,7 +12,7 @@ interface Props {
 
 // Group the picker by chip family: esp8266 first, then esp32, then rp2040; within a
 // family, by name.
-const MCU_ORDER: Record<string, number> = { esp8266: 0, esp32: 1, rp2040: 2 };
+const MCU_ORDER: Record<string, number> = { esp8266: 0, esp32: 1, rp2040: 2, avr: 3 };
 
 /**
  * Manual "New design" picker. Same payload shape as the USB detect flow,
@@ -145,7 +145,7 @@ export function NewDesignDialog({ boards, onCancel, onAdopt }: Props) {
                     <span className="flex-1 text-xs">
                       <span className="text-ink">{b.name}</span>
                       <span className="ml-2 text-ink-faint">
-                        {b.chip_variant} · {b.framework}
+                        {b.chip_variant} · {b.hardware_only ? "no firmware" : b.framework}
                         {b.flash_size_mb ? ` · ${b.flash_size_mb}MB` : ""}
                       </span>
                     </span>

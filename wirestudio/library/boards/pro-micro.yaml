@@ -1,0 +1,76 @@
+id: pro-micro
+name: SparkFun Pro Micro 5V/16MHz
+mcu: avr
+chip_variant: atmega32u4
+framework: arduino
+platformio_board: sparkfun_promicro16
+hardware_only: true
+logic_voltage: 5.0
+
+rails:
+  - {name: "5V",  voltage: 5.0, source: usb}
+  - {name: "GND", voltage: 0.0}
+
+default_buses:
+  i2c: {sda: D2, scl: D3}
+  spi: {clk: D15, mosi: D16, miso: D14}
+  uart: {tx: D1, rx: D0, baud_rate: 9600}
+
+# Of the two versions this is the 5 V one; the box ticked on the underside says
+# which a board is. The 3.3 V/8 MHz version's VCC pin and logic are 3.3 V.
+
+gpio_capabilities:
+  D0: [gpio, no_pwm, uart_rx]
+  D1: [gpio, no_pwm, uart_tx]
+  D2: [gpio, no_pwm, i2c_sda]
+  D3: [gpio, pwm, i2c_scl]
+  D4: [gpio, no_pwm, adc]
+  D5: [gpio, pwm]
+  D6: [gpio, pwm, adc]
+  D7: [gpio, no_pwm]
+  D8: [gpio, no_pwm, adc]
+  D9: [gpio, pwm, adc]
+  D10: [gpio, pwm, adc]
+  D14: [gpio, no_pwm, spi_miso]
+  D15: [gpio, no_pwm, spi_clk]
+  D16: [gpio, no_pwm, spi_mosi]
+  A0: [gpio, adc, no_pwm]
+  A1: [gpio, adc, no_pwm]
+  A2: [gpio, adc, no_pwm]
+  A3: [gpio, adc, no_pwm]
+
+# Pin order and spacing from SparkFun's board file (Pro_Micro v20), USB up.
+header_layout:
+  rows:
+    - [D1, D0, GND, GND, D2, D3, D4, D5, D6, D7, D8, D9]
+    - [null, GND, null, 5V, A3, A2, A1, A0, D15, D14, D16, D10]
+  row_spacing_mm: 15.24
+  body_length_mm: 33.02
+  body_width_mm: 17.78
+
+kicad:
+  symbol_lib: Connector_Generic
+  symbol: Conn_02x12_Counter_Clockwise
+  footprint: Package_DIP:DIP-24_W15.24mm
+  value: Pro Micro 5V
+  pin_map:
+    D0: "2"
+    D1: "1"
+    D2: "5"
+    D3: "6"
+    D4: "7"
+    D5: "8"
+    D6: "9"
+    D7: "10"
+    D8: "11"
+    D9: "12"
+    D10: "13"
+    D14: "15"
+    D15: "16"
+    D16: "14"
+    A0: "17"
+    A1: "18"
+    A2: "19"
+    A3: "20"
+    5V: "21"
+    GND: "3"

@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import Optional
 
 from wirestudio.kicad.importer import default_symbol_dirs
+from wirestudio.kicad.libs import symbol_lib_path
 from wirestudio.kicad.generator import header_pin
 from wirestudio.kicad.netlist import BOARD_KEY, assign_refs, build_netlist, local_net_name, placed_parts
 from wirestudio.kicad.symbol_parser import (
@@ -162,7 +163,7 @@ class _Symbols:
 
     def trees(self, lib: str) -> dict[str, list]:
         if lib not in self._trees:
-            path = self.dir / f"{lib}.kicad_sym"
+            path = symbol_lib_path(lib, self.dir)
             if not path.is_file():
                 raise FileNotFoundError(f"KiCad symbol library {lib!r} not found in {self.dir}")
             self._trees[lib] = load_symbol_trees(path)

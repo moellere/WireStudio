@@ -1,0 +1,42 @@
+id: nrf24l01
+name: nRF24L01+ 2.4 GHz radio module
+category: radio
+use_cases: [radio, 2_4ghz, wireless_link, remote_control]
+aliases: [nrf24, "nrf24l01+", nrf24l01p]
+hardware_only: true
+
+electrical:
+  # nRF24L01+ product specification: sending at 0 dBm, receiving at 2 Mbps.
+  # The versions with an amplifier and antenna (PA+LNA) draw far more.
+  vcc_min: 1.9
+  vcc_max: 3.6
+  input_max_v: 5.25
+  current_ma_typical: 11.3
+  current_ma_peak: 13.5
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: CE, kind: digital_out, voltage: 3.3}
+  - {role: CSN, kind: spi_cs, voltage: 3.3}
+  - {role: SCK, kind: spi_clk}
+  - {role: MOSI, kind: spi_mosi}
+  - {role: MISO, kind: spi_miso}
+  - {role: IRQ, kind: digital_in, voltage: 3.3, driven: true}
+  passives: []
+
+esphome:
+  required_components: [spi]
+  yaml_template: ""
+
+params_schema: {}
+
+notes: |
+  The 2x4 module. It runs on 3.3 V only, but its inputs take 5 V. Put 10 uF
+  across VCC and GND at the module if the link drops out. To plug it
+  into a YL-105 adapter and run it from 5 V, use nrf24l01_yl105 instead.
+kicad:
+  symbol_lib: RF
+  symbol: NRF24L01_Breakout
+  footprint: RF_Module:nRF24L01_Breakout
+  value: nRF24L01+
+  pin_map: {CSN: "~{CSN}"}

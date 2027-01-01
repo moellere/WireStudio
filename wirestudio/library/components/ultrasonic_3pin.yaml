@@ -1,0 +1,39 @@
+id: ultrasonic_3pin
+name: 3-pin ultrasonic distance sensor (one signal pin)
+category: sensor
+use_cases: [distance, level, proximity]
+aliases: ["ping)))", "parallax 28015", "grove ultrasonic ranger", "single-pin ultrasonic"]
+hardware_only: true
+
+electrical:
+  # Parallax PING))) 28015. Seeed's Grove Ultrasonic Ranger, the other common
+  # one, takes 3.2 to 5.2 V and draws 8 mA.
+  vcc_min: 4.5
+  vcc_max: 5.5
+  current_ma_typical: 30
+  current_ma_peak: 35
+  pins:
+  - {role: GND, kind: ground}
+  - {role: VCC, kind: power}
+  - {role: SIG, kind: digital_in, voltage: 5.0, driven: true}
+  passives: []
+
+esphome:
+  required_components: []
+  yaml_template: ""
+
+params_schema: {}
+
+notes: |
+  SIG is both trigger and echo: the board pulses it, then lets go and times
+  the sensor's reply on the same wire. ESPHome's ultrasonic platform needs
+  two pins, so it cannot read this one; hc-sr04 is the sensor for that.
+
+  The reply is 5 V. Put a level shifter that works both ways between SIG
+  and a 3.3 V board. Header order is the PING)))'s (GND, 5V, SIG); others
+  differ, so read the labels.
+kicad:
+  symbol_lib: Connector_Generic
+  symbol: Conn_01x03
+  footprint: Connector_PinSocket_2.54mm:PinSocket_1x03_P2.54mm_Vertical
+  value: Ultrasonic 3-pin

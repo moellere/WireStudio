@@ -1,0 +1,29 @@
++------------------------------------------------------------------------------+
+|  Arduino Uno R3  ---  uno-parking-sensor                                     |
++------------------------------------------------------------------------------+
+|  Rails: 5V, 3V3, GND                                                         |
+|                                                                              |
+|  distance  [3-pin ultrasonic distance sensor (one signal pin)]  -- Distance  |
+|    GND   -> rail GND                                                         |
+|    VCC   -> rail 5V                                                          |
+|    SIG   -> D7                                                               |
+|                                                                              |
+|  radio  [nRF24L01+ on a YL-105 5 V adapter]  -- 2.4 GHz link                 |
+|    VCC   -> rail 5V                                                          |
+|    GND   -> rail GND                                                         |
+|    CE    -> D9                                                               |
+|    CSN   -> D10                                                              |
+|    SCK   -> spi_1 (D13)                                                      |
+|    MOSI  -> spi_1 (D11)                                                      |
+|    MISO  -> spi_1 (D12)                                                      |
+|    IRQ   -> D2                                                               |
+|                                                                              |
+|  BOM:                                                                        |
+|    - Arduino Uno R3                                                          |
+|    - 3-pin ultrasonic distance sensor (one signal pin)  (distance)           |
+|    - nRF24L01+ on a YL-105 5 V adapter  (radio)                              |
+|                                                                              |
+|  Power: ~41mA typical, ~48mA peak (budget 500mA)  OK                         |
+|                                                                              |
+|  Warnings: none                                                              |
++------------------------------------------------------------------------------+

@@ -34,6 +34,14 @@ circuitpython:
   rs485_transceiver: "no meaning on this framework: passive hardware, no code on any framework"
   enc28j60: "no driver upstream: the Adafruit bundle covers the W5x00 chips, not the ENC28J60"
   level_shifter_4ch: "no meaning on this framework: passive hardware, no code on any framework"
+  # hardware only
+  nrf24l01: "no driver upstream: nothing bundled reads this part; the library carries it for wiring, schematic and PCB"
+  nrf24l01_yl105: "no driver upstream: nothing bundled reads this part; the library carries it for wiring, schematic and PCB"
+  sd_card_shield: "no driver upstream: nothing bundled reads this part; the library carries it for wiring, schematic and PCB"
+  ultrasonic_3pin: "no driver upstream: nothing bundled reads this part; the library carries it for wiring, schematic and PCB"
+  usb_host_shield: "no driver upstream: nothing bundled reads this part; the library carries it for wiring, schematic and PCB"
+  xbee_pro_s2b: "no driver upstream: nothing bundled reads this part; the library carries it for wiring, schematic and PCB"
+  xbee_s2: "no driver upstream: nothing bundled reads this part; the library carries it for wiring, schematic and PCB"
 
 micropython:
   # bus
@@ -58,6 +66,14 @@ micropython:
   rs485_transceiver: "no meaning on this framework: passive hardware, no code on any framework"
   enc28j60: "no driver upstream: network.LAN on the ESP32 port has no ENC28J60"
   level_shifter_4ch: "no meaning on this framework: passive hardware, no code on any framework"
+  # hardware only
+  nrf24l01: "no driver upstream: nothing bundled reads this part; the library carries it for wiring, schematic and PCB"
+  nrf24l01_yl105: "no driver upstream: nothing bundled reads this part; the library carries it for wiring, schematic and PCB"
+  sd_card_shield: "no driver upstream: nothing bundled reads this part; the library carries it for wiring, schematic and PCB"
+  ultrasonic_3pin: "no driver upstream: nothing bundled reads this part; the library carries it for wiring, schematic and PCB"
+  usb_host_shield: "no driver upstream: nothing bundled reads this part; the library carries it for wiring, schematic and PCB"
+  xbee_pro_s2b: "no driver upstream: nothing bundled reads this part; the library carries it for wiring, schematic and PCB"
+  xbee_s2: "no driver upstream: nothing bundled reads this part; the library carries it for wiring, schematic and PCB"
 
 tasmota:
   # actuator
@@ -109,6 +125,14 @@ tasmota:
   sparkfun_line_array: "no driver upstream: Tasmota has no SX1509 driver"
   enc28j60: "no driver upstream: Tasmota's SPI Ethernet is the W5500, DM9051 and KSZ8851"
   level_shifter_4ch: "no meaning on this framework: passive hardware, no code on any framework"
+  # hardware only
+  nrf24l01: "no driver upstream: nothing bundled reads this part; the library carries it for wiring, schematic and PCB"
+  nrf24l01_yl105: "no driver upstream: nothing bundled reads this part; the library carries it for wiring, schematic and PCB"
+  sd_card_shield: "no driver upstream: nothing bundled reads this part; the library carries it for wiring, schematic and PCB"
+  ultrasonic_3pin: "no driver upstream: nothing bundled reads this part; the library carries it for wiring, schematic and PCB"
+  usb_host_shield: "no driver upstream: nothing bundled reads this part; the library carries it for wiring, schematic and PCB"
+  xbee_pro_s2b: "no driver upstream: nothing bundled reads this part; the library carries it for wiring, schematic and PCB"
+  xbee_s2: "no driver upstream: nothing bundled reads this part; the library carries it for wiring, schematic and PCB"
 
 wled:
   # actuator
@@ -219,6 +243,14 @@ wled:
   rs485_transceiver: "no meaning on this framework: passive hardware, no code on any framework"
   enc28j60: "no driver upstream: WLED's Ethernet is its table of RMII boards"
   level_shifter_4ch: "no meaning on this framework: passive hardware, no code on any framework"
+  # hardware only
+  nrf24l01: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
+  nrf24l01_yl105: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
+  sd_card_shield: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
+  ultrasonic_3pin: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
+  usb_host_shield: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
+  xbee_pro_s2b: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
+  xbee_s2: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
 
 lorawan:
   # actuator
@@ -305,3 +337,11 @@ lorawan:
   flex_sensor: "deferred: an analogReadMilliVolts field"
   enc28j60: "no meaning on this framework: a LoRaWAN node has no IP network"
   level_shifter_4ch: "no meaning on this framework: passive hardware, no code on any framework"
+  # hardware only
+  nrf24l01: "no meaning on this framework: the LoRaWAN firmware has no driver for this part"
+  nrf24l01_yl105: "no meaning on this framework: the LoRaWAN firmware has no driver for this part"
+  sd_card_shield: "no meaning on this framework: the LoRaWAN firmware has no driver for this part"
+  ultrasonic_3pin: "no meaning on this framework: the LoRaWAN firmware has no driver for this part"
+  usb_host_shield: "no meaning on this framework: the LoRaWAN firmware has no driver for this part"
+  xbee_pro_s2b: "no meaning on this framework: the LoRaWAN firmware has no driver for this part"
+  xbee_s2: "no meaning on this framework: the LoRaWAN firmware has no driver for this part"

@@ -720,6 +720,9 @@ def render_yaml(
     *,
     lorawan_secrets: dict[str, str] | None = None,
 ) -> str:
+    board = library.board(design.board.library_id)
+    if board.hardware_only:
+        return f"# {board.name}: ESPHome does not run on this board. Wiring, schematic and PCB only.\n"
     data = _tag_strings(build_yaml_dict(design, library, lorawan_secrets=lorawan_secrets))
     text = yaml.dump(
         data,

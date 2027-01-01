@@ -1,0 +1,164 @@
+{
+  "schema_version": "1.0",
+  "id": "mega-radio-logger",
+  "name": "Mega radio logger",
+  "description": "Arduino Mega 2560 logging what an nRF24L01+ receives to an SD card. Wiring, schematic and PCB only: ESPHome does not run on a Mega.",
+  "board": {
+    "library_id": "arduino-mega",
+    "mcu": "avr",
+    "framework": "arduino"
+  },
+  "power": {
+    "supply": "usb-5v",
+    "rail_voltage_v": 5.0,
+    "budget_ma": 500
+  },
+  "requirements": [
+    {
+      "id": "r1",
+      "kind": "capability",
+      "text": "log every sensor packet to a card"
+    }
+  ],
+  "components": [
+    {
+      "id": "radio",
+      "library_id": "nrf24l01_yl105",
+      "label": "2.4 GHz link",
+      "params": {}
+    },
+    {
+      "id": "card",
+      "library_id": "sd_card_shield",
+      "label": "SD card",
+      "params": {}
+    }
+  ],
+  "buses": [
+    {
+      "id": "spi_1",
+      "type": "spi",
+      "clk": "D52",
+      "mosi": "D51",
+      "miso": "D50"
+    }
+  ],
+  "connections": [
+    {
+      "component_id": "radio",
+      "pin_role": "VCC",
+      "target": {
+        "kind": "rail",
+        "rail": "5V"
+      }
+    },
+    {
+      "component_id": "radio",
+      "pin_role": "GND",
+      "target": {
+        "kind": "rail",
+        "rail": "GND"
+      }
+    },
+    {
+      "component_id": "radio",
+      "pin_role": "CE",
+      "target": {
+        "kind": "gpio",
+        "pin": "D49"
+      }
+    },
+    {
+      "component_id": "radio",
+      "pin_role": "CSN",
+      "target": {
+        "kind": "gpio",
+        "pin": "D53"
+      }
+    },
+    {
+      "component_id": "radio",
+      "pin_role": "SCK",
+      "target": {
+        "kind": "bus",
+        "bus_id": "spi_1"
+      }
+    },
+    {
+      "component_id": "radio",
+      "pin_role": "MOSI",
+      "target": {
+        "kind": "bus",
+        "bus_id": "spi_1"
+      }
+    },
+    {
+      "component_id": "radio",
+      "pin_role": "MISO",
+      "target": {
+        "kind": "bus",
+        "bus_id": "spi_1"
+      }
+    },
+    {
+      "component_id": "radio",
+      "pin_role": "IRQ",
+      "target": {
+        "kind": "gpio",
+        "pin": "D2"
+      }
+    },
+    {
+      "component_id": "card",
+      "pin_role": "VCC",
+      "target": {
+        "kind": "rail",
+        "rail": "5V"
+      }
+    },
+    {
+      "component_id": "card",
+      "pin_role": "GND",
+      "target": {
+        "kind": "rail",
+        "rail": "GND"
+      }
+    },
+    {
+      "component_id": "card",
+      "pin_role": "SCK",
+      "target": {
+        "kind": "bus",
+        "bus_id": "spi_1"
+      }
+    },
+    {
+      "component_id": "card",
+      "pin_role": "MOSI",
+      "target": {
+        "kind": "bus",
+        "bus_id": "spi_1"
+      }
+    },
+    {
+      "component_id": "card",
+      "pin_role": "MISO",
+      "target": {
+        "kind": "bus",
+        "bus_id": "spi_1"
+      }
+    },
+    {
+      "component_id": "card",
+      "pin_role": "CS",
+      "target": {
+        "kind": "gpio",
+        "pin": "D48"
+      }
+    }
+  ],
+  "fleet": {
+    "device_name": "mega-radio-logger",
+    "tags": []
+  }
+}

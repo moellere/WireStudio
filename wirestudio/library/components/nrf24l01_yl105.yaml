@@ -1,0 +1,74 @@
+id: nrf24l01_yl105
+name: nRF24L01+ on a YL-105 5 V adapter
+category: radio
+use_cases: [radio, 2_4ghz, wireless_link, remote_control, 5v_device]
+aliases: [yl-105, "nrf24l01 adapter", "nrf24l01 socket adapter"]
+hardware_only: true
+
+electrical:
+  # The adapter's AMS1117 needs 4.8 V to hold 3.3 V. Current is the radio's.
+  vcc_min: 4.8
+  vcc_max: 12.0
+  input_max_v: 5.25
+  current_ma_typical: 11.3
+  current_ma_peak: 13.5
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: CE, kind: digital_out, voltage: 3.3}
+  - {role: CSN, kind: spi_cs, voltage: 3.3}
+  - {role: SCK, kind: spi_clk}
+  - {role: MOSI, kind: spi_mosi}
+  - {role: MISO, kind: spi_miso}
+  - {role: IRQ, kind: digital_in, voltage: 3.3, driven: true}
+  passives: []
+
+esphome:
+  required_components: [spi]
+  yaml_template: ""
+
+params_schema: {}
+
+notes: |
+  The adapter regulates its supply to 3.3 V for the radio and passes the
+  signals straight through. The silkscreen calls MOSI M0 and MISO M1.
+  The PCB gets its two headers as separate parts. Nobody publishes the
+  distance between them, so measure the board before placing them.
+kicad:
+  symbol_lib: Connector_Generic
+  symbol: Conn_01x06
+  footprint: Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical
+  value: YL-105
+subcircuit:
+  parts:
+  - id: j_signal
+    ref_prefix: J
+    kicad: {symbol_lib: Connector_Generic, symbol: Conn_01x06, footprint: "Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical", value: YL-105 signals}
+    pins: {"1": CE, "2": CSN, "3": SCK, "4": MOSI, "5": MISO, "6": IRQ}
+  - id: j_power
+    ref_prefix: J
+    kicad: {symbol_lib: Connector_Generic, symbol: Conn_01x02, footprint: "Connector_PinSocket_2.54mm:PinSocket_1x02_P2.54mm_Vertical", value: YL-105 power}
+    pins: {"1": VCC, "2": GND}
+  # Grid units (1.27 mm), x right, y down.
+  schematic:
+    parts:
+      j_signal: {at: [20, 8]}
+      j_power: {at: [40, 8]}
+    wires:
+      - [[16, 4], [12, 4]]
+      - [[16, 6], [12, 6]]
+      - [[16, 8], [12, 8]]
+      - [[16, 10], [12, 10]]
+      - [[16, 12], [12, 12]]
+      - [[16, 14], [12, 14]]
+      - [[36, 8], [32, 8]]
+      - [[36, 10], [32, 10]]
+    nodes:
+      CE: [{at: [12, 4], rot: 180}]
+      CSN: [{at: [12, 6], rot: 180}]
+      SCK: [{at: [12, 8], rot: 180}]
+      MOSI: [{at: [12, 10], rot: 180}]
+      MISO: [{at: [12, 12], rot: 180}]
+      IRQ: [{at: [12, 14], rot: 180}]
+      VCC: [{at: [32, 8], kind: power, rot: 90}]
+      GND: [{at: [32, 10], kind: power, rot: 270}]

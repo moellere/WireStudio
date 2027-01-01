@@ -1,0 +1,26 @@
+id: sbus_converter
+name: SBUS/PPM/PWM signal converter (RC)
+category: radio
+use_cases: [rc_receiver, sbus, ppm, servo_signal]
+aliases: [s2pw, "sbus to pwm", "sbus to ppm", "signal converter module"]
+hardware_only: true
+unverified: [electrical, kicad]
+
+electrical:
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: SBUS, kind: passthrough}
+  - {role: PPM, kind: passthrough}
+  passives: []
+
+esphome:
+  required_components: []
+  yaml_template: ""
+
+params_schema: {}
+
+notes: |
+  Sits between an RC receiver and servos or a flight controller. Several
+  boards share the name and none comes with a pinout. Shops list HobbyKing's
+  S2PW at 3.7 to 8.4 V and under 30 mA. Read the labels on the board.

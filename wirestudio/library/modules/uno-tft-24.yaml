@@ -1,0 +1,13 @@
+id: uno-tft-24
+name: Arduino Uno 2.4" TFT shield (MCUFRIEND)
+category: module
+description: >-
+  8-bit parallel TFT. Data on D2 to D9, control lines on A0 to A4.
+use_cases: [display, tft, touchscreen]
+aliases: [mcufriend-shield]
+fits: [arduino-uno]
+components:
+  - id_hint: tft
+    library_id: mcufriend_tft
+    label: TFT
+    pins: { RD: A0, WR: A1, RS: A2, CS: A3, RST: A4, D0: D8, D1: D9, D2: D2, D3: D3, D4: D4, D5: D5, D6: D6, D7: D7 }

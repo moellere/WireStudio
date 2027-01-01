@@ -20,10 +20,10 @@ class EsphomeTarget(TargetPlugin):
 
     def generate(self, design: Design, library: Library) -> dict[str, str]:
         from wirestudio.generate import yaml_gen, ascii_gen
-        return {
-            "firmware.yaml": yaml_gen.render_yaml(design, library),
-            "wiring.txt": ascii_gen.render_ascii(design, library),
-        }
+        wiring = ascii_gen.render_ascii(design, library)
+        if library.board(design.board.library_id).hardware_only:
+            return {"wiring.txt": wiring}
+        return {"firmware.yaml": yaml_gen.render_yaml(design, library), "wiring.txt": wiring}
 
 
 register(EsphomeTarget())

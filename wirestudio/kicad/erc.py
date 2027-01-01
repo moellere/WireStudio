@@ -28,6 +28,7 @@ from collections import Counter
 from pathlib import Path
 
 from wirestudio.kicad.importer import default_symbol_dirs
+from wirestudio.kicad.libs import symbol_lib_path
 from wirestudio.kicad.render import (
     _TIMEOUT, RenderError, RenderUnavailable, render_status, write_schematic,
 )
@@ -75,8 +76,8 @@ def summarize(report: dict) -> dict:
 def _write_project(sch: Path) -> None:
     rows = []
     for lib in sorted(set(re.findall(r'\(lib_id "([^:"]+):', sch.read_text()))):
-        path = next((d / f"{lib}.kicad_sym" for d in default_symbol_dirs()
-                     if (d / f"{lib}.kicad_sym").is_file()), None)
+        path = next((p for d in default_symbol_dirs()
+                     if (p := symbol_lib_path(lib, d)).is_file()), None)
         if path is not None:
             rows.append(f'  (lib (name "{lib}")(type "KiCad")(uri "{path}")(options "")(descr ""))\n')
     (sch.parent / "sym-lib-table").write_text("(sym_lib_table\n  (version 7)\n" + "".join(rows) + ")\n")

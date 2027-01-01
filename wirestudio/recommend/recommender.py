@@ -207,7 +207,7 @@ def recommend_components(
     out: list[Recommendation] = []
 
     for c in library.list_components():
-        if not _passes_constraints(c, constraints):
+        if c.hardware_only or not _passes_constraints(c, constraints):
             continue
         haystacks = _component_haystacks(c)
         match, matched_tokens = _match_score(query_tokens, haystacks)

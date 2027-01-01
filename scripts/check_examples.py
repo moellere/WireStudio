@@ -193,9 +193,15 @@ def main(argv: list[str] | None = None) -> int:
     if args.keep:
         workdir.mkdir(parents=True, exist_ok=True)
 
+    skipped = 0
     failures: list[tuple[str, str]] = []
     verdicts: dict[str, dict] = {}
     for example in examples:
+        board_id = json.loads(example.read_text())["board"]["library_id"]
+        if default_library().board(board_id).hardware_only:
+            print(f"  SKIP  {example.stem} (no firmware for {board_id})")
+            skipped += 1
+            continue
         ok, detail = _check_one(example, workdir, subcommand)
         marker = "PASS" if ok else "FAIL"
         print(f"  {marker}  {example.stem}")
@@ -216,14 +222,14 @@ def main(argv: list[str] | None = None) -> int:
 
     print()
     if failures:
-        print(f"{len(failures)} of {len(examples)} examples failed:")
+        print(f"{len(failures)} of {len(examples) - skipped} examples failed:")
         for name, detail in failures:
             print(f"\n--- {name} ---")
             print(detail)
         return 1
 
     verb = "compile" if args.compile else "validate"
-    print(f"all {len(examples)} examples {verb} under upstream ESPHome.")
+    print(f"all {len(examples) - skipped} examples {verb} under upstream ESPHome.")
     return 0
 
 
