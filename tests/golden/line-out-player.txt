@@ -1,0 +1,32 @@
++-------------------------------------------------------------------------------+
+|  ESP32-DevKitC-V4  ---  line-out-player                                       |
++-------------------------------------------------------------------------------+
+|  Rails: 5V, 3V3, GND                                                          |
+|                                                                               |
+|  dac  [UDA1334A I2S stereo line-out DAC (CJMCU-1334)]  -- Living Room Player  |
+|    VIN   -> rail 5V                                                           |
+|    GND   -> rail GND                                                          |
+|    WSEL  -> i2s0 (GPIO26)                                                     |
+|    DIN   -> GPIO25                                                            |
+|    BCLK  -> i2s0 (GPIO27)                                                     |
+|    SCLK  -> rail GND                                                          |
+|    SF1   -> rail GND                                                          |
+|    MUTE  -> rail GND                                                          |
+|    SF0   -> rail GND                                                          |
+|    PLL   -> rail GND                                                          |
+|    DEEM  -> rail GND                                                          |
+|                                                                               |
+|  amp_plug  [Wire-to-board connector, 1x03 (passthrough)]  -- Amplifier input  |
+|    P1    -> net dac.LOUT                                                      |
+|    P2    -> net dac.AGND                                                      |
+|    P3    -> net dac.ROUT                                                      |
+|                                                                               |
+|  BOM:                                                                         |
+|    - ESP32-DevKitC-V4                                                         |
+|    - UDA1334A I2S stereo line-out DAC (CJMCU-1334)  (dac)                     |
+|    - Wire-to-board connector, 1x03 (passthrough)  (amp_plug)                  |
+|                                                                               |
+|  Power: ~6mA typical, ~6mA peak (budget 500mA)  OK                            |
+|                                                                               |
+|  Warnings: none                                                               |
++-------------------------------------------------------------------------------+

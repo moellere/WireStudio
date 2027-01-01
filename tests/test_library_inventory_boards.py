@@ -113,3 +113,23 @@ def test_level_converter_keeps_the_two_sides_apart():
 def test_level_converter_leaves_unused_channels_unassigned():
     design = _design("level_shifter_4ch", board="esp32-devkitc-v4")
     assert all(c["target"]["kind"] != "gpio" for c in design["connections"])
+
+
+def test_line_out_dac_grounds_its_mode_pins():
+    """Floating, the CJMCU-1334's straps mute it or play noise."""
+    design = _design("uda1334a", board="esp32-devkitc-v4")
+    grounded = {c["pin_role"] for c in design["connections"] if c["target"].get("rail") == "GND"}
+    assert grounded == {"GND", "SCLK", "SF1", "MUTE", "SF0", "PLL", "DEEM"}
+
+
+def test_line_out_reaches_the_connector():
+    design = Design.model_validate(json.loads((EXAMPLES / "line-out-player.json").read_text()))
+    nets = {n.name: {(p.component_id, p.part_id, p.pin_role) for p in n.pads} for n in build_netlist(design, LIB)}
+    for net, pad, position in (("LOUT", "7", "P1"), ("AGND", "8", "P2"), ("ROUT", "9", "P3")):
+        assert nets[f"dac_{net}"] == {("dac", "j_audio", pad), ("amp_plug", None, position)}
+
+
+@pytest.mark.parametrize("part", ["max98357a", "uda1334a"])
+def test_media_player_buffer_fits_without_psram(part):
+    [player] = _yaml(_design(part, board="esp32-devkitc-v4"))["media_player"]
+    assert int(player["buffer_size"]) <= 50000

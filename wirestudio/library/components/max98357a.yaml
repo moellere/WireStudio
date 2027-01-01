@@ -38,6 +38,7 @@ esphome:
       - platform: speaker
         name: "{{ label }}"
         id: {{ id }}
+        buffer_size: {{ params.buffer_size | default(50000) }}
         announcement_pipeline:
           speaker: {{ id }}_spk
           num_channels: {{ 2 if params.mode | default('mono') == 'stereo' else 1 }}
@@ -75,11 +76,14 @@ micropython:
 
 params_schema:
   mode: {type: string, enum: [mono, stereo, left, right], default: "mono"}
+  # Bytes. ESPHome's own default, 1000000, only fits in PSRAM; without it
+  # the allocation fails and nothing plays.
+  buffer_size: {type: integer, default: 50000}
 
 notes: "MAX98357A is mono Class-D. For stereo use two boards with one wired left, one right. DIN, BCLK,
   LRCLK come from the i2s_audio bus and i2s_dout_pin connection. SD pin (shutdown) is optional; tie high
   or omit for always-on. The speaker media_player decodes on-device; enable PSRAM on boards that have it
-  for longer buffers."
+  and raise buffer_size to 1000000 for steadier streaming."
 # KiCad symbol mapping (0.9 schematic export). KiCad bundles MAX98357A
 # in the Amplifier_Audio library for newer releases; older installs
 # may need an alias or an external addon library.

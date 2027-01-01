@@ -12,7 +12,7 @@ def _bus_signal(bus: Bus, role: str) -> str | None:
     table: dict[str, dict[str, str | None]] = {
         "i2c":  {"SDA": bus.sda, "SCL": bus.scl},
         "spi":  {"CLK": bus.clk, "SCK": bus.clk, "MISO": bus.miso, "MOSI": bus.mosi},
-        "i2s":  {"LRCLK": bus.lrclk, "BCLK": bus.bclk},
+        "i2s":  {"LRCLK": bus.lrclk, "WS": bus.lrclk, "WSEL": bus.lrclk, "BCLK": bus.bclk},
         "uart": {"RX": bus.tx, "TX": bus.rx},
     }
     return table.get(bus.type, {}).get(role)
