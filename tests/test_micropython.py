@@ -38,6 +38,8 @@ def test_latest_stable_skips_previews_and_matches_the_variant(monkeypatch):
 def test_every_board_maps_to_a_port_image():
     lib = default_library()
     for board in lib.list_boards():
+        if board.mcu == "rp2040":
+            continue
         img = M.image_for(board)
         assert img is not None, board.id
     assert M.image_for(lib.board("esp32-devkitc-v4")) == ("ESP32_GENERIC", None, 0x1000)
@@ -94,6 +96,13 @@ def test_starter_is_valid_python_for_every_board():
         ast.parse(r.text)
     v3 = client.get("/micropython/code?board=heltec-wifi-lora32-v3").text
     assert "Vext" in v3 and "SoftI2C(" in v3 and "led = Pin(" in v3
+
+
+def test_pico_w_gets_a_starter_but_no_serial_image():
+    client = TestClient(create_app())
+    assert 'led = Pin("LED", Pin.OUT)' in client.get("/micropython/code?board=rpi-pico-w").text
+    r = client.get("/micropython/firmware?board=rpi-pico-w")
+    assert r.status_code == 422 and "BOOTSEL" in r.json()["detail"]
 
 
 def test_design_code_emits_only_the_buses_mapped_parts_use():

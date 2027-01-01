@@ -24,7 +24,7 @@ esphome:
   yaml_template: |
     {%- if params.pwm | default(false) %}
     output:
-      - platform: {{ 'ledc' if board and board.chip_variant.startswith('esp32') else 'esp8266_pwm' }}
+      - platform: {{ board.pwm_platform }}
         pin: {{ pins.IN | tojson }}
         id: {{ id }}_out
         frequency: {{ params.frequency | default('1000 Hz') }}

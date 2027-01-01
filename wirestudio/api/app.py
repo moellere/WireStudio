@@ -128,7 +128,7 @@ from wirestudio.intent import MELODIES, validate_automations
 from wirestudio.generate.protoboard_gen import check_protoboard, render_svg as render_protoboard_svg
 from wirestudio.validate import (
     check_board_flash, check_board_revision, check_electrical, check_esphome_ids, check_net_targets,
-    check_part_overrides, check_unverified,
+    check_part_overrides, check_platforms, check_unverified,
 )
 from wirestudio.enclosure import (
     EnclosureUnavailable,
@@ -625,7 +625,8 @@ def create_app(
         board_warnings = (check_board_flash(d, lib) + check_board_revision(d, lib)
                           + check_part_overrides(d, lib) + check_esphome_ids(d, lib)
                           + check_electrical(d, lib) + check_net_targets(d, lib)
-                          + check_protoboard(d, lib) + check_unverified(d, lib))
+                          + check_protoboard(d, lib) + check_unverified(d, lib)
+                          + check_platforms(d, lib))
         # In strict mode, warn/error compatibility entries and design warnings
         # flip ok to false (the render/push gates refuse the same design).
         # Permissive mode always reports ok -- warnings are guidance, not blocks.

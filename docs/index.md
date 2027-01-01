@@ -304,7 +304,7 @@ see `docs/integrations.md`.
 
 **MicroPython flashing + codegen.** *Verified.* The CircuitPython pattern
 applied upstream. `GET /micropython/firmware` proxies the newest stable
-micropython.org image for the board's chip: every library board maps to
+micropython.org image for the board's chip: every ESP board in the library maps to
 a generic port image (`ESP32_GENERIC`, `_S3`, `_C3`, `_C6`,
 `ESP8266_GENERIC`, with the SPIRAM / FLASH_1M variants where the board
 needs them), because MicroPython addresses pins by GPIO number and

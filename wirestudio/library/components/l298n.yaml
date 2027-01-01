@@ -53,7 +53,7 @@ esphome:
     {%- else %}
     output:
     {%- for n in ['IN1', 'IN2'] %}
-      - platform: {{ ('ledc' if board and board.chip_variant.startswith('esp32') else 'esp8266_pwm') if pwm else 'gpio' }}
+      - platform: {{ board.pwm_platform if pwm else 'gpio' }}
         pin: {{ pins[n] | tojson }}
         id: {{ id }}_{{ n | lower }}
     {%- if pwm %}
@@ -61,7 +61,7 @@ esphome:
     {%- endif %}
     {%- endfor %}
     {%- if pins.EN is defined %}
-      - platform: {{ ('ledc' if board and board.chip_variant.startswith('esp32') else 'esp8266_pwm') if pwm else 'gpio' }}
+      - platform: {{ board.pwm_platform if pwm else 'gpio' }}
         pin: {{ pins.EN | tojson }}
         id: {{ id }}_en
     {%- if pwm %}

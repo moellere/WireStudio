@@ -20,6 +20,9 @@ restrictions that conflict with the use:
 - `rail_note`           -- something is powered from a rail the board file
                             says is only live under a condition (a solder
                             jumper, a diode)
+- `bus_peripheral`      -- a bus whose pins no one hardware peripheral
+                          reaches, on a chip that fixes pins to peripherals
+- `pwm_shared`          -- PWM outputs on one channel or slice (RP2040)
 - `reserved_id`         -- a bus id ESPHome reserves (uart0, spi0, ...);
                             `esphome config` refuses the render
 
@@ -296,6 +299,8 @@ def check_pin_compatibility(design: dict, library: Library) -> list[Compatibilit
     # input-only treatment as direct gpio outputs. Plus the i2c-specific
     # capability (no_i2c) and serial-console pins.
     out.extend(_bus_pin_warnings(design, board))
+    out.extend(_bus_peripheral_warnings(design, board))
+    out.extend(_pwm_slice_warnings(design, components_by_id, lib_components, board))
 
     # 7. locked_pins capability validation. A user-locked pin should
     # actually be able to play the role's library kind (analog_in lock
@@ -504,6 +509,95 @@ def _bus_pin_warnings(design: dict, board) -> list[CompatibilityWarning]:
                     ),
                 ))
 
+    return out
+
+
+def _peripherals(board, pin: str, line: str) -> set[str]:
+    """Peripheral names whose `line` the pin can carry, from capability tags
+    shaped `<peripheral>_<line>` (`i2c0_sda` -> `i2c0`)."""
+    suffix = f"_{line}"
+    return {cap.removesuffix(suffix) for cap in board.gpio_capabilities.get(pin, [])
+            if cap.endswith(suffix) and cap.removesuffix(suffix)[-1:].isdigit()}
+
+
+def _bus_peripheral_warnings(design: dict, board) -> list[CompatibilityWarning]:
+    """Chips without a pin matrix (RP2040) route each bus line to fixed pins,
+    and every pin of a bus has to reach the same peripheral. Only boards that
+    tag their pins `i2c0_sda`, `uart1_tx` and so on are checked."""
+    out: list[CompatibilityWarning] = []
+    lines_by_type = {"i2c": ("sda", "scl"), "spi": ("clk", "mosi", "miso"), "uart": ("tx", "rx")}
+    taken: dict[str, str] = {}
+    for bus in design.get("buses") or []:
+        bus_type = bus.get("type")
+        lines = lines_by_type.get(bus_type, ())
+        tagged = any(_peripherals(board, pin, line) & {f"{bus_type}0", f"{bus_type}1"}
+                     for pin in board.gpio_capabilities for line in lines)
+        pins = {line: bus[line] for line in lines if bus.get(line)}
+        if not tagged or not pins:
+            continue
+        bus_id = str(bus.get("id", ""))
+        shared = set.intersection(*(
+            {p for p in _peripherals(board, pin, line) if p.startswith(bus_type)}
+            for line, pin in pins.items()))
+        free = sorted(shared - set(taken))
+        if free:
+            taken[free[0]] = bus_id
+            continue
+        wiring = ", ".join(f"{line.upper()} {pin}" for line, pin in pins.items())
+        problem = (f"{sorted(shared)[0]} already carries bus '{taken[sorted(shared)[0]]}'" if shared
+                   else f"no one {bus_type} peripheral reaches all of them")
+        line, pin = next(iter(pins.items()))
+        if bus_type == "i2c":
+            severity, effect = "error", "ESPHome refuses the bus."
+        else:
+            severity, effect = "warn", "ESPHome drives it in software, slower and at more CPU cost."
+        out.append(CompatibilityWarning(
+            severity=severity, code="bus_peripheral", pin=pin, component_id=bus_id,
+            pin_role=line.upper(),
+            message=f"Bus '{bus_id}' is on {wiring}, but {problem}. {effect} Pick pins tagged "
+                    f"for one free {bus_type} peripheral in the board's pin list."))
+    return out
+
+
+def _pwm_slice_warnings(
+    design: dict, components_by_id: dict[str, dict],
+    lib_components: dict[str, LibraryComponent], board,
+) -> list[CompatibilityWarning]:
+    """PWM outputs that share hardware on a chip whose pins are tagged
+    `pwm<slice>_<channel>` (RP2040). One channel is one signal; the two
+    channels of a slice run at one frequency. Two of the same part ask for the
+    same frequency, so they may share a slice."""
+    out: list[CompatibilityWarning] = []
+    seen: list[tuple[str, str, str, str]] = []
+    for conn in design.get("connections") or []:
+        target = conn.get("target") or {}
+        cid = conn.get("component_id")
+        lib_comp = lib_components.get(cid)
+        if target.get("kind") != "gpio" or lib_comp is None:
+            continue
+        role, pin = conn.get("pin_role"), target.get("pin")
+        if not any(p.role == role and p.requires_pwm for p in lib_comp.electrical.pins):
+            continue
+        for cap in board.gpio_capabilities.get(pin, []):
+            slice_, _, channel = cap.partition("_")
+            if not (slice_.startswith("pwm") and slice_[3:].isdigit()):
+                continue
+            for other_cap, other_pin, other_id, other_role in seen:
+                if other_pin == pin or other_cap.partition("_")[0] != slice_:
+                    continue
+                same_signal = other_cap == cap
+                same_part = (components_by_id[other_id].get("library_id")
+                             == components_by_id[cid].get("library_id"))
+                if not same_signal and same_part:
+                    continue
+                effect = ("share one PWM channel, so both pins output the same signal" if same_signal
+                          else "share one PWM slice, so both run at the frequency set last")
+                out.append(CompatibilityWarning(
+                    severity="error" if same_signal else "warn", code="pwm_shared", pin=pin,
+                    component_id=cid, pin_role=role,
+                    message=f"{cid}.{role} on {pin} and {other_id}.{other_role} on {other_pin} "
+                            f"{effect}. Move one of them."))
+            seen.append((cap, pin, cid, role))
     return out
 
 

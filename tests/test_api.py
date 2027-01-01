@@ -312,7 +312,7 @@ def test_list_examples(client):
     assert {"garage-motion", "awning-control", "ttgo-lora32"} <= ids
     for e in examples:
         assert e["board_library_id"]
-        assert e["mcu"] in {"esp8266", "esp32"}
+        assert e["mcu"] in {"esp8266", "esp32", "rp2040"}
         assert client.get(f"/examples/{e['id']}").status_code == 200
 
 

@@ -1,0 +1,41 @@
++----------------------------------------------------------------+
+|  Raspberry Pi Pico W  ---  pico-w-desk-fan                     |
++----------------------------------------------------------------+
+|  Rails: 5V, 3V3, GND                                           |
+|                                                                |
+|  climate  [Bosch BME280 (T/H/P)]  -- Desk                      |
+|    VCC   -> rail 3V3                                           |
+|    GND   -> rail GND                                           |
+|    SDA   -> i2c_1 (GPIO4)                                      |
+|    SCL   -> i2c_1 (GPIO5)                                      |
+|                                                                |
+|  fan_1  [12V PWM fan with tachometer (4-wire)]  -- Fan         |
+|    PWM   -> GPIO0                                              |
+|    TACH  -> GPIO1                                              |
+|    GND   -> rail GND                                           |
+|                                                                |
+|  knob  [Potentiometer (analog knob / slider)]  -- Speed knob   |
+|    VCC   -> rail 3V3                                           |
+|    WIPER -> GPIO26                                             |
+|    GND   -> rail GND                                           |
+|                                                                |
+|  strip  [WS2812B addressable LED (NeoPixel)]  -- Status strip  |
+|    VCC   -> rail 5V                                            |
+|    GND   -> rail GND                                           |
+|    DIN   -> GPIO10                                             |
+|                                                                |
+|  led  [Generic GPIO switch / relay output]  -- Onboard LED     |
+|    OUT   -> LED                                                |
+|                                                                |
+|  BOM:                                                          |
+|    - Raspberry Pi Pico W                                       |
+|    - Bosch BME280 (T/H/P)  (climate)                           |
+|    - 12V PWM fan with tachometer (4-wire)  (fan_1)             |
+|    - Potentiometer (analog knob / slider)  (knob)              |
+|    - WS2812B addressable LED (NeoPixel)  (strip)               |
+|    - Generic GPIO switch / relay output  (led)                 |
+|                                                                |
+|  Power: ~20mA typical, ~64mA peak (budget 1000mA)  OK          |
+|                                                                |
+|  Warnings: none                                                |
++----------------------------------------------------------------+

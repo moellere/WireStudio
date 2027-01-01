@@ -19,8 +19,8 @@ import ast
 
 from jinja2 import Environment, StrictUndefined
 
-from wirestudio.library import Library
-from wirestudio.model import Design
+from wirestudio.library import Library, LibraryBoard
+from wirestudio.model import Bus, Design
 
 _jinja = Environment(undefined=StrictUndefined, keep_trailing_newline=False)
 
@@ -44,6 +44,16 @@ def _pin_num(pin: object) -> int | None:
     s = str(pin or "")
     digits = "".join(ch for ch in s if ch.isdigit())
     return int(digits) if s.startswith("GPIO") and digits else None
+
+
+def _uart_id(board: LibraryBoard, bus: Bus) -> int:
+    """The UART the bus's pins are wired to where the board tags them
+    (`uart0_tx`), else 1: UART 0 is the REPL on the ESP chips."""
+    for pin, line in ((bus.tx, "tx"), (bus.rx, "rx")):
+        for cap in board.gpio_capabilities.get(pin or "", []):
+            if cap in (f"uart0_{line}", f"uart1_{line}"):
+                return int(cap[4])
+    return 1
 
 
 def _sanitize(name: str) -> str:
@@ -104,7 +114,7 @@ def generate_code(design: Design, library: Library) -> dict:
                 args.append(f"tx=Pin({tx})")
             if rx is not None:
                 args.append(f"rx=Pin({rx})")
-            bus_setup[bus.id] = f"{var} = UART(1, {', '.join(args)})"
+            bus_setup[bus.id] = f"{var} = UART({_uart_id(board, bus)}, {', '.join(args)})"
             if board.chip_variant == "esp8266":
                 warnings.append(f"bus {bus.id}: UART(1) on ESP8266 is transmit-only (GPIO2)")
         elif bus.type == "1wire":

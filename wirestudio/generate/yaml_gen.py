@@ -296,6 +296,9 @@ def _lower_automations(design: Design, library: Library) -> dict[str, dict[str, 
     return out
 
 
+_PWM_PLATFORMS = {"esp8266": "esp8266_pwm", "rp2040": "rp2040_pwm"}
+
+
 def render_component(
     comp: Component, design: Design, library: Library,
     auto_params: dict[str, dict[str, list]] | None = None,
@@ -307,9 +310,9 @@ def render_component(
     bus = _bus_for(comp.id, design)
     parent = _parent_for(comp.id, design)
     # `board` carries the chip family / variant / mcu / framework so a
-    # template can pick chip-specific platform names (e.g. rtttl uses
-    # `ledc` on ESP32, `esp8266_pwm` on ESP8266). Templates that don't
-    # need it ignore the key.
+    # template can pick chip-specific platform names. `pwm_platform` is the
+    # output platform that drives a PWM pin. Templates that don't need it
+    # ignore the key.
     try:
         board_lib = library.board(design.board.library_id)
         board_ctx = {
@@ -318,6 +321,7 @@ def render_component(
             "chip_variant": board_lib.chip_variant,
             "framework": board_lib.framework,
             "platformio_board": board_lib.platformio_board,
+            "pwm_platform": _PWM_PLATFORMS.get(board_lib.mcu, "ledc"),
         }
     except FileNotFoundError:
         board_ctx = None
@@ -567,6 +571,9 @@ def build_yaml_dict(
         if flash_size_mb:
             chip_block["flash_size"] = f"{flash_size_mb}MB"
         out["esp32"] = chip_block
+    elif board.mcu == "rp2040":
+        # One platform key covers the RP2 family; the board names the chip.
+        out["rp2"] = chip_block
     else:
         out[board.chip_variant] = chip_block
 

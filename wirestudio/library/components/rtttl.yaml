@@ -26,7 +26,7 @@ esphome:
   required_components: []
   yaml_template: |
     output:
-      - platform: {{ params.output_platform | default(('ledc' if board and board.chip_variant.startswith('esp32') else 'esp8266_pwm')) }}
+      - platform: {{ params.output_platform | default(board.pwm_platform) }}
         pin: {{ pins.OUT | tojson }}
         id: {{ id }}_out
     rtttl:
@@ -68,7 +68,7 @@ micropython:
 params_schema:
   output_platform:
     type: string
-    enum: [esp8266_pwm, ledc]
+    enum: [esp8266_pwm, ledc, rp2040_pwm]
     description: "Defaults to `ledc` on ESP32 family boards, `esp8266_pwm` on ESP8266. Override only if
       you have a specific reason."
   on_finished_playback:

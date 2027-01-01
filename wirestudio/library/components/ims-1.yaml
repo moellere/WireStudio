@@ -38,10 +38,10 @@ esphome:
     {%- set ratio = ((params.r_top | default(22000)) + bottom) / bottom %}
     output:
     {%- for n in ['EN', 'RPWM', 'LPWM'] %}
-      - platform: {{ 'ledc' if esp32 else 'esp8266_pwm' }}
+      - platform: {{ board.pwm_platform }}
         pin: {{ pins[n] | tojson }}
         id: {{ id }}_{{ n | lower }}
-        frequency: {{ params.frequency | default('16000 Hz' if esp32 else '1000 Hz') }}
+        frequency: {{ params.frequency | default('1000 Hz' if board.mcu == 'esp8266' else '16000 Hz') }}
     {%- if n == 'EN' %}
         max_power: 98%
     {%- endif %}

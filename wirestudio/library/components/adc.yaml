@@ -23,7 +23,7 @@ esphome:
         pin: {{ pins.IN | tojson }}
         name: "{{ label }}"
         id: {{ id }}
-    {%- if params.attenuation is defined %}
+    {%- if params.attenuation is defined and board.mcu == 'esp32' %}
         attenuation: {{ params.attenuation }}
     {%- endif %}
     {%- if params.update_interval is defined %}
