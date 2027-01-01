@@ -122,6 +122,7 @@ wled:
   # audio
   # audio_dac
   max98357a: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
+  uda1334a: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
   # binary_sensor
   ld2420: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
   # bus
@@ -233,6 +234,7 @@ lorawan:
   rtttl: "no meaning on this framework: the uplink carries sensor readings"
   # audio_dac
   max98357a: "no meaning on this framework: the uplink carries sensor readings"
+  uda1334a: "no meaning on this framework: the uplink carries sensor readings"
   # binary_sensor
   # bus
   level_shifter: "no meaning on this framework: passive hardware, no code on any framework"

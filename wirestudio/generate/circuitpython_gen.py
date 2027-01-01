@@ -35,7 +35,7 @@ def _unsupported(reason: str) -> None:
 _jinja.globals["unsupported"] = _unsupported
 
 _BUS_VAR_PREFIX = {"i2c": "i2c", "spi": "spi", "uart": "uart", "1wire": "ow"}
-_I2S_CLOCKS = {"LRCLK": "lrclk", "WS": "lrclk", "BCLK": "bclk"}
+_I2S_CLOCKS = {"LRCLK": "lrclk", "WS": "lrclk", "WSEL": "lrclk", "BCLK": "bclk"}
 
 
 def _pin_num(pin: object) -> int | None:

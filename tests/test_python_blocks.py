@@ -268,9 +268,10 @@ def test_micropython_microphone_reads_24_bit_samples_from_32_bit_slots(monkeypat
     assert scope["dut_level"]([16, -16]) == 16.0
 
 
+@pytest.mark.parametrize("part, channels", [("max98357a", 1), ("uda1334a", 2)])
 @pytest.mark.parametrize("framework", list(GENERATORS))
-def test_amplifier_plays_a_444_hz_tone(framework, monkeypatch):
-    design = synthetic_design(LIB.component("max98357a"), LIB, on_buses=True)
+def test_i2s_output_plays_a_444_hz_tone(framework, part, channels, monkeypatch):
+    design = synthetic_design(LIB.component(part), LIB, on_buses=True)
     code = GENERATORS[framework](design, LIB)["code"].split("\nwhile True:")[0]
     for name in ("board", "digitalio", "audiobusio", "audiocore", "machine", "array"):
         monkeypatch.setitem(sys.modules, name, StubModule(name))
@@ -281,7 +282,9 @@ def test_amplifier_plays_a_444_hz_tone(framework, monkeypatch):
     assert len(tone) == 36 and 16000 / len(tone) == pytest.approx(444.4, abs=0.1)
     assert max(tone) == 8000 and tone[0] == 0
     if framework == "micropython":
-        assert scope["dut_wave"][2:4] == (tone[1] & 0xFFFF).to_bytes(2, "little")
+        assert len(scope["dut_wave"]) == 72 * channels
+        sample = (tone[1] & 0xFFFF).to_bytes(2, "little")
+        assert scope["dut_wave"][2 * channels:4 * channels] == sample * channels
 
 
 def test_camera_maps_resolution_and_clock():

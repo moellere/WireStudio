@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`uda1334a`**, the CJMCU-1334 stereo I2S line-out DAC, with its six mode
+  pins tied to ground. `line-out-player` is the example.
 - **Boards `nodemcu-v3`** (LoLin, CH340) **and `esp12e`** (a bare ESP-12E/F
   on a breakout). A 3.3 V signal on the bare module's undivided ADC warns.
 - **`enc28j60`**, wired Ethernet over SPI for the ESP32. A design with both
@@ -70,6 +72,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`max98357a` playback on an ESP32 without PSRAM**: the media player asked
+  for a 1 MB buffer, which can't be allocated there. `buffer_size` is now a
+  parameter, 50000 by default; raise it with PSRAM.
 - **Unused pins in a drawn circuit block** get a no-connect in the
   schematic instead of a wire that ends nowhere.
 - **`dht` and `tcrt5000` avoid pins without an internal pull-up**. The

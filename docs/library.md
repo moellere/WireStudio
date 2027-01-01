@@ -2,7 +2,7 @@
 
 [← docs index](index.md)
 
-Every board, component and module currently shipped: 30 boards, 162
+Every board, component and module currently shipped: 30 boards, 163
 components (45 of them unverified drafts), 11 modules. For which entries are
 exercised by a bundled example, see
 [library-coverage.md](library-coverage.md).
@@ -212,6 +212,7 @@ _Light / audio / camera:_
 - `esp32_rmt_led_strip` — same WS2812 / SK6812 silicon, ESP32 RMT-driven (preferred on ESP32 / S2 / S3 / C3)
 - `apa102` — APA102 / SK9822 addressable RGB strip (DotStar, SPI-style)
 - `max98357a` — Maxim Class-D mono I2S amp + DAC
+- `uda1334a` — stereo I2S line-out DAC (the CJMCU-1334 board); its audio outputs are nets `LOUT`, `ROUT` and `AGND` a connector can take
 - `i2s_microphone` — I2S / PDM microphone (SPM1423 on the M5Stack Atom Echo / AtomU, or a standard I2S mic)
 - `rtttl` — piezo buzzer + RTTTL melody player (PWM output)
 - `remote_transmitter` — IR transmitter / blaster on a single GPIO (the onboard IR LED on the M5Stack Atom family)

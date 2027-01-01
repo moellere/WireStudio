@@ -1,0 +1,148 @@
+id: uda1334a
+name: UDA1334A I2S stereo line-out DAC (CJMCU-1334)
+category: audio_dac
+use_cases: [audio_output, media_player, line_out, stereo]
+aliases: ["cjmcu-1334", "wcmcu-1334", "adafruit 3678", "uda1334", "uda1334ats"]
+
+electrical:
+  # VIN feeds the board's 3.3 V regulator; the chip itself takes 2.4-3.6 V.
+  vcc_min: 3.3
+  vcc_max: 5.0
+  # The chip alone, both supplies, in audio mode.
+  current_ma_typical: 6
+  current_ma_peak: 6
+  pins:
+  - {role: VIN, kind: power}
+  - {role: GND, kind: ground}
+  - {role: WSEL, kind: i2s_lrclk}
+  - {role: DIN, kind: i2s_dout, voltage: 3.3}
+  - {role: BCLK, kind: i2s_bclk}
+  # Mode straps. Adafruit's board pulls them low; the CJMCU clone can leave
+  # them floating, which mutes it or plays noise, so each goes to ground.
+  - {role: SCLK, kind: ground}
+  - {role: SF1, kind: ground}
+  - {role: MUTE, kind: ground}
+  - {role: SF0, kind: ground}
+  - {role: PLL, kind: ground}
+  - {role: DEEM, kind: ground}
+  passives: []
+
+esphome:
+  platforms: [esp32]
+  required_components: [i2s_audio]
+  yaml_template: |
+    speaker:
+      - platform: i2s_audio
+        id: {{ id }}_spk
+        dac_type: external
+        i2s_dout_pin: {{ pins.DIN | tojson }}
+        channel: stereo
+        sample_rate: {{ params.sample_rate | default(48000) }}
+    media_player:
+      - platform: speaker
+        name: "{{ label }}"
+        id: {{ id }}
+        buffer_size: {{ params.buffer_size | default(50000) }}
+        announcement_pipeline:
+          speaker: {{ id }}_spk
+          num_channels: 2
+
+# A half-second 444 Hz tone at start-up, on both channels.
+circuitpython:
+  imports: ["import array", "import math", "import audiobusio", "import audiocore"]
+  setup: |
+    {{ id }} = audiobusio.I2SOut(P({{ pins.BCLK }}), P({{ pins.WSEL }}), P({{ pins.DIN }}))
+    {{ id }}_tone = [int(math.sin(2 * math.pi * k / 36) * 8000) for k in range(36)]
+    {{ id }}_wave = audiocore.RawSample(array.array("h", [s for s in {{ id }}_tone for _ in range(2)]),
+                                        channel_count=2, sample_rate=16000)
+    {{ id }}.play({{ id }}_wave, loop=True)
+    time.sleep(0.5)
+    {{ id }}.stop()
+
+micropython:
+  imports: ["import math", "from machine import I2S"]
+  setup: |
+    {{ id }} = I2S(0, sck=Pin({{ pins.BCLK }}), ws=Pin({{ pins.WSEL }}), sd=Pin({{ pins.DIN }}), mode=I2S.TX,
+                   bits=16, format=I2S.STEREO, rate=16000, ibuf=8000)
+    {{ id }}_tone = [int(math.sin(2 * math.pi * k / 36) * 8000) for k in range(36)]
+    {{ id }}_wave = bytes(b for s in {{ id }}_tone for b in (s & 0xFF, s >> 8 & 0xFF) * 2)
+    for {{ id }}_n in range(222):
+        {{ id }}.write({{ id }}_wave)
+
+params_schema:
+  sample_rate:
+    type: integer
+    enum: [16000, 44100, 48000]
+    default: 48000
+  buffer_size:
+    type: integer
+    default: 50000
+
+notes: |
+  Line level only: it drives an amplifier's input (3 kohm or more), not a
+  speaker. Use the 3.5 mm jack, or the nets LOUT, ROUT and AGND: give a
+  connector position the net target <this part>.LOUT.
+
+  Wire all six pins of the short header to GND: SCLK, SF1, MUTE, SF0, PLL
+  and DEEM. Left open on the CJMCU-1334, they can mute it or play white
+  noise. 3VO is the regulator's output; leave it unconnected.
+
+  WSEL is the word select (LRCLK). SCLK is not the bit clock: that is BCLK.
+  The sample rate stays at or below 48 kHz while SCLK is at GND.
+
+  buffer_size suits an ESP32 without PSRAM. With PSRAM enabled, raise it to
+  1000000, ESPHome's default, for steadier streaming.
+kicad:
+  symbol_lib: Connector_Generic
+  symbol: Conn_01x09
+  footprint: Connector_PinSocket_2.54mm:PinSocket_1x09_P2.54mm_Vertical
+  value: CJMCU-1334
+# The board's two headers. 3VO, pin 2 of the long one, stays open.
+subcircuit:
+  parts:
+  - id: j_audio
+    ref_prefix: J
+    kicad: {symbol_lib: Connector_Generic, symbol: Conn_01x09, footprint: "Connector_PinSocket_2.54mm:PinSocket_1x09_P2.54mm_Vertical", value: CJMCU-1334 audio side}
+    pins: {"1": VIN, "3": GND, "4": WSEL, "5": DIN, "6": BCLK, "7": LOUT, "8": AGND, "9": ROUT}
+  - id: j_mode
+    ref_prefix: J
+    kicad: {symbol_lib: Connector_Generic, symbol: Conn_01x06, footprint: "Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical", value: CJMCU-1334 mode side}
+    pins: {"1": SCLK, "2": SF1, "3": MUTE, "4": SF0, "5": PLL, "6": DEEM}
+  # Grid units (1.27 mm), x right, y down.
+  schematic:
+    parts:
+      j_audio: {at: [20, 10]}
+      j_mode: {at: [48, 8]}
+    wires:
+      - [[16, 2], [12, 2]]
+      - [[16, 6], [12, 6]]
+      - [[16, 8], [12, 8]]
+      - [[16, 10], [12, 10]]
+      - [[16, 12], [12, 12]]
+      - [[16, 14], [12, 14]]
+      - [[16, 16], [12, 16]]
+      - [[16, 18], [12, 18]]
+      - [[44, 4], [40, 4]]
+      - [[44, 6], [40, 6]]
+      - [[44, 8], [40, 8]]
+      - [[44, 10], [40, 10]]
+      - [[44, 12], [40, 12]]
+      - [[44, 14], [40, 14]]
+    nodes:
+      VIN: [{at: [12, 2], kind: power, rot: 90}]
+      GND: [{at: [12, 6], kind: power, rot: 270}]
+      WSEL: [{at: [12, 8], rot: 180}]
+      DIN: [{at: [12, 10], rot: 180}]
+      BCLK: [{at: [12, 12], rot: 180}]
+      LOUT: [{at: [12, 14], rot: 180}]
+      AGND: [{at: [12, 16], rot: 180}]
+      ROUT: [{at: [12, 18], rot: 180}]
+      SCLK: [{at: [40, 4], kind: power, rot: 270}]
+      SF1: [{at: [40, 6], kind: power, rot: 270}]
+      MUTE: [{at: [40, 8], kind: power, rot: 270}]
+      SF0: [{at: [40, 10], kind: power, rot: 270}]
+      PLL: [{at: [40, 12], kind: power, rot: 270}]
+      DEEM: [{at: [40, 14], kind: power, rot: 270}]
+tasmota:
+  pins: {DIN: I2S_DOUT}
+  bus: {lrclk: I2S_WS, bclk: I2S_BCLK}

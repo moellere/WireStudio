@@ -31,6 +31,7 @@ media_player:
 - platform: speaker
   name: Esp32 Audio Media Player
   id: amp
+  buffer_size: 50000
   announcement_pipeline:
     speaker: amp_spk
     num_channels: 2
