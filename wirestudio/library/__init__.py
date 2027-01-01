@@ -327,6 +327,9 @@ class LibraryComponent(_Strict):
     category: str
     use_cases: list[str] = Field(default_factory=list)
     aliases: list[str] = Field(default_factory=list)
+    # Blocks nobody has filled in from a datasheet yet. ESPHome's schema
+    # gives a drafted part its template and pin roles, nothing more.
+    unverified: list[Literal["electrical", "kicad"]] = Field(default_factory=list)
     electrical: Electrical = Field(default_factory=Electrical)
     esphome: EsphomeSpec = Field(default_factory=EsphomeSpec)
     lorawan: Optional[LorawanSpec] = None

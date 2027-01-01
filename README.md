@@ -148,8 +148,8 @@ clear before merging, [`CHANGELOG.md`](CHANGELOG.md) for per-release
 deltas, and [`docs/architecture.md`](docs/architecture.md) for the design decisions.
 
 Tested against ESPHome **`==2026.6.5`** (pinned in
-`.github/workflows/esphome-config.yml` + bumped deliberately). When
-that pin moves, this line moves with it. The releases around the pin
+`scripts/esphome_version.txt`, moved by the weekly `esphome-absorb`
+workflow's pull request). The releases around the pin
 that every example also validates on, and the component behind any
 failure elsewhere, are in [`docs/esphome-support.md`](docs/esphome-support.md),
 built from the weekly `esphome-matrix` sweep.

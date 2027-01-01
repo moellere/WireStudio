@@ -246,6 +246,31 @@ def check_electrical(design: Design, library: Library) -> list[DesignWarning]:
     return out
 
 
+def check_unverified(design: Design, library: Library) -> list[DesignWarning]:
+    """One warning per library part whose electrical or KiCad data nobody
+    has filled in: the other checks pass over what an entry leaves out."""
+    used: dict[str, list[str]] = {}
+    for comp in design.components:
+        used.setdefault(comp.library_id, []).append(comp.id)
+    out: list[DesignWarning] = []
+    for library_id, ids in used.items():
+        try:
+            unverified = library.component(library_id).unverified
+        except FileNotFoundError:
+            continue
+        gaps = []
+        if "electrical" in unverified:
+            gaps.append("its supply voltage, current, logic level and pull-ups are unknown and unchecked; "
+                        "read the datasheet before wiring it")
+        if "kicad" in unverified:
+            gaps.append("it is left out of the schematic, PCB and BOM")
+        if gaps:
+            out.append(DesignWarning(
+                level="warn", code="component_unverified",
+                text=f"{', '.join(ids)} ({library_id}): {'; '.join(gaps)}"))
+    return out
+
+
 def check_net_targets(design: Design, library: Library) -> list[DesignWarning]:
     """Every `net` target points at a net the design actually has, and sits on
     a passthrough pin. An unassigned one is reported at info level: a fresh

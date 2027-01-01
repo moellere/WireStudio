@@ -76,7 +76,10 @@ RESERVED_BUS_IDS = frozenset({"uart0", "uart1", "uart2", "spi0", "spi1"})
 
 def generated_bus_id(bus_type: str, n: int) -> str:
     """The n-th generated id for a bus type: i2c0, i2c1, ... and, for the
-    types whose plain names ESPHome reserves, uart_bus0, spi_bus0, ..."""
+    types whose plain names ESPHome reserves, uart_bus0, spi_bus0, ...
+    A 1-Wire bus is wire0: an ESPHome id can't start with a digit."""
+    if bus_type == "1wire":
+        return f"wire{n}"
     if f"{bus_type}0" in RESERVED_BUS_IDS:
         return f"{bus_type}_bus{n}"
     return f"{bus_type}{n}"

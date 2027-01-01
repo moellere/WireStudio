@@ -58,6 +58,7 @@ export interface ProtoboardLayoutResponse {
 }
 
 export interface ComponentSummary {
+  unverified?: string[]; // blocks nobody has filled in from a datasheet
   id: string;
   name: string;
   category: string;

@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **The library follows ESPHome.** A weekly `esphome-absorb` workflow runs
+  every bundled example on the newest ESPHome release, moves the pin, and
+  opens a pull request with a draft component for each part the library
+  lacks. Drafts carry `unverified:` for the electrical and KiCad data
+  ESPHome's schema doesn't have: they render ESPHome YAML, and a design
+  using one gets a `component_unverified` warning.
+
+### Changed
+
+- The ESPHome pin is one file, `scripts/esphome_version.txt`, which every
+  workflow reads. The workflows that install it run Python 3.12, which
+  ESPHome 2026.7 and later need.
+
+### Fixed
+
+- The studio named a new 1-Wire bus `1wire0`, which ESPHome refuses: an id
+  can't start with a digit. It is `wire0` now.
+
 ## [1.5.0] — 2026-12-31
 
 ### Added

@@ -1,0 +1,106 @@
+name: esphome-absorb
+
+# The library follows ESPHome. Once a week, against the newest release:
+# run every bundled example on it, draft components for the parts ESPHome
+# supports and the library lacks, move the pin, and open one pull request
+# with the lot. scripts/esphome_absorb.py does the work and says what it
+# left out; nothing lands without a merge.
+#
+# One pull request at a time: while the last one is open this run stops,
+# so edits made on its branch are never overwritten.
+#
+# A failed run means the newest release rejects a bundled example. The
+# log names it; the pin stays where it is until that is fixed.
+
+on:
+  schedule:
+    - cron: '0 12 * * 1'   # 12:00 UTC Monday, after the other ESPHome jobs
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Fill the run up to this many parts from the backlog"
+        default: "25"
+      retry:
+        description: "Try the deferred parts again too"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write   # starts the gates on the new branch
+
+concurrency:
+  group: esphome-absorb
+  cancel-in-progress: false
+
+env:
+  BRANCH: esphome-absorb
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  absorb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Is the last pull request still open?
+        id: open
+        run: |
+          url=$(gh pr list --head "$BRANCH" --state open --json url --jq '.[0].url // ""')
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          if [ -n "$url" ]; then
+            echo "::notice::Merge or close $url first; nothing was changed."
+          fi
+
+      - uses: actions/setup-python@v7
+        if: steps.open.outputs.url == ''
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install studio + the newest ESPHome
+        if: steps.open.outputs.url == ''
+        run: pip install -e . --upgrade esphome
+
+      - name: Draft components and move the pin
+        if: steps.open.outputs.url == ''
+        env:
+          LIMIT: ${{ inputs.limit || '25' }}
+          RETRY: ${{ inputs.retry && '--retry' || '' }}
+        run: |
+          python scripts/esphome_absorb.py --write --limit "$LIMIT" $RETRY --summary "$RUNNER_TEMP/body.md"
+          cat "$RUNNER_TEMP/body.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open the pull request
+        if: steps.open.outputs.url == ''
+        run: |
+          git add -A
+          if git diff --cached --quiet; then
+            echo "::notice::Nothing new in ESPHome."
+            exit 0
+          fi
+          version=$(cat scripts/esphome_version.txt)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git commit -q -m "library: absorb parts from ESPHome $version"
+          git push --force origin "$BRANCH"
+          # A push or pull request made with the workflow's own token starts
+          # no other workflow, except by dispatch.
+          gh workflow run tests.yml --ref "$BRANCH"
+          gh workflow run esphome-config.yml --ref "$BRANCH"
+          {
+            cat "$RUNNER_TEMP/body.md"
+            echo
+            echo "GitHub starts no checks on a pull request a workflow opens, so this run started \`tests\` and \`esphome-config\` itself. Close and reopen the pull request to run the rest."
+          } > "$RUNNER_TEMP/pr.md"
+          gh pr create --base main --head "$BRANCH" \
+            --title "library: absorb parts from ESPHome $version" \
+            --body-file "$RUNNER_TEMP/pr.md" || {
+            echo "::error::The branch $BRANCH is pushed, but the pull request was refused. Allow it under Settings > Actions > General > 'Allow GitHub Actions to create and approve pull requests', or open it by hand."
+            exit 1
+          }

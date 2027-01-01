@@ -122,27 +122,41 @@ caveat above applies if the install trips on `paho-mqtt`.
 
 ### Bumping the pinned ESPHome
 
-The pin is in **three** places: `.github/workflows/esphome-config.yml`,
-`.github/workflows/esphome-compile.yml` (weekly compile smoke; see
-below), and `README.md` (the version we advertise). Bump all three
-in the same diff. The bump PR's burden of proof is "the gate passes
-against the new version" — not "the new version is fashionable."
+The pin is one file, `scripts/esphome_version.txt`; every workflow that
+installs the pinned ESPHome reads it. The weekly
+[`esphome-absorb`](.github/workflows/esphome-absorb.yml) workflow moves
+it: it runs every bundled example on the newest release and, when they
+all validate, opens a pull request with the new pin, the support table,
+the integration names in `wirestudio/generate/esphome_integrations.txt`
+and drafts of the parts the release added. When an example fails, the
+run fails, names it, and leaves the pin alone.
+
+By hand, with the release you want installed (Python 3.12 from ESPHome
+2026.7 on):
+
+```sh
+python scripts/esphome_absorb.py --write             # pin and drafts
+python scripts/esphome_absorb.py --write --limit 0   # skip the backlog
+python scripts/esphome_absorb.py --only vl53l1x      # print one draft
+```
+
+See "Absorbed components" in [`docs/library.md`](docs/library.md) for
+what a draft is and how to finish one.
 
 The [`esphome-matrix`](.github/workflows/esphome-matrix.yml) workflow
 (scheduled + manual) runs the example gate across the pin, the stables
 since, and the floor the support table claims, and charges each failure
 to the library components ESPHome's error names. Its `table` job writes
 the merged result to the job summary and the `esphome-support`
-artifact. When a candidate release is clean across the board, bump the
-pin and add the release to the matrix list; when it is red, the table
-names the component.
+artifact. It sweeps the releases that have a file in
+`scripts/esphome_support/`; add one to sweep another.
 
 To refresh the committed table, download the sweep's
 `esphome-support-<version>` artifacts into `scripts/esphome_support/`
 (one JSON per release) and run `python scripts/esphome_support.py`,
 which rewrites `docs/esphome-support.md`; `tests/test_esphome_support.py`
-holds the table to those files. A release dropped from the matrix is
-dropped from that directory too.
+holds the table to those files. Delete a release's file to stop sweeping
+it.
 
 ### Refreshing the image constraints
 

@@ -163,6 +163,8 @@ def _passes_constraints(c: LibraryComponent, constraints: Constraints) -> bool:
 # lift it above an equally-matched part that has to be ordered, never
 # enough to override a clearly stronger text match.
 _INVENTORY_BOOST = 5.0
+# A curated part wins over an equal match whose electrical data is blank.
+_UNVERIFIED_PENALTY = 5.0
 
 
 def recommend_components(
@@ -223,6 +225,9 @@ def recommend_components(
         elif parts_total:
             score += _INVENTORY_BOOST * parts_on_hand / parts_total
 
+        if c.unverified:
+            score -= _UNVERIFIED_PENALTY
+
         rationale_bits = []
         if matched_tokens:
             rationale_bits.append(f"matched {', '.join(matched_tokens)}")
@@ -237,6 +242,9 @@ def recommend_components(
             rationale_bits.append(f"used in {in_examples} example{'s' if in_examples != 1 else ''}")
         if c.electrical.current_ma_peak:
             rationale_bits.append(f"~{int(c.electrical.current_ma_peak)}mA peak")
+
+        if c.unverified:
+            rationale_bits.append(f"{' and '.join(c.unverified)} data not filled in: check the datasheet")
 
         out.append(Recommendation(
             library_id=c.id,

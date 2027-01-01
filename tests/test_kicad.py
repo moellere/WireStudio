@@ -136,7 +136,7 @@ def test_every_library_entry_has_a_kicad_block(lib):
     optimal -- this test surfaces the gap loudly so the author either
     adds a block or explicitly opts out by deleting this assertion."""
     from pathlib import Path
-    unmapped_components = [c.id for c in lib.list_components() if c.kicad is None]
+    unmapped_components = [c.id for c in lib.list_components() if c.kicad is None and "kicad" not in c.unverified]
     unmapped_boards = [
         p.stem for p in Path(__file__).resolve().parent.parent.glob("library/boards/*.yaml")
         if lib.board(p.stem).kicad is None
