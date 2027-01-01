@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`ims-1`**, the IMS-1 high-current H-bridge module: an hbridge fan with
+  the duty capped at the datasheet's 98%, and the motor's supply voltage
+  and current read through dividers. `winch-driver` is its example.
 - **The library follows ESPHome.** A weekly `esphome-absorb` workflow runs
   every bundled example on the newest ESPHome release, moves the pin, and
   opens a pull request with a draft component for each part the library

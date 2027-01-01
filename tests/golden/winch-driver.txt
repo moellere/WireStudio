@@ -1,0 +1,21 @@
++----------------------------------------------------------------------------------+
+|  ESP32-DevKitC-V4  ---  winch-driver                                             |
++----------------------------------------------------------------------------------+
+|  Rails: 5V, 3V3, GND                                                             |
+|                                                                                  |
+|  winch  [IMS-1 high-current H-bridge motor driver (RPWM / LPWM / EN)]  -- Winch  |
+|    EN    -> GPIO25                                                               |
+|    RPWM  -> GPIO26                                                               |
+|    LPWM  -> GPIO27                                                               |
+|    CT    -> GPIO34                                                               |
+|    VT    -> GPIO35                                                               |
+|    GND   -> rail GND                                                             |
+|                                                                                  |
+|  BOM:                                                                            |
+|    - ESP32-DevKitC-V4                                                            |
+|    - IMS-1 high-current H-bridge motor driver (RPWM / LPWM / EN)  (winch)        |
+|                                                                                  |
+|  Power: ~0mA typical, ~0mA peak (budget 500mA)  OK                               |
+|                                                                                  |
+|  Warnings: none                                                                  |
++----------------------------------------------------------------------------------+

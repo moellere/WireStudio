@@ -55,6 +55,7 @@ tasmota:
   # actuator
   hbridge: "deferred: needs a two-relay or two-PWM template rule; Tasmota has no H-bridge function"
   hbridge_mosfet: "deferred: needs the same template rule as hbridge"
+  ims-1: "deferred: needs the same template rule as hbridge"
   uln2003: "no driver upstream: Tasmota drives steppers through the A4988 driver only"
   # binary_sensor
   ld2420: "no driver upstream: Tasmota has an LD2410 driver, not an LD2420 one"
@@ -94,6 +95,7 @@ wled:
   # actuator
   hbridge: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
   hbridge_mosfet: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
+  ims-1: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
   servo: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
   uln2003: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
   # audio
@@ -188,6 +190,7 @@ lorawan:
   # actuator
   hbridge: "no meaning on this framework: the uplink carries sensor readings"
   hbridge_mosfet: "no meaning on this framework: the uplink carries sensor readings"
+  ims-1: "no meaning on this framework: the uplink carries sensor readings"
   servo: "no meaning on this framework: the uplink carries sensor readings"
   uln2003: "no meaning on this framework: the uplink carries sensor readings"
   # audio

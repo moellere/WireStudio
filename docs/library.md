@@ -162,6 +162,7 @@ _Actuators / power:_
 - `servo` — hobby servo (SG90 / MG90S class, 50Hz PWM)
 - `hbridge` — two-input H-bridge DC motor driver (DRV8833 / TB6612 / L298N / relay pair); bare outputs, interlocked switches, or an hbridge fan
 - `hbridge_mosfet` — the same interface as a discrete IRF4905 / IRFZ44N bridge; its `subcircuit` expands into 15 parts in the schematic, PCB and BOM
+- `ims-1` — IMS-1 high-current H-bridge module (20-50 A, RPWM / LPWM / EN) as an hbridge fan capped at 98% duty, with motor current and supply voltage read through dividers
 - `usb_c_power_in` — USB-C receptacle feeding the 5 V rail, with the two 5.1k CC pull-downs a C-to-C source needs and a bulk cap; power only, no ESPHome config (`r_cc` / `c_bulk` set the values)
 
 _Building blocks (discrete subcircuits, checked like any component; each expands into its parts in the schematic, PCB, BOM and inventory check, and declares the electrical rules it is held to under `verify:`):_

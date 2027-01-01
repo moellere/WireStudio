@@ -1,0 +1,61 @@
+esphome:
+  name: winch-driver
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+  flash_size: 4MB
+logger: {}
+api:
+  encryption:
+    key: !secret api_key
+ota:
+- platform: esphome
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+output:
+- platform: ledc
+  pin: GPIO25
+  id: winch_en
+  frequency: 16000 Hz
+  max_power: 98%
+- platform: ledc
+  pin: GPIO26
+  id: winch_rpwm
+  frequency: 16000 Hz
+- platform: ledc
+  pin: GPIO27
+  id: winch_lpwm
+  frequency: 16000 Hz
+fan:
+- platform: hbridge
+  id: winch
+  name: Winch
+  pin_a: winch_lpwm
+  pin_b: winch_rpwm
+  enable_pin: winch_en
+  decay_mode: fast
+sensor:
+- platform: adc
+  pin: GPIO34
+  id: winch_current
+  name: Winch current
+  device_class: current
+  unit_of_measurement: A
+  accuracy_decimals: 1
+  update_interval: 1s
+  attenuation: 12db
+  filters:
+  - multiply: 20.6452
+- platform: adc
+  pin: GPIO35
+  id: winch_voltage
+  name: Winch voltage
+  device_class: voltage
+  unit_of_measurement: V
+  accuracy_decimals: 1
+  update_interval: 1s
+  attenuation: 12db
+  filters:
+  - multiply: 10.264
