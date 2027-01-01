@@ -1,0 +1,107 @@
+# Drafted by scripts/esphome_absorb.py from ESPHome 2026.12.3's schema.
+# https://esphome.io/components/motion/qmi8658
+id: qmi8658
+name: QMI8658 Accelerometer/Gyroscope Sensor
+category: motion
+use_cases:
+- temperature
+- motion
+unverified:
+- electrical
+- kicad
+
+electrical:
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: SDA, kind: i2c_sda}
+  - {role: SCL, kind: i2c_scl}
+
+esphome:
+  required_components: [i2c]
+  yaml_template: |
+    qmi8658:
+      id: {{ id }}
+    motion:
+      - platform: qmi8658
+        id: {{ id }}_motion
+        i2c_id: {{ bus.id }}
+        address: {{ params.address | default('0x6B') }}
+      {%- if params.accelerometer_odr is defined %}
+        accelerometer_odr: {{ params.accelerometer_odr | tojson }}
+      {%- endif %}
+      {%- if params.accelerometer_range is defined %}
+        accelerometer_range: {{ params.accelerometer_range | tojson }}
+      {%- endif %}
+      {%- if params.gyroscope_odr is defined %}
+        gyroscope_odr: {{ params.gyroscope_odr | tojson }}
+      {%- endif %}
+      {%- if params.gyroscope_range is defined %}
+        gyroscope_range: {{ params.gyroscope_range | tojson }}
+      {%- endif %}
+    sensor:
+      - platform: qmi8658
+        id: {{ id }}_sensor
+        qmi8658_id: {{ id }}_motion
+        name: "{{ label }}"
+      {%- if params.type is defined %}
+        type: {{ params.type | tojson }}
+      {%- endif %}
+
+params_schema:
+  address:
+    type: string
+    default: '0x6B'
+  accelerometer_odr:
+    type: string
+    enum:
+    - 31_25HZ
+    - 62_5HZ
+    - 125HZ
+    - 250HZ
+    - 500HZ
+    - 1000HZ
+    - 2000HZ
+    - 4000HZ
+    - 8000HZ
+    description: 'ESPHome default: 1000HZ'
+  accelerometer_range:
+    type: string
+    enum:
+    - 2G
+    - 4G
+    - 8G
+    - 16G
+    description: 'ESPHome default: 4G'
+  gyroscope_odr:
+    type: string
+    enum:
+    - 31_25HZ
+    - 62_5HZ
+    - 125HZ
+    - 250HZ
+    - 500HZ
+    - 1000HZ
+    - 2000HZ
+    - 4000HZ
+    - 8000HZ
+    description: 'ESPHome default: 1000HZ'
+  gyroscope_range:
+    type: string
+    enum:
+    - 16DPS
+    - 32DPS
+    - 64DPS
+    - 128DPS
+    - 256DPS
+    - 512DPS
+    - 1024DPS
+    - 2048DPS
+    description: 'ESPHome default: 2048DPS'
+  type:
+    type: string
+    enum:
+    - temperature
+
+notes: Drafted from ESPHome's schema, which has no electrical data. Check the supply voltage, logic level
+  and pull-ups against the datasheet before wiring it.

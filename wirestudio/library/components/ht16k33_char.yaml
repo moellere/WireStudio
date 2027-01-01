@@ -1,0 +1,59 @@
+# Drafted by scripts/esphome_absorb.py from ESPHome 2026.12.3's schema.
+# https://esphome.io/components/display/ht16k33_char
+id: ht16k33_char
+name: HT16K33 Character Display
+category: display
+use_cases:
+- display
+unverified:
+- electrical
+- kicad
+
+electrical:
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: SDA, kind: i2c_sda}
+  - {role: SCL, kind: i2c_scl}
+
+esphome:
+  required_components: [i2c]
+  yaml_template: |
+    display:
+      - platform: ht16k33_char
+        id: {{ id }}
+        i2c_id: {{ bus.id }}
+        device: {{ params.device | default('ADAFRUIT_7_SEG_.56IN') | tojson }}
+        address: {{ params.address | default('0x70') }}
+      {%- if params.intensity is defined %}
+        intensity: {{ params.intensity | tojson }}
+      {%- endif %}
+      {%- if params.max_buffer_length is defined %}
+        max_buffer_length: {{ params.max_buffer_length | tojson }}
+      {%- endif %}
+      {%- if params.lambda_ is defined %}
+        lambda: {{ params.lambda_ | tojson }}
+      {%- endif %}
+
+params_schema:
+  device:
+    type: string
+    enum:
+    - ADAFRUIT_7_SEG_.56IN
+    default: ADAFRUIT_7_SEG_.56IN
+    description: ESPHome requires this; the default is only its first value.
+  address:
+    type: string
+    default: '0x70'
+  intensity:
+    type: integer
+    description: 'ESPHome default: 15'
+  max_buffer_length:
+    type: integer
+    description: 'ESPHome default: 8'
+  lambda_:
+    type: string
+    description: ESPHome display lambda (C++).
+
+notes: Drafted from ESPHome's schema, which has no electrical data. Check the supply voltage, logic level
+  and pull-ups against the datasheet before wiring it.

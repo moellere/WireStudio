@@ -1,0 +1,55 @@
+# Drafted by scripts/esphome_absorb.py from ESPHome 2026.12.3's schema.
+# https://esphome.io/components/display/sh1122
+id: sh1122_spi
+name: SH1122 OLED Display (SPI)
+category: display
+use_cases:
+- display
+unverified:
+- electrical
+- kicad
+
+electrical:
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: CLK, kind: spi_clk}
+  - {role: MOSI, kind: spi_mosi}
+  - {role: CS, kind: spi_cs}
+  - {role: DC, kind: digital_out}
+
+esphome:
+  required_components: [spi]
+  yaml_template: |
+    display:
+      - platform: sh1122_spi
+        id: {{ id }}
+        spi_id: {{ bus.id }}
+        cs_pin: {{ pins.CS | tojson }}
+        dc_pin: {{ pins.DC | tojson }}
+      {%- if params.brightness is defined %}
+        brightness: {{ params.brightness | tojson }}
+      {%- endif %}
+      {%- if params.model is defined %}
+        model: {{ params.model | tojson }}
+      {%- endif %}
+      {%- if params.lambda_ is defined %}
+        lambda: {{ params.lambda_ | tojson }}
+      {%- endif %}
+
+params_schema:
+  brightness:
+    type: string
+    description: 'ESPHome default: 1.0'
+  model:
+    type: string
+    enum:
+    - SH1122_256X64
+    description: 'ESPHome default: SH1122_256X64'
+  lambda_:
+    type: string
+    description: ESPHome display lambda (C++).
+
+notes: Drafted from ESPHome's schema, which has no electrical data. Check the supply voltage, logic level
+  and pull-ups against the datasheet before wiring it. ESPHome also takes reset_pin, which this entry
+  does not expose.

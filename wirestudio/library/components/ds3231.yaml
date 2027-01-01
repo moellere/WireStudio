@@ -1,0 +1,101 @@
+# Drafted by scripts/esphome_absorb.py from ESPHome 2026.12.3's schema.
+# https://esphome.io/components/ds3231
+id: ds3231
+name: DS3231 Real-Time Clock
+category: sensor
+use_cases:
+- temperature
+- problem
+- sensor
+unverified:
+- electrical
+- kicad
+
+electrical:
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: SDA, kind: i2c_sda}
+  - {role: SCL, kind: i2c_scl}
+
+esphome:
+  required_components: [i2c]
+  yaml_template: |
+    ds3231:
+      id: {{ id }}
+      i2c_id: {{ bus.id }}
+      address: {{ params.address | default('0x68') }}
+    {%- if params.aging_offset is defined %}
+      aging_offset: {{ params.aging_offset | tojson }}
+    {%- endif %}
+    {%- if params.alarm_check_interval is defined %}
+      alarm_check_interval: {{ params.alarm_check_interval | tojson }}
+    {%- endif %}
+    {%- if params.auto_clear_alarms is defined %}
+      auto_clear_alarms: {{ params.auto_clear_alarms | tojson }}
+    {%- endif %}
+    {%- if params.battery_backed_square_wave is defined %}
+      battery_backed_square_wave: {{ params.battery_backed_square_wave | tojson }}
+    {%- endif %}
+    {%- if params.output_32khz is defined %}
+      output_32khz: {{ params.output_32khz | tojson }}
+    {%- endif %}
+    {%- if params.square_wave_frequency is defined %}
+      square_wave_frequency: {{ params.square_wave_frequency | tojson }}
+    {%- endif %}
+    sensor:
+      - platform: ds3231
+        id: {{ id }}_sensor
+        ds3231_id: {{ id }}
+        name: "{{ label }}"
+      {%- if params.update_interval is defined %}
+        update_interval: {{ params.update_interval | tojson }}
+      {%- endif %}
+    binary_sensor:
+      - platform: ds3231
+        id: {{ id }}_binary_sensor
+        ds3231_id: {{ id }}
+        alarm_1:
+          id: {{ id }}_alarm_1
+          name: "{{ label }} Alarm 1"
+        alarm_2:
+          id: {{ id }}_alarm_2
+          name: "{{ label }} Alarm 2"
+        oscillator_stopped:
+          id: {{ id }}_oscillator_stopped
+          name: "{{ label }} Oscillator Stopped"
+    time:
+      - platform: ds3231
+        id: {{ id }}_time
+        ds3231_id: {{ id }}
+
+params_schema:
+  address:
+    type: string
+    default: '0x68'
+  aging_offset:
+    type: integer
+  alarm_check_interval:
+    type: string
+    description: 'ESPHome default: 1s'
+  auto_clear_alarms:
+    type: boolean
+    description: 'ESPHome default: True'
+  battery_backed_square_wave:
+    type: boolean
+  output_32khz:
+    type: boolean
+  square_wave_frequency:
+    type: string
+    enum:
+    - '1'
+    - '1024'
+    - '4096'
+    - '8192'
+  update_interval:
+    type: string
+    description: 'ESPHome default: 60s'
+
+notes: Drafted from ESPHome's schema, which has no electrical data. Check the supply voltage, logic level
+  and pull-ups against the datasheet before wiring it. ESPHome also takes interrupt_pin, which this entry
+  does not expose.

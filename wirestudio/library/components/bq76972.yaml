@@ -1,0 +1,137 @@
+# Drafted by scripts/esphome_absorb.py from ESPHome 2026.12.3's schema.
+# https://esphome.io/components/sensor/bq76972
+id: bq76972
+name: Texas Instruments BQ76972 Battery Monitor
+category: sensor
+use_cases:
+- temperature
+- voltage
+- sensor
+unverified:
+- electrical
+- kicad
+
+electrical:
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: SDA, kind: i2c_sda}
+  - {role: SCL, kind: i2c_scl}
+
+esphome:
+  required_components: [i2c]
+  yaml_template: |
+    bq76972:
+      id: {{ id }}
+      i2c_id: {{ bus.id }}
+      address: {{ params.address | default('0x08') }}
+    {%- if params.crc_enabled is defined %}
+      crc_enabled: {{ params.crc_enabled | tojson }}
+    {%- endif %}
+    {%- if params.reg_disabled is defined %}
+      reg_disabled: {{ params.reg_disabled | tojson }}
+    {%- endif %}
+    {%- if params.update_interval is defined %}
+      update_interval: {{ params.update_interval | tojson }}
+    {%- endif %}
+    sensor:
+      - platform: bq76972
+        bq76972_id: {{ id }}
+        alert_temperature:
+          id: {{ id }}_alert_temperature
+          name: "{{ label }} Alert Temperature"
+        cell_10_voltage:
+          id: {{ id }}_cell_10_voltage
+          name: "{{ label }} Cell 10 Voltage"
+        cell_11_voltage:
+          id: {{ id }}_cell_11_voltage
+          name: "{{ label }} Cell 11 Voltage"
+        cell_12_voltage:
+          id: {{ id }}_cell_12_voltage
+          name: "{{ label }} Cell 12 Voltage"
+        cell_13_voltage:
+          id: {{ id }}_cell_13_voltage
+          name: "{{ label }} Cell 13 Voltage"
+        cell_14_voltage:
+          id: {{ id }}_cell_14_voltage
+          name: "{{ label }} Cell 14 Voltage"
+        cell_15_voltage:
+          id: {{ id }}_cell_15_voltage
+          name: "{{ label }} Cell 15 Voltage"
+        cell_16_voltage:
+          id: {{ id }}_cell_16_voltage
+          name: "{{ label }} Cell 16 Voltage"
+        cell_1_voltage:
+          id: {{ id }}_cell_1_voltage
+          name: "{{ label }} Cell 1 Voltage"
+        cell_2_voltage:
+          id: {{ id }}_cell_2_voltage
+          name: "{{ label }} Cell 2 Voltage"
+        cell_3_voltage:
+          id: {{ id }}_cell_3_voltage
+          name: "{{ label }} Cell 3 Voltage"
+        cell_4_voltage:
+          id: {{ id }}_cell_4_voltage
+          name: "{{ label }} Cell 4 Voltage"
+        cell_5_voltage:
+          id: {{ id }}_cell_5_voltage
+          name: "{{ label }} Cell 5 Voltage"
+        cell_6_voltage:
+          id: {{ id }}_cell_6_voltage
+          name: "{{ label }} Cell 6 Voltage"
+        cell_7_voltage:
+          id: {{ id }}_cell_7_voltage
+          name: "{{ label }} Cell 7 Voltage"
+        cell_8_voltage:
+          id: {{ id }}_cell_8_voltage
+          name: "{{ label }} Cell 8 Voltage"
+        cell_9_voltage:
+          id: {{ id }}_cell_9_voltage
+          name: "{{ label }} Cell 9 Voltage"
+        cfetoff_temperature:
+          id: {{ id }}_cfetoff_temperature
+          name: "{{ label }} Cfetoff Temperature"
+        dchg_temperature:
+          id: {{ id }}_dchg_temperature
+          name: "{{ label }} Dchg Temperature"
+        ddsg_temperature:
+          id: {{ id }}_ddsg_temperature
+          name: "{{ label }} Ddsg Temperature"
+        dfetoff_temperature:
+          id: {{ id }}_dfetoff_temperature
+          name: "{{ label }} Dfetoff Temperature"
+        hdq_temperature:
+          id: {{ id }}_hdq_temperature
+          name: "{{ label }} Hdq Temperature"
+        internal_temperature:
+          id: {{ id }}_internal_temperature
+          name: "{{ label }} Internal Temperature"
+        stack_voltage:
+          id: {{ id }}_stack_voltage
+          name: "{{ label }} Stack Voltage"
+        ts1_temperature:
+          id: {{ id }}_ts1_temperature
+          name: "{{ label }} Ts1 Temperature"
+        ts2_temperature:
+          id: {{ id }}_ts2_temperature
+          name: "{{ label }} Ts2 Temperature"
+        ts3_temperature:
+          id: {{ id }}_ts3_temperature
+          name: "{{ label }} Ts3 Temperature"
+
+params_schema:
+  address:
+    type: string
+    default: '0x08'
+  crc_enabled:
+    type: boolean
+    description: 'ESPHome default: False'
+  reg_disabled:
+    type: boolean
+    description: 'ESPHome default: False'
+  update_interval:
+    type: string
+    description: 'ESPHome default: 10s'
+
+notes: Drafted from ESPHome's schema, which has no electrical data. Check the supply voltage, logic level
+  and pull-ups against the datasheet before wiring it.

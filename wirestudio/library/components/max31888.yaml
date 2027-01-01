@@ -1,0 +1,42 @@
+# Drafted by scripts/esphome_absorb.py from ESPHome 2026.12.3's schema.
+# https://esphome.io/components/sensor/max31888
+id: max31888
+name: MAX31888 Temperature Sensor
+category: sensor
+use_cases:
+- temperature
+- sensor
+unverified:
+- electrical
+- kicad
+
+electrical:
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: DATA, kind: onewire_data}
+
+esphome:
+  required_components: ["1wire"]
+  yaml_template: |
+    sensor:
+      - platform: max31888
+        id: {{ id }}
+        one_wire_id: {{ bus.id }}
+        name: "{{ label }}"
+      {%- if params.index is defined %}
+        index: {{ params.index | tojson }}
+      {%- endif %}
+      {%- if params.update_interval is defined %}
+        update_interval: {{ params.update_interval | tojson }}
+      {%- endif %}
+
+params_schema:
+  index:
+    type: integer
+  update_interval:
+    type: string
+    description: 'ESPHome default: 60s'
+
+notes: Drafted from ESPHome's schema, which has no electrical data. Check the supply voltage, logic level
+  and pull-ups against the datasheet before wiring it.

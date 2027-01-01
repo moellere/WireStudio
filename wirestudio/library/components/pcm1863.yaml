@@ -1,0 +1,65 @@
+# Drafted by scripts/esphome_absorb.py from ESPHome 2026.12.3's schema.
+# https://esphome.io/components/audio_adc/pcm1863
+id: pcm1863
+name: PCM1863
+category: audio_adc
+use_cases:
+- audio_adc
+unverified:
+- electrical
+- kicad
+
+electrical:
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: SDA, kind: i2c_sda}
+  - {role: SCL, kind: i2c_scl}
+
+esphome:
+  required_components: [i2c]
+  yaml_template: |
+    audio_adc:
+      - platform: pcm1863
+        id: {{ id }}
+        i2c_id: {{ bus.id }}
+        address: {{ params.address | default('0x4A') }}
+      {%- if params.bits_per_sample is defined %}
+        bits_per_sample: {{ params.bits_per_sample | tojson }}
+      {%- endif %}
+      {%- if params.input is defined %}
+        input: {{ params.input | tojson }}
+      {%- endif %}
+      {%- if params.mic_gain is defined %}
+        mic_gain: {{ params.mic_gain | tojson }}
+      {%- endif %}
+
+params_schema:
+  address:
+    type: string
+    default: '0x4A'
+  bits_per_sample:
+    type: string
+    enum:
+    - '16'
+    - '20'
+    - '24'
+    - '32'
+    description: 'ESPHome default: 24bit'
+  input:
+    type: string
+    enum:
+    - NONE
+    - VIN1
+    - VIN2
+    - VIN3
+    - VIN4
+    - DIFF_1
+    - DIFF_2
+    description: 'ESPHome default: VIN1'
+  mic_gain:
+    type: string
+    description: 'ESPHome default: 0db'
+
+notes: Drafted from ESPHome's schema, which has no electrical data. Check the supply voltage, logic level
+  and pull-ups against the datasheet before wiring it.

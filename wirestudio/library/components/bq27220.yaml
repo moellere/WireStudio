@@ -1,0 +1,72 @@
+# Drafted by scripts/esphome_absorb.py from ESPHome 2026.12.3's schema.
+# https://esphome.io/components/sensor/bq27220
+id: bq27220
+name: Texas Instruments BQ27220 battery fuel gauge
+category: sensor
+use_cases:
+- battery
+- current
+- full_charge_capacity
+- remaining_capacity
+- state_of_health
+- temperature
+- duration
+- voltage
+- sensor
+unverified:
+- electrical
+- kicad
+
+electrical:
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: SDA, kind: i2c_sda}
+  - {role: SCL, kind: i2c_scl}
+
+esphome:
+  required_components: [i2c]
+  yaml_template: |
+    sensor:
+      - platform: bq27220
+        id: {{ id }}
+        i2c_id: {{ bus.id }}
+        address: {{ params.address | default('0x55') }}
+      {%- if params.update_interval is defined %}
+        update_interval: {{ params.update_interval | tojson }}
+      {%- endif %}
+        battery_level:
+          id: {{ id }}_battery_level
+          name: "{{ label }} Battery Level"
+        current:
+          id: {{ id }}_current
+          name: "{{ label }} Current"
+        full_charge_capacity:
+          id: {{ id }}_full_charge_capacity
+          name: "{{ label }} Full Charge Capacity"
+        remaining_capacity:
+          id: {{ id }}_remaining_capacity
+          name: "{{ label }} Remaining Capacity"
+        state_of_health:
+          id: {{ id }}_state_of_health
+          name: "{{ label }} State Of Health"
+        temperature:
+          id: {{ id }}_temperature
+          name: "{{ label }} Temperature"
+        time_to_empty:
+          id: {{ id }}_time_to_empty
+          name: "{{ label }} Time To Empty"
+        voltage:
+          id: {{ id }}_voltage
+          name: "{{ label }} Voltage"
+
+params_schema:
+  address:
+    type: string
+    default: '0x55'
+  update_interval:
+    type: string
+    description: 'ESPHome default: 60s'
+
+notes: Drafted from ESPHome's schema, which has no electrical data. Check the supply voltage, logic level
+  and pull-ups against the datasheet before wiring it.
