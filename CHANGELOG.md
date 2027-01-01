@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **TTGO T-Journal** (`ttgo-t-journal`), an ESP32 camera board with a
+  128x32 OLED. Its camera, OLED and button are placed for you, and
+  `t-journal` is the example.
+- **`frame_buffer_location`** on `esp32_camera`, for boards without PSRAM.
 - **Parts without firmware** (`hardware_only`), for inventory, wiring,
   schematic and PCB: boards `arduino-uno`, `arduino-nano`, `arduino-mega`
   and `pro-micro`; `nrf24l01`, `nrf24l01_yl105`, `xbee_s2`, `xbee_pro_s2b`,

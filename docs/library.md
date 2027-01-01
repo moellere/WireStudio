@@ -52,6 +52,7 @@ pitches, and lists the GPIOs that are on no header row.
 - `seeed-xiao-esp32c3` — Seeed Studio XIAO ESP32C3 (thumbnail-size C3 with Grove ecosystem)
 - `esp32cam-ai-thinker` — AI-Thinker ESP32-CAM (ESP32-WROVER-B + OV2640 + microSD)
 - `esp32-wrover-cam` — ESP32-WROVER-CAM (Freenove-style, OV2640 with the WROVER pinout)
+- `ttgo-t-journal` — TTGO T-Journal (ESP32 + OV2640 + 0.91" SSD1306 + LiPo charger; no PSRAM, GPIO2 and GPIO4 free)
 - `m5stack-atom` — M5Stack Atom Lite / Echo (ESP32-PICO-D4, 24mm cube, onboard SK6812)
 - `m5stack-atom-echo` — M5Stack Atom Echo (ESP32-PICO-D4 + SK6812 + I2S mic/speaker)
 - `m5stack-atom-matrix` — M5Stack Atom Matrix (ESP32-PICO-D4 + 5x5 SK6812 matrix + MPU6886 IMU + IR)

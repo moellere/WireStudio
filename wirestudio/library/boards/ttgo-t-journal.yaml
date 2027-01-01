@@ -1,0 +1,88 @@
+id: ttgo-t-journal
+name: TTGO T-Journal (ESP32 camera + OLED)
+mcu: esp32
+chip_variant: esp32
+framework: arduino
+platformio_board: esp32dev
+flash_size_mb: 4
+
+rails:
+  - {name: "5V",  voltage: 5.0, source: usb, note: "Onboard only: no header pad carries 5 V."}
+  - {name: "3V3", voltage: 3.3, source: onboard_regulator}
+  - {name: "GND", voltage: 0.0}
+
+# ESP32 + OV2640 + 0.91" SSD1306 (128x32), IP5306 LiPo charger and CP2104
+# USB. No PSRAM, so camera frames have to fit in internal RAM.
+#
+# Pins from LilyGO LilyGo-Camera-Series @ 11b68cb: docs/T_Joranl.md and
+# schematic/T_Jornal_Schematic.pdf (V1.8, 2020). The camera's PWDN is tied
+# to ground through 12k there and reaches no GPIO. LilyGO's older pin
+# diagram labels it IO0; no schematic for the V1.3 board is published.
+default_buses:
+  i2c: {sda: GPIO14, scl: GPIO13}
+
+onboard_peripherals:
+  camera_ov2640:
+    psram: false
+    xclk: GPIO27
+    pclk: GPIO21
+    vsync: GPIO22
+    href: GPIO26
+    sda: GPIO25
+    scl: GPIO23
+    reset: GPIO15
+    d0: GPIO17
+    d1: GPIO35
+    d2: GPIO34
+    d3: GPIO5
+    d4: GPIO39
+    d5: GPIO18
+    d6: GPIO36
+    d7: GPIO19
+  oled_ssd1306: {address: "0x3C", height: 32}
+  button: {pin: GPIO32, inverted: true}
+
+# Only GPIO2, 4, 13 and 14 reach a header. The rest carry no `gpio` tag, so
+# the solver never hands a camera or button line to an external part.
+gpio_capabilities:
+  GPIO0:  [boot, strap, boot_high]
+  GPIO1:  [uart_tx, serial_tx]
+  GPIO2:  [gpio, strap, boot_low, adc, adc2, pwm]
+  GPIO3:  [uart_rx, serial_rx]
+  GPIO4:  [gpio, adc, adc2, pwm]
+  GPIO5:  [camera_data, strap, boot_high]
+  GPIO13: [gpio, i2c_scl, adc, adc2, pwm]
+  GPIO14: [gpio, i2c_sda, adc, adc2, pwm]
+  GPIO15: [camera_reset, strap, boot_high]
+  GPIO17: [camera_data]
+  GPIO18: [camera_data]
+  GPIO19: [camera_data]
+  GPIO21: [camera_pclk]
+  GPIO22: [camera_vsync]
+  GPIO23: [camera_scl]
+  GPIO25: [camera_sda]
+  GPIO26: [camera_href]
+  GPIO27: [camera_xclk]
+  GPIO32: [button]
+  GPIO34: [camera_data, input_only, no_pull_internal]
+  GPIO35: [camera_data, input_only, no_pull_internal]
+  GPIO36: [camera_data, input_only, no_pull_internal]
+  GPIO39: [camera_data, input_only, no_pull_internal]
+
+# KiCad symbol mapping. Header order from LilyGO's pin diagram and J2-J4 of
+# the schematic above. Viewed camera side, antenna up: the left edge from
+# the antenna end (pads 1-3 GND 3V3 IO4, then 4-7 GND SDA SCL 3V3), then
+# the right edge (8-10 GND 3V3 IO2). One row, pads numbered straight
+# through; pin_map binds each board role to its first pad.
+kicad:
+  symbol_lib: Connector_Generic
+  symbol: Conn_01x10
+  footprint: Connector_PinHeader_2.54mm:PinHeader_1x10_P2.54mm_Vertical
+  value: TTGO_T_Journal
+  pin_map:
+    GND: "1"
+    3V3: "2"
+    GPIO4: "3"
+    GPIO14: "5"
+    GPIO13: "6"
+    GPIO2: "10"

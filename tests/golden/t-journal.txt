@@ -1,0 +1,45 @@
++------------------------------------------------------------------------------------------------------------------+
+|  TTGO T-Journal (ESP32 camera + OLED)  ---  t-journal                                                            |
++------------------------------------------------------------------------------------------------------------------+
+|  Rails: 5V, 3V3, GND                                                                                             |
+|                                                                                                                  |
+|  cam  [ESP32 OV2640 / OV7670 / OV5640 camera]  -- T-Journal cam                                                  |
+|    VCC   -> rail 3V3                                                                                             |
+|    GND   -> rail GND                                                                                             |
+|    XCLK  -> GPIO27                                                                                               |
+|    SDA   -> GPIO25                                                                                               |
+|    SCL   -> GPIO23                                                                                               |
+|    D0    -> GPIO17                                                                                               |
+|    D1    -> GPIO35                                                                                               |
+|    D2    -> GPIO34                                                                                               |
+|    D3    -> GPIO5                                                                                                |
+|    D4    -> GPIO39                                                                                               |
+|    D5    -> GPIO18                                                                                               |
+|    D6    -> GPIO36                                                                                               |
+|    D7    -> GPIO19                                                                                               |
+|    VSYNC -> GPIO22                                                                                               |
+|    HREF  -> GPIO26                                                                                               |
+|    PCLK  -> GPIO21                                                                                               |
+|    RESET -> GPIO15                                                                                               |
+|                                                                                                                  |
+|  screen  [SSD1306 / SH1106 OLED display (I2C)]  -- T-Journal OLED                                                |
+|    VCC   -> rail 3V3                                                                                             |
+|    GND   -> rail GND                                                                                             |
+|    SDA   -> i2c0 (GPIO14)                                                                                        |
+|    SCL   -> i2c0 (GPIO13)                                                                                        |
+|                                                                                                                  |
+|  button  [Generic GPIO binary sensor]  -- T-Journal button                                                       |
+|    IN    -> GPIO32                                                                                               |
+|                                                                                                                  |
+|  BOM:                                                                                                            |
+|    - TTGO T-Journal (ESP32 camera + OLED)                                                                        |
+|    - ESP32 OV2640 / OV7670 / OV5640 camera  (cam)                                                                |
+|    - SSD1306 / SH1106 OLED display (I2C)  (screen)                                                               |
+|    - Generic GPIO binary sensor  (button)                                                                        |
+|                                                                                                                  |
+|  Power: ~98mA typical, ~330mA peak (budget 800mA)  OK                                                            |
+|                                                                                                                  |
+|  Warnings:                                                                                                       |
+|    [info] camera_fixed_pinout: The camera, OLED and button pins are fixed on the board. GPIO2 and GPIO4 are the  |
+|                                only header pins they leave free.                                                 |
++------------------------------------------------------------------------------------------------------------------+

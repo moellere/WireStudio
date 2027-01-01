@@ -8,7 +8,7 @@ GPIO pins).
 
 The mapping covers every onboard peripheral with a library component
 across the bundled boards: addressable + plain LEDs, buttons, ST7789 +
-SSD1306 displays, the MPU6886 IMU, the SX1276 LoRa radio, a NEO-6M GPS,
+SSD1306 displays, the OV2640 camera, the MPU6886 IMU, the SX1276 LoRa radio, a NEO-6M GPS,
 a battery ADC, an IR transmitter, and an I2S/PDM microphone. The only
 remaining skip is the AXP192 PMIC, which has no ESPHome core component;
 it (and any future unmapped peripheral) is skipped with an info warning
@@ -99,12 +99,23 @@ def _seed_ssd1306(key: str, params: dict, ctx: _SeedContext) -> Optional[tuple[d
         return None
     comp = {
         "id": "onboard_oled", "library_id": "ssd1306", "label": "Onboard OLED", "role": "display",
-        "params": {"address": params.get("address", "0x3C"), "model": "SSD1306 128x64"},
+        "params": {"address": params.get("address", "0x3C"), "model": f"SSD1306 128x{params.get('height', 64)}"},
     }
     conns = [_rail("onboard_oled", "VCC", "3V3"), _rail("onboard_oled", "GND", "GND"),
              _bus("onboard_oled", "SDA", i2c), _bus("onboard_oled", "SCL", i2c)]
     if params.get("reset"):
         conns.append(_gpio("onboard_oled", "RESET", params["reset"]))
+    return comp, conns
+
+
+def _seed_camera(key: str, params: dict, ctx: _SeedContext) -> Optional[tuple[dict, list[dict]]]:
+    comp: dict = {"id": "onboard_camera", "library_id": "esp32_camera", "label": "Onboard camera", "params": {}}
+    if params.get("psram") is False:
+        # A larger JPEG frame doesn't fit in one block of internal RAM.
+        comp["params"] = {"resolution": "640x480", "frame_buffer_location": "DRAM"}
+    conns = [_rail("onboard_camera", "VCC", "3V3"), _rail("onboard_camera", "GND", "GND")]
+    roles = ("XCLK", "PCLK", "VSYNC", "HREF", "SDA", "SCL", *(f"D{n}" for n in range(8)), "PWDN", "RESET")
+    conns += [_gpio("onboard_camera", role, params[role.lower()]) for role in roles if params.get(role.lower())]
     return comp, conns
 
 
@@ -272,6 +283,8 @@ def _handler_for(key: str) -> Optional[Handler]:
         return _seed_st7789
     if key.startswith("oled_ssd1306"):
         return _seed_ssd1306
+    if key.startswith("camera_"):
+        return _seed_camera
     if key.startswith("imu_mpu6886"):
         return _seed_mpu6886
     if key.startswith("lora_sx1276"):

@@ -42,13 +42,17 @@ esphome:
   platforms: [esp32]
   required_components: []
   yaml_template: |
+    {%- if pins.SDA is defined %}
+    i2c:
+      - id: {{ id }}_i2c
+        sda: {{ pins.SDA | tojson }}
+        scl: {{ pins.SCL | tojson }}
+    {%- endif %}
     esp32_camera:
       external_clock:
         pin: {{ pins.XCLK | tojson }}
         frequency: {{ params.xclk_frequency | default('20MHz') }}
-      i2c_pins:
-        sda: {{ pins.SDA | tojson }}
-        scl: {{ pins.SCL | tojson }}
+      i2c_id: {{ id ~ '_i2c' if pins.SDA is defined else bus.id }}
       data_pins: [
         {{ pins.D0 | tojson }}, {{ pins.D1 | tojson }}, {{ pins.D2 | tojson }}, {{ pins.D3 | tojson }},
         {{ pins.D4 | tojson }}, {{ pins.D5 | tojson }}, {{ pins.D6 | tojson }}, {{ pins.D7 | tojson }}
@@ -64,6 +68,9 @@ esphome:
     {%- endif %}
       name: "{{ label }}"
       resolution: {{ params.resolution | default('800x600') }}
+    {%- if params.frame_buffer_location is defined %}
+      frame_buffer_location: {{ params.frame_buffer_location }}
+    {%- endif %}
     {%- if params.vertical_flip is defined %}
       vertical_flip: {{ params.vertical_flip | tojson }}
     {%- endif %}
@@ -119,6 +126,11 @@ params_schema:
     type: string
     enum: ["160x120", "320x240", "640x480", "800x600", "1024x768", "1280x1024", "1600x1200"]
     default: "800x600"
+  frame_buffer_location:
+    type: string
+    enum: ["PSRAM", "DRAM"]
+    default: "PSRAM"
+    description: "DRAM for a board without PSRAM; keep the resolution at 640x480 or below there."
   vertical_flip:
     type: boolean
   horizontal_mirror:

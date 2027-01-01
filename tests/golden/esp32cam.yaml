@@ -14,13 +14,15 @@ ota:
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
+i2c:
+- id: cam_i2c
+  sda: GPIO26
+  scl: GPIO27
 esp32_camera:
   external_clock:
     pin: GPIO0
     frequency: 20MHz
-  i2c_pins:
-    sda: GPIO26
-    scl: GPIO27
+  i2c_id: cam_i2c
   data_pins:
   - GPIO5
   - GPIO18
