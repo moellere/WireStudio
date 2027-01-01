@@ -7,7 +7,7 @@ proves its *footprint* exists in the KiCad footprint libraries -- the
 prerequisite for any PCB layout. It checks two things:
 
   - coverage: every component and board with a `kicad:` block declares a
-    `footprint`,
+    `footprint`, unless its `kicad` block is still marked `unverified:`,
   - existence: each `LIB:NAME` footprint resolves to a real
     `LIB.pretty/NAME.kicad_mod` in the pinned KiCad footprint libraries.
 
@@ -103,8 +103,12 @@ def main(argv: list[str] | None = None) -> int:
 
     lib = default_library()
     entries: list[tuple[str, str, object]] = []
+    drafts = 0
     for path in sorted((LIB_ROOT / "components").glob("*.yaml")):
         comp = lib.component(path.stem)
+        if "kicad" in comp.unverified:
+            drafts += 1
+            continue
         entries.append(("component", path.stem, comp))
         if comp.subcircuit is not None:
             for part in comp.subcircuit.parts:
@@ -145,7 +149,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  UNRESOLVED  {u}", file=sys.stderr)
         return 1
 
-    print(f"all {ok} library footprints resolve against {fp_dir.name}.", file=sys.stderr)
+    print(f"all {ok} library footprints resolve against {fp_dir.name}; "
+          f"{drafts} unverified draft(s) skipped.", file=sys.stderr)
     return 0
 
 

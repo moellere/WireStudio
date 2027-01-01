@@ -1,0 +1,92 @@
+id: rf_transmitter
+name: 433 / 315 MHz OOK transmitter (STX882 and similar)
+category: output
+use_cases: [rf_433, rf_315, remote_control, rc_switch]
+aliases: [stx882, fs1000a, "433mhz transmitter", "315mhz transmitter", "rf transmitter", "ask transmitter", "ook transmitter"]
+
+electrical:
+  # STX882. It transmits whenever DATA is high and sleeps while it is low.
+  vcc_min: 1.2
+  vcc_max: 6.0
+  current_ma_typical: 34
+  current_ma_peak: 34
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: DATA, kind: digital_out, voltage: 3.3}
+  passives:
+  - {kind: capacitor, value: "100nF", between: [VCC, GND], purpose: decoupling}
+
+esphome:
+  required_components: []
+  yaml_template: |
+    remote_transmitter:
+      - id: {{ id }}
+        pin: {{ pins.DATA | tojson }}
+        carrier_duty_percent: 100%
+    {%- if params.codes is defined %}
+    button:
+    {%- for c in params.codes %}
+      - platform: template
+        name: {{ c.name | tojson }}
+        on_press:
+          - remote_transmitter.transmit_rc_switch_raw:
+              transmitter_id: {{ id }}
+              code: {{ c.code | tojson }}
+              protocol: {{ c.protocol | default(1) }}
+              repeat:
+                times: {{ params.repeat | default(10) }}
+                wait_time: 0s
+    {%- endfor %}
+    {%- endif %}
+
+# RC-switch protocol 1, as ESPHome sends it: a 350 us high and 31 low to
+# open, then each bit high then low, 1:3 for a 0 and 3:1 for a 1.
+circuitpython:
+  imports: ["import digitalio", "import microcontroller"]
+  setup: |
+    {{ id }}_pin = digitalio.DigitalInOut(P({{ pins.DATA }}))
+    {{ id }}_pin.switch_to_output(value=False)
+    def {{ id }}_send(code, repeat={{ params.repeat | default(10) }}):
+        for _ in range(repeat):
+            for high, low in [(1, 31)] + [(3, 1) if bit == "1" else (1, 3) for bit in code]:
+                {{ id }}_pin.value = True
+                microcontroller.delay_us(350 * high)
+                {{ id }}_pin.value = False
+                microcontroller.delay_us(350 * low)
+
+micropython:
+  setup: |
+    {{ id }}_pin = Pin({{ pins.DATA }}, Pin.OUT, value=0)
+    def {{ id }}_send(code, repeat={{ params.repeat | default(10) }}):
+        for _ in range(repeat):
+            for high, low in [(1, 31)] + [(3, 1) if bit == "1" else (1, 3) for bit in code]:
+                {{ id }}_pin.value(1)
+                time.sleep_us(350 * high)
+                {{ id }}_pin.value(0)
+                time.sleep_us(350 * low)
+
+params_schema:
+  codes:
+    type: array
+    description: "RC-switch codes to send, one Home Assistant button each, e.g. [{name: Lamp on, code: '010100010101010100110011', protocol: 1}]. Learn them with a remote_receiver part dumping rc_switch."
+  repeat:
+    type: integer
+    default: 10
+    description: "Times each code is sent per press. Cheap receivers need several."
+
+notes: |
+  Any module that keys a fixed-frequency carrier from one DATA pin. The
+  module's crystal or SAW resonator sets the frequency, so buy the one the
+  remote uses; 433 and 315 MHz parts are wired alike. Ratings are the
+  STX882's. An FS1000A-style board wants 5 V for useful range and takes
+  3.3 V logic.
+
+  Fit an antenna before sending: a quarter wave of wire is 173 mm at
+  433 MHz and 238 mm at 315 MHz. The receiving half is remote_receiver.
+kicad:
+  symbol_lib: Connector_Generic
+  symbol: Conn_01x04
+  footprint: Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical
+  value: STX882
+  pin_map: {DATA: '2', VCC: '3', GND: '4'}

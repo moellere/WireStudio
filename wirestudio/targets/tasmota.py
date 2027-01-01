@@ -278,6 +278,9 @@ def build_template(design: Design, library: Library) -> tuple[dict, list[str]]:
                     f"{comp.id} ({comp.library_id}): no Tasmota mapping; not in template"
                 )
             continue
+        if not spec.driver:
+            warnings.append(f"{comp.id} ({comp.library_id}): Tasmota has no driver for this chip")
+            continue
 
         for conn in conns:
             func_name = spec.pins.get(conn.pin_role)
@@ -336,7 +339,8 @@ class TasmotaTarget(TargetPlugin):
     def component_ids(self, library: Library) -> list[str]:
         return sorted(
             c.id for c in library.list_components()
-            if c.tasmota is not None or ("i2c" in c.esphome.required_components and not c.unverified)
+            if (c.tasmota is not None and c.tasmota.driver)
+            or (c.tasmota is None and "i2c" in c.esphome.required_components and not c.unverified)
         )
 
     def generate(self, design: Design, library: Library) -> dict[str, str]:

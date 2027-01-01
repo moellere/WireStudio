@@ -1,0 +1,221 @@
+id: ims-1
+name: IMS-1 high-current H-bridge motor driver (RPWM / LPWM / EN)
+category: actuator
+use_cases: [motor, dc_motor, actuator, linear_actuator, reversible_load, high_current]
+aliases: [ims1, wingxine_ims1, high_current_hbridge, rpwm_lpwm_driver]
+
+electrical:
+  # The motor supply goes to the board's own screw terminal (B+), never to a
+  # rail here, so the board-rail budget sees none of it. Figures are from the
+  # manufacturer's IMS-1 sheet, which covers three versions: 3-12 V / 30 A,
+  # 3-12 V / 50 A and 24 V / 20 A.
+  vcc_min: 0.0
+  vcc_max: 0.0
+  current_ma_typical: 0
+  current_ma_peak: 0
+  # V+ (header pin 1) has no role on purpose: as delivered it is joined to B+
+  # and carries the motor supply, so nothing may seed it onto a rail.
+  # CT and VT are the ADC side of the dividers below.
+  pins:
+  - {role: EN, kind: digital_out, voltage: 3.3, requires_pwm: true}
+  - {role: RPWM, kind: digital_out, voltage: 3.3, requires_pwm: true}
+  - {role: LPWM, kind: digital_out, voltage: 3.3, requires_pwm: true}
+  - {role: CT, kind: analog_in, voltage: 3.3}
+  - {role: VT, kind: analog_in, voltage: 3.3}
+  - {role: GND, kind: ground}
+  passives: []
+
+esphome:
+  required_components: []
+  # The sheet's control mode 2: RPWM / LPWM pick the direction as steady
+  # levels and EN carries the duty. ESPHome's hbridge fan drives exactly that
+  # with an enable pin and fast decay; slow decay holds both inputs high,
+  # which the sheet does not define. Forward is pin_b high, hence RPWM there.
+  # Over 98% duty can damage the driver.
+  yaml_template: |
+    {%- set esp32 = board and board.chip_variant.startswith('esp32') %}
+    {%- set bottom = params.r_bottom | default(10000) %}
+    {%- set ratio = ((params.r_top | default(22000)) + bottom) / bottom %}
+    output:
+    {%- for n in ['EN', 'RPWM', 'LPWM'] %}
+      - platform: {{ 'ledc' if esp32 else 'esp8266_pwm' }}
+        pin: {{ pins[n] | tojson }}
+        id: {{ id }}_{{ n | lower }}
+        frequency: {{ params.frequency | default('16000 Hz' if esp32 else '1000 Hz') }}
+    {%- if n == 'EN' %}
+        max_power: 98%
+    {%- endif %}
+    {%- endfor %}
+    fan:
+      - platform: hbridge
+        id: {{ id }}
+        name: "{{ label }}"
+        pin_a: {{ id }}_lpwm
+        pin_b: {{ id }}_rpwm
+        enable_pin: {{ id }}_en
+        decay_mode: fast
+    {%- if pins.CT is defined or pins.VT is defined %}
+    sensor:
+    {%- for n, what, unit, gain in [('CT', 'current', 'A', 0.155), ('VT', 'voltage', 'V', 0.311769)] if pins[n] is defined %}
+      - platform: adc
+        pin: {{ pins[n] | tojson }}
+        id: {{ id }}_{{ what }}
+        name: "{{ label }} {{ what }}"
+        device_class: {{ what }}
+        unit_of_measurement: {{ unit }}
+        accuracy_decimals: 1
+        update_interval: {{ params.update_interval | default('1s') }}
+    {%- if esp32 %}
+        attenuation: 12db
+    {%- endif %}
+        filters:
+          - multiply: {{ (ratio / gain) | round(4) }}
+    {%- endfor %}
+    {%- endif %}
+
+capability:
+  role: output
+  accepts:
+    - {action: turn_on,  esphome: fan.turn_on}
+    - {action: turn_off, esphome: fan.turn_off}
+    - {action: toggle,   esphome: fan.toggle}
+
+circuitpython:
+  imports: ["import digitalio", "import pwmio"]
+  setup: |
+    {{ id }}_en = pwmio.PWMOut(P({{ pins.EN }}), frequency=16000, duty_cycle=0)
+    {{ id }}_rpwm = digitalio.DigitalInOut(P({{ pins.RPWM }}))
+    {{ id }}_rpwm.switch_to_output(value=False)
+    {{ id }}_lpwm = digitalio.DigitalInOut(P({{ pins.LPWM }}))
+    {{ id }}_lpwm.switch_to_output(value=False)
+    def {{ id }}_throttle(speed):
+        {{ id }}_en.duty_cycle = 0
+        {{ id }}_rpwm.value = {{ id }}_lpwm.value = False
+        {{ id }}_rpwm.value = speed > 0
+        {{ id }}_lpwm.value = speed < 0
+        {{ id }}_en.duty_cycle = int(min(abs(speed), 0.98) * 65535)  # over 98% can damage the driver
+
+micropython:
+  imports: ["from machine import PWM"]
+  setup: |
+    {{ id }}_en = PWM(Pin({{ pins.EN }}), freq=16000, duty_u16=0)
+    {{ id }}_rpwm = Pin({{ pins.RPWM }}, Pin.OUT, value=0)
+    {{ id }}_lpwm = Pin({{ pins.LPWM }}, Pin.OUT, value=0)
+    def {{ id }}_throttle(speed):
+        {{ id }}_en.duty_u16(0)
+        {{ id }}_rpwm.value(0)
+        {{ id }}_lpwm.value(0)
+        {{ id }}_rpwm.value(speed > 0)
+        {{ id }}_lpwm.value(speed < 0)
+        {{ id }}_en.duty_u16(int(min(abs(speed), 0.98) * 65535))  # over 98% can damage the driver
+
+params_schema:
+  frequency:
+    type: string
+    description: "PWM carrier on EN. Defaults to the sheet's 16 kHz on an ESP32, and to 1 kHz on an
+      ESP8266, whose PWM is software-timed."
+  r_top:
+    type: number
+    default: 22000
+    description: "CT and VT divider, upper resistor in ohms. Sets the BOM value and the sensor scaling."
+  r_bottom:
+    type: number
+    default: 10000
+  update_interval:
+    type: string
+    default: "1s"
+
+verify:
+  # VT is 0.311769 x the motor supply, 9.35 V at the 30 V maximum; CT is
+  # 0.155 V per amp, 7.75 V at the largest version's 50 A. 3.1 V is the
+  # ESP32 ADC ceiling at 12 dB attenuation.
+  checks:
+  - {kind: divider, r_top: r_vt_top, r_bottom: r_vt_bottom, sense: 9.35, max_pin_v: 3.1}
+  - {kind: divider, r_top: r_ct_top, r_bottom: r_ct_bottom, sense: 7.75, max_pin_v: 3.1}
+
+notes: |
+  Header pin 1 (V+) carries the motor supply as delivered: leave it
+  unconnected, and never tie it to the board's 3.3 V or 5 V. Above 15 V,
+  which only the 24 V version takes, open R1 on the module and feed V+ with
+  5-12 V of its own.
+  Motor supply and motor go to the module's screw terminal; B+ and GND there
+  have no reverse-polarity protection. Share ground through header pin 2.
+  CT (current) and VT (motor supply voltage) pass 3.3 V at about 21 A and
+  10.6 V, so they reach the ADC through the dividers, never directly. Both are
+  optional; an ESP8266 has one ADC pin, for one of them.
+  Turning the fan off drops EN and lets the motor coast. Don't use ESPHome's
+  fan.hbridge.brake action: it drives both inputs high, which the sheet does
+  not define. Stop the motor before reversing it.
+
+kicad:
+  symbol_lib: Connector_Generic
+  symbol: Conn_01x07
+  footprint: Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical
+  value: IMS-1
+  pin_map: {GND: '2', EN: '3', RPWM: '4', LPWM: '5', CT: '6', VT: '7'}
+subcircuit:
+  parts:
+  - id: j_ctl
+    ref_prefix: J
+    kicad: {symbol_lib: Connector_Generic, symbol: Conn_01x07, footprint: "Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical", value: IMS-1}
+    pins: {"2": GND, "3": EN, "4": RPWM, "5": LPWM, "6": ct_raw, "7": vt_raw}
+  # Holds the driver off while the MCU boots.
+  - id: r_en_pd
+    ref_prefix: R
+    kicad: {symbol_lib: Device, symbol: R, footprint: "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal", value: "10k"}
+    pins: {"1": EN, "2": GND}
+  - id: r_ct_top
+    ref_prefix: R
+    kicad: {symbol_lib: Device, symbol: R, footprint: "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal", value: "{{ params.r_top }}"}
+    pins: {"1": ct_raw, "2": CT}
+  - id: r_ct_bottom
+    ref_prefix: R
+    kicad: {symbol_lib: Device, symbol: R, footprint: "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal", value: "{{ params.r_bottom }}"}
+    pins: {"1": CT, "2": GND}
+  - id: c_ct
+    ref_prefix: C
+    kicad: {symbol_lib: Device, symbol: C, footprint: "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm", value: 100nF}
+    pins: {"1": CT, "2": GND}
+  - id: r_vt_top
+    ref_prefix: R
+    kicad: {symbol_lib: Device, symbol: R, footprint: "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal", value: "{{ params.r_top }}"}
+    pins: {"1": vt_raw, "2": VT}
+  - id: r_vt_bottom
+    ref_prefix: R
+    kicad: {symbol_lib: Device, symbol: R, footprint: "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal", value: "{{ params.r_bottom }}"}
+    pins: {"1": VT, "2": GND}
+  - id: c_vt
+    ref_prefix: C
+    kicad: {symbol_lib: Device, symbol: C, footprint: "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm", value: 100nF}
+    pins: {"1": VT, "2": GND}
+  schematic:
+    parts:
+      j_ctl:       {at: [2, 12], mirror: y}
+      r_en_pd:     {at: [16, 5], rot: 180}
+      r_vt_top:    {at: [12, 21]}
+      r_vt_bottom: {at: [12, 31]}
+      c_vt:        {at: [16, 29]}
+      r_ct_top:    {at: [36, 21]}
+      r_ct_bottom: {at: [36, 31]}
+      c_ct:        {at: [40, 29]}
+    wires:
+      - [[6, 8], [8, 8], [8, 2], [12, 2], [16, 2]]  # connector GND and the EN pull-down
+      - [[6, 10], [16, 10], [20, 10]]               # EN
+      - [[16, 8], [16, 10]]
+      - [[6, 12], [20, 12]]                         # RPWM
+      - [[6, 14], [20, 14]]                         # LPWM
+      - [[6, 16], [36, 16], [36, 18]]               # ct_raw
+      - [[6, 18], [12, 18]]                         # vt_raw
+      - [[12, 24], [12, 26], [12, 28]]              # VT divider
+      - [[12, 26], [16, 26], [20, 26]]
+      - [[12, 34], [12, 36], [14, 36], [16, 36], [16, 32]]
+      - [[36, 24], [36, 26], [36, 28]]              # CT divider
+      - [[36, 26], [40, 26], [44, 26]]
+      - [[36, 34], [36, 36], [38, 36], [40, 36], [40, 32]]
+    nodes:
+      EN: [{at: [20, 10]}]
+      RPWM: [{at: [20, 12]}]
+      LPWM: [{at: [20, 14]}]
+      VT: [{at: [20, 26]}]
+      CT: [{at: [44, 26]}]
+      GND: [{at: [12, 2], kind: power, rot: 180}, {at: [14, 36], kind: power}, {at: [38, 36], kind: power}]

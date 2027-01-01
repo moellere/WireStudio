@@ -1,0 +1,60 @@
++------------------------------------------------------------------------------------------+
+|  ESP32-DevKitC-V4  ---  plant-monitor-rs485                                              |
++------------------------------------------------------------------------------------------+
+|  Rails: 5V, 3V3, GND                                                                     |
+|                                                                                          |
+|  meter_bus  [Modbus RTU bus protocol (RS485-over-UART)]  -- RS-485 bus                   |
+|    UART  -> modbus_uart (uart)                                                           |
+|    FLOW  -> GPIO4                                                                        |
+|                                                                                          |
+|  rs485  [RS-485 to TTL transceiver, 3.3 V (MAX3485, SN65HVD75)]  -- RS-485 transceiver   |
+|    VCC   -> rail 3V3                                                                     |
+|    GND   -> rail GND                                                                     |
+|    RO    -> modbus_uart (uart)                                                           |
+|    DI    -> modbus_uart (uart)                                                           |
+|    DE    -> net meter_bus.FLOW                                                           |
+|                                                                                          |
+|  meter  [Eastron SDM single/three-phase energy meter (Modbus RTU over RS485)]  -- Mains  |
+|                                                                                          |
+|  gpio_hub  [Semtech SX1509 (16-bit I2C GPIO expander)]  -- Expander                      |
+|    VCC   -> rail 3V3                                                                     |
+|    GND   -> rail GND                                                                     |
+|    SDA   -> i2c0 (GPIO21)                                                                |
+|    SCL   -> i2c0 (GPIO22)                                                                |
+|                                                                                          |
+|  signals  [8-channel PC817 optocoupler input board]  -- Machine input                    |
+|    VCC   -> rail 3V3                                                                     |
+|    GND   -> rail GND                                                                     |
+|    OUT1  -> gpio_hub.0 INPUT                                                             |
+|    OUT2  -> gpio_hub.1 INPUT                                                             |
+|    OUT3  -> gpio_hub.2 INPUT                                                             |
+|    OUT4  -> gpio_hub.3 INPUT                                                             |
+|    OUT5  -> gpio_hub.4 INPUT                                                             |
+|    OUT6  -> gpio_hub.5 INPUT                                                             |
+|    OUT7  -> gpio_hub.6 INPUT                                                             |
+|    OUT8  -> gpio_hub.7 INPUT                                                             |
+|                                                                                          |
+|  panel  [HD44780 character LCD (16x2 / 20x4), wired directly]  -- Panel                  |
+|    VCC   -> rail 5V                                                                      |
+|    GND   -> rail GND                                                                     |
+|    RW    -> rail GND                                                                     |
+|    RS    -> GPIO18                                                                       |
+|    E     -> GPIO19                                                                       |
+|    D4    -> GPIO23                                                                       |
+|    D5    -> GPIO25                                                                       |
+|    D6    -> GPIO26                                                                       |
+|    D7    -> GPIO27                                                                       |
+|                                                                                          |
+|  BOM:                                                                                    |
+|    - ESP32-DevKitC-V4                                                                    |
+|    - Modbus RTU bus protocol (RS485-over-UART)  (meter_bus)                              |
+|    - RS-485 to TTL transceiver, 3.3 V (MAX3485, SN65HVD75)  (rs485)                      |
+|    - Eastron SDM single/three-phase energy meter (Modbus RTU over RS485)  (meter)        |
+|    - Semtech SX1509 (16-bit I2C GPIO expander)  (gpio_hub)                               |
+|    - 8-channel PC817 optocoupler input board  (signals)                                  |
+|    - HD44780 character LCD (16x2 / 20x4), wired directly  (panel)                        |
+|                                                                                          |
+|  Power: ~1mA typical, ~2mA peak (budget 500mA)  OK                                       |
+|                                                                                          |
+|  Warnings: none                                                                          |
++------------------------------------------------------------------------------------------+

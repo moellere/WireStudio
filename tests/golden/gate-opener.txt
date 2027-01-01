@@ -1,0 +1,31 @@
++---------------------------------------------------------------------------+
+|  WeMos D1 Mini  ---  gate-opener                                          |
++---------------------------------------------------------------------------+
+|  Rails: 5V, 3V3, GND                                                      |
+|                                                                           |
+|  gate  [DRV8871 DC motor driver (6.5-45 V, 3.6 A peak)]  -- Gate          |
+|    IN1   -> D5                                                            |
+|    IN2   -> D6                                                            |
+|    GND   -> rail GND                                                      |
+|                                                                           |
+|  rf_tx  [433 / 315 MHz OOK transmitter (STX882 and similar)]  -- 433 MHz  |
+|    DATA  -> D7                                                            |
+|    VCC   -> rail 5V                                                       |
+|    GND   -> rail GND                                                      |
+|                                                                           |
+|  status  [SSD1306 / SH1106 OLED display (I2C)]  -- Status                 |
+|    SDA   -> i2c0 (D2)                                                     |
+|    SCL   -> i2c0 (D1)                                                     |
+|    VCC   -> rail 3V3                                                      |
+|    GND   -> rail GND                                                      |
+|                                                                           |
+|  BOM:                                                                     |
+|    - WeMos D1 Mini                                                        |
+|    - DRV8871 DC motor driver (6.5-45 V, 3.6 A peak)  (gate)               |
+|    - 433 / 315 MHz OOK transmitter (STX882 and similar)  (rf_tx)          |
+|    - SSD1306 / SH1106 OLED display (I2C)  (status)                        |
+|                                                                           |
+|  Power: ~45mA typical, ~64mA peak (budget 500mA)  OK                      |
+|                                                                           |
+|  Warnings: none                                                           |
++---------------------------------------------------------------------------+

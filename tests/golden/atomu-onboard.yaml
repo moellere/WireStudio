@@ -31,6 +31,7 @@ binary_sensor:
   filters:
   - invert: null
 remote_transmitter:
+- id: onboard_ir
   pin: GPIO12
   carrier_duty_percent: 50%
 i2s_audio:

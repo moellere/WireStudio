@@ -490,7 +490,7 @@ def _bus_type_for_pin(kind: str) -> Optional[str]:
 
 def _expander_size_for(cid: str, library_components: dict[str, LibraryComponent]) -> int:
     name = library_components[cid].id.lower()
-    if "23017" in name:
+    if "23017" in name or "1509" in name:
         return 16
     if "23008" in name:
         return 8

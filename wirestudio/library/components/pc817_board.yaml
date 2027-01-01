@@ -1,0 +1,102 @@
+id: pc817_board
+name: 8-channel PC817 optocoupler input board
+category: binary_sensor
+use_cases: [isolated_input, 24v_input, plc, limit_switch, alarm_contact]
+aliases: [hy-m158, pc817, "optocoupler board", "opto isolator"]
+
+electrical:
+  # The output side only, held to what a 3.3 V pin accepts; the board itself
+  # switches up to 30 V. Its draw is its pull-ups', set by the board.
+  vcc_min: 3.0
+  vcc_max: 3.6
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: OUT1, kind: digital_in, voltage: 3.3}
+  - {role: OUT2, kind: digital_in, voltage: 3.3}
+  - {role: OUT3, kind: digital_in, voltage: 3.3}
+  - {role: OUT4, kind: digital_in, voltage: 3.3}
+  - {role: OUT5, kind: digital_in, voltage: 3.3}
+  - {role: OUT6, kind: digital_in, voltage: 3.3}
+  - {role: OUT7, kind: digital_in, voltage: 3.3}
+  - {role: OUT8, kind: digital_in, voltage: 3.3}
+  passives: []
+
+esphome:
+  required_components: []
+  yaml_template: |
+    binary_sensor:
+    {%- for n in [1, 2, 3, 4, 5, 6, 7, 8] %}
+    {%- set pin = pins['OUT' ~ n] %}
+    {%- if pin is defined %}
+      - platform: gpio
+        name: "{{ label }} {{ n }}"
+        id: {{ id }}_{{ n }}
+    {%- if pin is string and params.pull_up | default(false) %}
+        pin:
+          number: {{ pin }}
+          mode:
+            input: true
+            pullup: true
+    {%- else %}
+        pin: {{ pin | tojson }}
+    {%- endif %}
+        filters:
+    {%- if params.active_low | default(true) %}
+          - invert:
+    {%- endif %}
+          - delayed_on_off: {{ params.debounce | default('10ms') }}
+    {%- endif %}
+    {%- endfor %}
+
+circuitpython:
+  imports: ["import digitalio"]
+  setup: |
+    {{ id }} = {}
+    {%- for n in [1, 2, 3, 4, 5, 6, 7, 8] if pins['OUT' ~ n] is defined %}
+    {{ id }}[{{ n }}] = digitalio.DigitalInOut(P({{ pins['OUT' ~ n] }}))
+    {%- if params.pull_up | default(false) %}
+    {{ id }}[{{ n }}].pull = digitalio.Pull.UP
+    {%- endif %}
+    {%- endfor %}
+  loop: |
+    print("{{ label }}:", [n for n in sorted({{ id }}) if {{ id }}[n].value is {{ not (params.active_low | default(true)) }}])
+
+micropython:
+  setup: |
+    {{ id }} = {}
+    {%- for n in [1, 2, 3, 4, 5, 6, 7, 8] if pins['OUT' ~ n] is defined %}
+    {{ id }}[{{ n }}] = Pin({{ pins['OUT' ~ n] }}, Pin.IN{{ ', Pin.PULL_UP' if params.pull_up | default(false) }})
+    {%- endfor %}
+  loop: |
+    print("{{ label }}:", [n for n in sorted({{ id }}) if {{ id }}[n].value() == {{ 0 if params.active_low | default(true) else 1 }}])
+
+params_schema:
+  active_low:
+    type: boolean
+    default: true
+    description: "An energised input pulls its output low, as with the pull-up jumper fitted. Set false for the pull-down setting."
+  pull_up:
+    type: boolean
+    default: false
+    description: "Use the MCU's own pull-ups, for a board without them. GPIO34-39 on an ESP32 have none."
+  debounce:
+    type: string
+    default: "10ms"
+
+notes: |
+  Inputs take 3.6 to 24 V DC and share nothing with the output side, so keep
+  the two grounds apart. Power the output side from 3V3: its pull-ups go to
+  VCC, and 5 V there puts 5 V on the board's pins. Wire only the channels
+  used. 3.3 V is under the inputs' minimum, so this board is for reading
+  signals, not for an ESP to drive.
+
+  Mains is not safe on these: the boards have no rated creepage. Listings
+  differ on the jumpers and terminal order; check the one in hand.
+kicad:
+  symbol_lib: Connector_Generic
+  symbol: Conn_01x10
+  footprint: Connector_PinHeader_2.54mm:PinHeader_1x10_P2.54mm_Vertical
+  value: PC817 x8
+tasmota:
+  pins: {OUT1: Switch, OUT2: Switch, OUT3: Switch, OUT4: Switch, OUT5: Switch, OUT6: Switch, OUT7: Switch, OUT8: Switch}

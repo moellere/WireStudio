@@ -125,10 +125,11 @@ _RFID / radios:_
 - `rf_bridge` — Sonoff RF Bridge 433MHz EFM8 module (UART, singleton)
 
 _Displays:_
-- `ssd1306` — 128×64 OLED (I2C)
+- `ssd1306` — SSD1306 / SH1106 OLED, 128×64 down to the 0.66" 64×48 (I2C)
 - `st7789` — Sitronix ST7789V color TFT (SPI write-only)
 - `ili9xxx` — ILI9341 / ILI9486 / ILI9488 SPI TFT
 - `lcd_pcf8574` — HD44780 16x2 / 20x4 LCD via PCF8574 I2C backpack
+- `lcd_gpio` — the same LCD without a backpack, on six GPIOs
 - `tm1638` — TM1638 8-digit 7-segment + 8 LEDs + 8 buttons combo
 - `max7219` — MAX7219 7-segment / 8x8 LED matrix driver (SPI)
 - `tm1637` — TM1637 4-digit 7-segment display module
@@ -140,12 +141,17 @@ _Touch / input:_
 _IO expanders + ADC hubs:_
 - `mcp23008` — 8-bit I2C GPIO expander (Microchip)
 - `mcp23017` — 16-bit I2C GPIO expander (Microchip)
+- `sx1509` — 16-bit I2C GPIO expander (Semtech), 3.6 V at most
 - `mcp23s17` — 16-bit SPI GPIO expander (Microchip); same pins and `mcp23xxx:` discriminator as the MCP23017, hardware address 0-7 on one CS
 - `pcf8574` — NXP PCF8574 / PCF8575 8-/16-bit I2C GPIO expander (cheap, weak open-drain)
 - `sn74hc595` — TI SN74HC595 8-bit shift register (output expander, daisy-chainable)
 - `pca9685` — NXP PCA9685 16-channel 12-bit PWM driver (I2C)
 - `ads1115` — TI 4-channel 16-bit ADC (I2C) hub; rescues ESP32 designs from the ADC2/WiFi conflict
 - `ads1115_channel` — one logical reading on an ADS1115 hub (multiplexer + gain + update_interval per channel)
+- `tcrt5000` — TCRT5000 / LM393 reflective sensor (HW-870): digital threshold, analog level, or both
+- `qtr_8a` — Pololu QTR-8A, up to eight reflectance channels on ADC pins
+- `sparkfun_line_array` — SparkFun Line Follower Array, eight digital reflectance sensors over I2C (SX1509)
+- `flex_sensor` — bend sensor on a divider, as resistance and percent between two calibrated points
 - `mcp3008` — Microchip 8-channel 10-bit ADC (SPI) hub; VREF pin sets full scale
 - `mcp3008_channel` — one single-ended reading on an MCP3008 hub (number + reference_voltage + update_interval per channel)
 
@@ -153,6 +159,7 @@ _Generic IO:_
 - `gpio_input` — generic binary_sensor on a GPIO or expander pin (buttons, limit switches, door/window/motion sensors)
 - `gpio_output` — generic switch on a GPIO or expander pin (relays, indicators)
 - `adc` — generic analog input (battery monitoring, potentiometers, LDRs)
+- `pc817_board` — 8-channel optocoupler input board (HY-M158), one binary_sensor per wired channel
 - `potentiometer` — analog knob / slider on an ADC pin
 - `pulse_counter` — pulse counter / tachometer (RPM, flow, energy meters)
 
@@ -160,8 +167,11 @@ _Actuators / power:_
 - `uln2003` — ULN2003 stepper driver for the 28BYJ-48 geared stepper
 - `pwm_fan` — 12V 4-wire PWM fan with tachometer feedback
 - `servo` — hobby servo (SG90 / MG90S class, 50Hz PWM)
-- `hbridge` — two-input H-bridge DC motor driver (DRV8833 / TB6612 / L298N / relay pair); bare outputs, interlocked switches, or an hbridge fan
+- `hbridge` — two-input H-bridge DC motor driver (DRV8833 / TB6612 / relay pair); bare outputs, interlocked switches, or an hbridge fan
+- `drv8871` — DRV8871 motor driver, 6.5-45 V and 3.6 A peak; the `hbridge` interface
+- `l298n` — one channel of an L298N board, up to 46 V and 2 A, with its enable pin as the PWM input when wired
 - `hbridge_mosfet` — the same interface as a discrete IRF4905 / IRFZ44N bridge; its `subcircuit` expands into 15 parts in the schematic, PCB and BOM
+- `ims-1` — IMS-1 high-current H-bridge module (20-50 A, RPWM / LPWM / EN) as an hbridge fan capped at 98% duty, with motor current and supply voltage read through dividers
 - `usb_c_power_in` — USB-C receptacle feeding the 5 V rail, with the two 5.1k CC pull-downs a C-to-C source needs and a bulk cap; power only, no ESPHome config (`r_cc` / `c_bulk` set the values)
 
 _Building blocks (discrete subcircuits, checked like any component; each expands into its parts in the schematic, PCB, BOM and inventory check, and declares the electrical rules it is held to under `verify:`):_
@@ -184,6 +194,7 @@ _Light / audio / camera:_
 - `i2s_microphone` — I2S / PDM microphone (SPM1423 on the M5Stack Atom Echo / AtomU, or a standard I2S mic)
 - `rtttl` — piezo buzzer + RTTTL melody player (PWM output)
 - `remote_transmitter` — IR transmitter / blaster on a single GPIO (the onboard IR LED on the M5Stack Atom family)
+- `rf_transmitter` — 433 / 315 MHz OOK transmitter (STX882, FS1000A), with a Home Assistant button per RC-switch code
 - `remote_receiver` — IR demodulator, or a 433 MHz OOK data line, on a single GPIO
 - `esp32_camera` — ESP32 OV2640 / OV7670 / OV5640 camera
 
@@ -196,6 +207,7 @@ _Power metering:_
 - `ina219` — TI INA219 high-side DC current / power monitor (I2C)
 - `battery_adc` — onboard battery sense divider (the boards that route VBAT to an ADC pin)
 - `modbus` + `sdm_meter` — Modbus RTU bus (RS485 via MAX485 transceiver) + Eastron SDM120/220/230/630 single/three-phase DIN-rail meter
+- `rs485_transceiver` — the 3.3 V UART to A/B converter under `modbus` (MAX3485, SN65HVD75); point DE at the FLOW role
 
 _Vendor bridges:_
 - `tuya` + `tuya_switch` + `tuya_sensor` — Tuya MCU UART bridge plus per-datapoint switch and sensor platforms (smart plugs / switches / climate gadgets that ship with an ESP8266-class radio talking to a separate Tuya MCU)

@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **More inventory parts**: `lcd_gpio` (an HD44780 without a backpack),
+  `sx1509`, `rs485_transceiver`, `pc817_board` (eight isolated inputs),
+  `tcrt5000`, `qtr_8a`, `sparkfun_line_array` and `flex_sensor`. The
+  `plant-monitor-rs485` and `sensor-bench` examples use them.
+- **`drv8871` and `l298n`**, motor drivers for supplies above the
+  `hbridge` entry's 12 V. `l298n` takes its enable pin, and PWMs it, when
+  the board's jumper is off.
+- **`rf_transmitter`**, a 433 / 315 MHz OOK transmitter such as the STX882,
+  with a Home Assistant button for each RC-switch code.
+- **Small OLED sizes** on `ssd1306`: 64x48 (the 0.66" D1 mini shield), 64x32
+  and 72x40.
+- **`ims-1`**, the IMS-1 high-current H-bridge module: an hbridge fan with
+  the duty capped at the datasheet's 98%, and the motor's supply voltage
+  and current read through dividers. `winch-driver` is its example.
 - **45 components drafted from ESPHome 2026.12.3's schema**, marked
   `unverified:` until their electrical and KiCad data is filled in:
   `apc1`, `apds9930`, `bh1745`, `bq25186`, `bq25820`, `bq27220`,
@@ -38,6 +52,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The studio named a new 1-Wire bus `1wire0`, which ESPHome refuses: an id
   can't start with a digit. It is `wire0` now.
+- An IR transmitter and a second one, or two receivers, in one design
+  overwrote each other in the ESPHome YAML. Each is a list entry now.
+- A part drawn as a plain header ignored its `pin_map` in the KiCad
+  schematic, PCB and SKiDL output and took its pins in role order, so
+  `pwm_fan` and some sensor breakouts came out with swapped pins.
 
 ## [1.5.0] — 2026-12-31
 

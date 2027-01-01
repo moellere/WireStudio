@@ -40,7 +40,7 @@ sensor:
   detection_distance:
     name: Couch Detection Distance
 remote_receiver:
-  id: ir
+- id: ir
   pin:
     number: GPIO25
     inverted: true

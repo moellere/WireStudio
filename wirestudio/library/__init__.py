@@ -183,7 +183,9 @@ class TasmotaSpec(_Strict):
     """Tasmota template mapping. `pins` maps a pin role to a function
     name from the tasmota target's FUNC table; `bus` maps a bus pin
     slot (rx/tx) to a function for UART-attached parts. I2C sensors
-    need no block -- Tasmota autodetects them from the bus pins."""
+    need no block -- Tasmota autodetects them from the bus pins -- unless it
+    has no driver for the chip, which `driver: false` says."""
+    driver: bool = True
     pins: dict[str, str] = Field(default_factory=dict)
     bus: dict[str, str] = Field(default_factory=dict)
 

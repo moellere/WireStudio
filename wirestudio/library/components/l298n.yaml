@@ -1,0 +1,164 @@
+id: l298n
+name: L298N motor driver, one channel (up to 46 V, 2 A)
+category: actuator
+use_cases: [motor, dc_motor, actuator, linear_actuator, reversible_load]
+aliases: [l298, l298p, "l298n module"]
+
+electrical:
+  # VS is at least the logic high level plus 2.5 V.
+  vcc_min: 4.8
+  vcc_max: 46.0
+  # The chip's own draw, logic and motor supply together; the motor's comes
+  # on top.
+  current_ma_typical: 57
+  current_ma_peak: 82
+  pins:
+  - {role: EN, kind: digital_out, voltage: 3.3}
+  - {role: IN1, kind: digital_out, voltage: 3.3}
+  - {role: IN2, kind: digital_out, voltage: 3.3}
+  - {role: VM, kind: power}
+  - {role: GND, kind: ground}
+  passives:
+  - {kind: resistor, value: "10k", between: [IN1, GND], purpose: "holds the input low while the MCU boots"}
+  - {kind: resistor, value: "10k", between: [IN2, GND], purpose: "holds the input low while the MCU boots"}
+  - {kind: capacitor, value: "470uF", between: [VM, GND], purpose: "bulk decoupling for motor start and reversal"}
+
+esphome:
+  required_components: []
+  yaml_template: |
+    {%- set pwm = params.pwm | default(false) or params.expose | default('none') == 'fan' %}
+    {%- if params.expose | default('none') == 'switches' %}
+    switch:
+      - platform: gpio
+        pin: {{ pins.IN1 | tojson }}
+        name: "{{ label }} forward"
+        id: {{ id }}_in1
+        restore_mode: ALWAYS_OFF
+        interlock: [{{ id }}_in2]
+        interlock_wait_time: {{ params.interlock_wait_time | default('100ms') }}
+      - platform: gpio
+        pin: {{ pins.IN2 | tojson }}
+        name: "{{ label }} reverse"
+        id: {{ id }}_in2
+        restore_mode: ALWAYS_OFF
+        interlock: [{{ id }}_in1]
+        interlock_wait_time: {{ params.interlock_wait_time | default('100ms') }}
+    {%- if pins.EN is defined %}
+      - platform: gpio
+        pin: {{ pins.EN | tojson }}
+        id: {{ id }}_en
+        internal: true
+        restore_mode: ALWAYS_ON
+    {%- endif %}
+    {%- else %}
+    output:
+    {%- for n in ['IN1', 'IN2'] %}
+      - platform: {{ ('ledc' if board and board.chip_variant.startswith('esp32') else 'esp8266_pwm') if pwm else 'gpio' }}
+        pin: {{ pins[n] | tojson }}
+        id: {{ id }}_{{ n | lower }}
+    {%- if pwm %}
+        frequency: {{ params.frequency | default('1000 Hz') }}
+    {%- endif %}
+    {%- endfor %}
+    {%- if pins.EN is defined %}
+      - platform: {{ ('ledc' if board and board.chip_variant.startswith('esp32') else 'esp8266_pwm') if pwm else 'gpio' }}
+        pin: {{ pins.EN | tojson }}
+        id: {{ id }}_en
+    {%- if pwm %}
+        frequency: {{ params.frequency | default('1000 Hz') }}
+    {%- endif %}
+    {%- endif %}
+    {%- endif %}
+    {%- if params.expose | default('none') == 'fan' %}
+    fan:
+      - platform: hbridge
+        pin_a: {{ id }}_in1
+        pin_b: {{ id }}_in2
+        name: "{{ label }}"
+        id: {{ id }}
+    {%- if pins.EN is defined %}
+        enable_pin: {{ id }}_en
+    {%- endif %}
+        decay_mode: {{ params.decay_mode | default('slow') }}
+    {%- endif %}
+
+circuitpython:
+  imports: ["import digitalio", "import pwmio", "from adafruit_motor import motor"]
+  deps: [adafruit_motor]
+  setup: |
+    {%- set f = (params.frequency | default('1000 Hz')) | string | lower | replace(' ', '') %}
+    {%- set hz = ((f[:-3] | float) * 1000) if f.endswith('khz') else (f | replace('hz', '') | float) %}
+    {%- if pins.EN is defined %}
+    {{ id }}_en = digitalio.DigitalInOut(P({{ pins.EN }}))
+    {{ id }}_en.switch_to_output(value=True)
+    {%- endif %}
+    {{ id }} = motor.DCMotor(
+        pwmio.PWMOut(P({{ pins.IN1 }}), frequency={{ hz | int }}),
+        pwmio.PWMOut(P({{ pins.IN2 }}), frequency={{ hz | int }}),
+    )
+    {{ id }}.decay_mode = motor.{{ 'FAST_DECAY' if (params.decay_mode | default('slow')) == 'fast' else 'SLOW_DECAY' }}
+    {{ id }}.throttle = 0
+
+# Equal inputs stop the motor, as on a DRV8833: fast decay drives one input with the duty and
+# holds the other low; slow decay holds the driving input high and gives
+# the other the inverted duty. Throttle 0 is coast (fast) or brake (slow).
+micropython:
+  imports: ["from machine import PWM"]
+  setup: |
+    {%- set f = (params.frequency | default('1000 Hz')) | string | lower | replace(' ', '') %}
+    {%- set hz = ((f[:-3] | float) * 1000) if f.endswith('khz') else (f | replace('hz', '') | float) %}
+    {{ id }}_in1 = PWM(Pin({{ pins.IN1 }}), freq={{ hz | int }})
+    {{ id }}_in2 = PWM(Pin({{ pins.IN2 }}), freq={{ hz | int }})
+    def {{ id }}_throttle(speed):
+        duty = int(min(abs(speed), 1.0) * 65535)
+        drive, idle = ({{ id }}_in1, {{ id }}_in2) if speed >= 0 else ({{ id }}_in2, {{ id }}_in1)
+    {%- if (params.decay_mode | default('slow')) == 'fast' %}
+        drive.duty_u16(duty)
+        idle.duty_u16(0)
+    {%- else %}
+        drive.duty_u16(65535)
+        idle.duty_u16(65535 - duty)
+    {%- endif %}
+    {{ id }}_throttle(0)
+    {%- if pins.EN is defined %}
+    {{ id }}_en = Pin({{ pins.EN }}, Pin.OUT, value=1)
+    {%- endif %}
+
+params_schema:
+  expose:
+    type: string
+    enum: [none, switches, fan]
+    default: none
+  pwm:
+    type: boolean
+    default: false
+  frequency:
+    type: string
+    default: "1000 Hz"
+  decay_mode:
+    type: string
+    enum: [slow, fast]
+    default: slow
+  interlock_wait_time:
+    type: string
+    default: "100ms"
+
+notes: |
+  One channel of an L298N board; add a second for the other motor. Inputs
+  read 2.3 V as high, so a 3.3 V pin drives them. With the enable jumper
+  fitted leave EN unconnected; with it removed wire EN, or the channel
+  stays off: with expose none, turn <id>_en on yourself. Switching tops
+  out at 40 kHz.
+
+  It is a bipolar bridge: it drops 1.8 to 3.2 V at 1 A and up to 4.9 V at
+  2 A, all of it heat. Below 12 V a DRV8833 or TB6612 (the hbridge entry)
+  wastes far less.
+
+  VM is the motor supply. Most boards make their own 5 V logic supply from
+  it through a jumpered regulator: above 12 V remove that jumper and feed
+  the 5V terminal from a 5 V rail instead. Never feed 5V with the jumper on.
+kicad:
+  symbol_lib: Connector_Generic
+  symbol: Conn_01x05
+  footprint: Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical
+  value: L298N

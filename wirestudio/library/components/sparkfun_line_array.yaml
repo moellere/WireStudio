@@ -1,0 +1,111 @@
+id: sparkfun_line_array
+name: SparkFun Line Follower Array (8 reflectance sensors, SX1509)
+category: sensor
+use_cases: [line_following, reflectance, robot]
+aliases: [sen-13582, redbot_sensor_bar, "sensor bar"]
+
+electrical:
+  vcc_min: 5.0
+  vcc_max: 5.0
+  current_ma_typical: 185
+  current_ma_peak: 185
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: SDA, kind: i2c_sda}
+  - {role: SCL, kind: i2c_scl}
+  passives: []
+
+esphome:
+  required_components: [i2c]
+  yaml_template: |
+    sx1509:
+      - id: {{ id }}
+        address: "{{ params.address | default('0x3E') }}"
+        i2c_id: {{ bus.id }}
+    binary_sensor:
+    {%- for n in range(8) %}
+      - platform: gpio
+        name: "{{ label }} {{ n + 1 }}"
+        id: {{ id }}_{{ n + 1 }}
+        pin:
+          sx1509: {{ id }}
+          number: {{ n }}
+          mode:
+            input: true
+          inverted: {{ params.inverted | default(false) | tojson }}
+    {%- endfor %}
+    switch:
+    {%- for n, what in [(8, 'infrared'), (9, 'indicators')] %}
+      - platform: gpio
+        name: "{{ label }} {{ what }}"
+        id: {{ id }}_{{ what }}
+        restore_mode: ALWAYS_ON
+        pin:
+          sx1509: {{ id }}
+          number: {{ n }}
+          mode:
+            output: true
+          inverted: true
+    {%- endfor %}
+
+# IO8 (infrared) and IO9 (indicators) are outputs, lit when low; IO0-IO7
+# read the sensors. Registers are RegDirB, RegDataB and RegDataA.
+circuitpython:
+  setup: |
+    {{ id }}_addr = {{ params.address | default('0x3E') }}
+    def {{ id }}_write(reg, value):
+        while not {{ bus_var }}.try_lock():
+            pass
+        try:
+            {{ bus_var }}.writeto({{ id }}_addr, bytes([reg, value]))
+        finally:
+            {{ bus_var }}.unlock()
+    def {{ id }}_read(reg):
+        buf = bytearray(1)
+        while not {{ bus_var }}.try_lock():
+            pass
+        try:
+            {{ bus_var }}.writeto_then_readfrom({{ id }}_addr, bytes([reg]), buf)
+        finally:
+            {{ bus_var }}.unlock()
+        return buf[0]
+    {{ id }}_write(0x0E, 0xFC)
+    {{ id }}_write(0x10, 0x00)
+  loop: |
+    print("{{ label }}: 0x%02x" % ({{ id }}_read(0x11){{ ' ^ 0xFF' if params.inverted | default(false) }}))
+
+micropython:
+  setup: |
+    {{ id }}_addr = {{ params.address | default('0x3E') }}
+    def {{ id }}_write(reg, value):
+        {{ bus_var }}.writeto_mem({{ id }}_addr, reg, bytes([value]))
+    def {{ id }}_read(reg):
+        return {{ bus_var }}.readfrom_mem({{ id }}_addr, reg, 1)[0]
+    {{ id }}_write(0x0E, 0xFC)
+    {{ id }}_write(0x10, 0x00)
+  loop: |
+    print("{{ label }}: 0x%02x" % ({{ id }}_read(0x11){{ ' ^ 0xFF' if params.inverted | default(false) }}))
+
+params_schema:
+  address:
+    type: string
+    enum: ["0x3E", "0x3F", "0x70", "0x71"]
+    default: "0x3E"
+  inverted:
+    type: boolean
+    default: false
+    description: "Flip every sensor bit. SparkFun's library documents the default sense both ways, so check yours over a dark line first."
+
+notes: |
+  Runs from 5 V and draws up to 185 mA with the infrared LEDs on all the
+  time; turn the infrared switch off when idle. The board's jumper sets
+  the I2C pull-up voltage: set it to 3.3 V for a 3.3 V board. It polls over
+  I2C, which is fine for a slow robot, not a fast one.
+kicad:
+  symbol_lib: Connector_Generic
+  symbol: Conn_01x04
+  footprint: Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical
+  value: SparkFun line array
+tasmota:
+  driver: false

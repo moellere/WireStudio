@@ -1,0 +1,64 @@
+esphome:
+  name: gate-opener
+esp8266:
+  board: d1_mini
+logger: {}
+api:
+  encryption:
+    key: !secret api_key
+ota:
+- platform: esphome
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+i2c:
+- id: i2c0
+  sda: D2
+  scl: D1
+output:
+- platform: esp8266_pwm
+  pin: D5
+  id: gate_in1
+  frequency: 1000 Hz
+- platform: esp8266_pwm
+  pin: D6
+  id: gate_in2
+  frequency: 1000 Hz
+fan:
+- platform: hbridge
+  pin_a: gate_in1
+  pin_b: gate_in2
+  name: Gate
+  id: gate
+  decay_mode: slow
+remote_transmitter:
+- id: rf_tx
+  pin: D7
+  carrier_duty_percent: 100%
+button:
+- platform: template
+  name: Gate lamp on
+  on_press:
+  - remote_transmitter.transmit_rc_switch_raw:
+      transmitter_id: rf_tx
+      code: '010100010101010100110011'
+      protocol: 1
+      repeat:
+        times: 10
+        wait_time: 0s
+- platform: template
+  name: Gate lamp off
+  on_press:
+  - remote_transmitter.transmit_rc_switch_raw:
+      transmitter_id: rf_tx
+      code: '010100010101010100111100'
+      protocol: 1
+      repeat:
+        times: 10
+        wait_time: 0s
+display:
+- platform: ssd1306_i2c
+  model: SSD1306 64x48
+  address: '0x3C'
+  i2c_id: i2c0
+  id: status

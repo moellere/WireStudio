@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0",
+  "id": "winch-driver",
+  "name": "Winch motor driver",
+  "description": "ESP32 DevKitC driving a reversible brushed motor through an IMS-1 high-current H-bridge, with the motor's supply voltage and current read back through dividers. The motor supply goes to the IMS-1's own screw terminal; only logic, sense and ground reach the ESP32.",
+  "board": {
+    "library_id": "esp32-devkitc-v4",
+    "mcu": "esp32",
+    "framework": "esp-idf"
+  },
+  "power": {
+    "supply": "usb-5v",
+    "rail_voltage_v": 5.0,
+    "regulator": "onboard-ams1117",
+    "budget_ma": 500
+  },
+  "requirements": [],
+  "components": [
+    {
+      "id": "winch",
+      "library_id": "ims-1",
+      "label": "Winch",
+      "params": {}
+    }
+  ],
+  "buses": [],
+  "connections": [
+    {
+      "component_id": "winch",
+      "pin_role": "EN",
+      "target": {
+        "kind": "gpio",
+        "pin": "GPIO25"
+      }
+    },
+    {
+      "component_id": "winch",
+      "pin_role": "RPWM",
+      "target": {
+        "kind": "gpio",
+        "pin": "GPIO26"
+      }
+    },
+    {
+      "component_id": "winch",
+      "pin_role": "LPWM",
+      "target": {
+        "kind": "gpio",
+        "pin": "GPIO27"
+      }
+    },
+    {
+      "component_id": "winch",
+      "pin_role": "CT",
+      "target": {
+        "kind": "gpio",
+        "pin": "GPIO34"
+      }
+    },
+    {
+      "component_id": "winch",
+      "pin_role": "VT",
+      "target": {
+        "kind": "gpio",
+        "pin": "GPIO35"
+      }
+    },
+    {
+      "component_id": "winch",
+      "pin_role": "GND",
+      "target": {
+        "kind": "rail",
+        "rail": "GND"
+      }
+    }
+  ],
+  "passives": [],
+  "warnings": [],
+  "esphome_extras": {
+    "logger": {}
+  },
+  "fleet": {
+    "device_name": "winch-driver",
+    "tags": [
+      "actuator"
+    ],
+    "secrets_ref": {
+      "wifi_ssid": "!secret wifi_ssid",
+      "wifi_password": "!secret wifi_password",
+      "api_key": "!secret api_key"
+    }
+  }
+}
