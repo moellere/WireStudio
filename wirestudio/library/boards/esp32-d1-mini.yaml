@@ -1,0 +1,113 @@
+id: esp32-d1-mini
+name: ESP32 D1 Mini (MiniKit)
+mcu: esp32
+chip_variant: esp32
+framework: arduino
+platformio_board: wemos_d1_mini32
+flash_size_mb: 4
+
+# 5V is the VCC pad, from USB.
+rails:
+  - {name: "5V",  voltage: 5.0, source: usb}
+  - {name: "3V3", voltage: 3.3, source: onboard_regulator}
+  - {name: "GND", voltage: 0.0}
+
+# ESP32-WROOM-32 clone of the MH-ET LIVE MiniKit, sold unbranded with a
+# CP2104 and micro USB or USB-C. No BOOT button. The inner row on each side
+# (on a white band) has the D1 mini's layout: D0 GPIO26, D1 GPIO22,
+# D2 GPIO21, D3 GPIO17, D4 GPIO16, D5 GPIO18, D6 GPIO19, D7 GPIO23,
+# D8 GPIO5, A0 GPIO36, as in arduino-esp32's d1_mini32 variant.
+default_buses:
+  i2c: {sda: GPIO21, scl: GPIO22}
+  spi: {clk: GPIO18, miso: GPIO19, mosi: GPIO23}
+
+onboard_peripherals:
+  led: {pin: GPIO2}
+
+# Silkscreen names that aren't GPIO numbers: TDI 12, TCK 13, TMS 14, TDO 15,
+# SVP 36, SVN 39. CLK, CMD and SD0-SD3 run the flash chip, so they are not
+# listed. Strap and ADC tags: see esp32-devkitc-v4.yaml.
+gpio_capabilities:
+  GPIO0:  [boot, strap, boot_high, adc, adc2]
+  GPIO1:  [gpio, uart_tx, serial_tx]
+  GPIO2:  [gpio, strap, boot_low, builtin_led, adc, adc2]
+  GPIO3:  [gpio, uart_rx, serial_rx]
+  GPIO4:  [gpio, adc, adc2, pwm]
+  GPIO5:  [gpio, strap, spi_cs, boot_high]
+  GPIO12: [gpio, adc, adc2, strap, boot_low]
+  GPIO13: [gpio, adc, adc2, pwm]
+  GPIO14: [gpio, adc, adc2, pwm]
+  GPIO15: [gpio, adc, adc2, strap, boot_high]
+  GPIO16: [gpio]
+  GPIO17: [gpio]
+  GPIO18: [gpio, spi_clk]
+  GPIO19: [gpio, spi_miso]
+  GPIO21: [gpio, i2c_sda]
+  GPIO22: [gpio, i2c_scl]
+  GPIO23: [gpio, spi_mosi]
+  GPIO25: [gpio, dac, adc, adc2]
+  GPIO26: [gpio, dac, adc, adc2]
+  GPIO27: [gpio, adc, adc2, pwm]
+  GPIO32: [gpio, adc, adc1, pwm]
+  GPIO33: [gpio, adc, adc1, pwm]
+  GPIO34: [gpio, adc, adc1, input_only, no_pull_internal]
+  GPIO35: [gpio, adc, adc1, input_only, no_pull_internal]
+  GPIO36: [gpio, adc, adc1, input_only, no_pull_internal]
+  GPIO39: [gpio, adc, adc1, input_only, no_pull_internal]
+
+# Outline from one published comparison of MiniKit boards; a photo of a USB-C board
+# scaled to its header pitch agrees within 1 mm. The USB-C and component
+# heights are estimates. Measure before printing.
+enclosure:
+  pcb: {length_mm: 39.0, width_mm: 31.5, thickness_mm: 1.6}
+  mount_holes: []
+  ports:
+    - kind: usb_c
+      edge: short_a
+      offset_mm: 11.25
+      width_mm: 9.0
+      height_mm: 3.4
+      height_above_pcb_mm: 1.6
+  component_height_max_mm: 7.0
+
+# KiCad symbol mapping, from the silkscreen of a USB-C board. Two rows of ten
+# a side, seen component side with the antenna up and counted from the antenna
+# end, on a Conn_02xNN_Odd_Even: the left connector row is the outer left row
+# then the inner left, the right connector row the outer right then the inner
+# right. Left position k is pad 2k-1, right position k is pad 2k. Pads with
+# no role (RST, NC, the flash pins) stay unconnected.
+kicad:
+  symbol_lib: Connector_Generic
+  symbol: Conn_02x20_Odd_Even
+  footprint: Connector_PinHeader_2.54mm:PinHeader_2x20_P2.54mm_Vertical
+  value: ESP32-D1-Mini
+  pin_map:
+    GPIO0: "14"
+    GPIO1: "22"
+    GPIO2: "16"
+    GPIO3: "24"
+    GPIO4: "12"
+    GPIO5: "33"
+    GPIO12: "10"
+    GPIO13: "37"
+    GPIO14: "13"
+    GPIO15: "38"
+    GPIO16: "32"
+    GPIO17: "30"
+    GPIO18: "27"
+    GPIO19: "29"
+    GPIO21: "28"
+    GPIO22: "26"
+    GPIO23: "31"
+    GPIO25: "6"
+    GPIO26: "25"
+    GPIO27: "4"
+    GPIO32: "8"
+    GPIO33: "9"
+    GPIO34: "11"
+    GPIO35: "7"
+    GPIO36: "23"
+    GPIO39: "5"
+    GND: "1"
+    3V3: "35"
+    5V: "36"

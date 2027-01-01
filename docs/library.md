@@ -37,6 +37,7 @@ pitches, and lists the GPIOs that are on no header row.
 
 - `esp32-devkitc-v4` — ESP32 DevKitC V4 (ESP32-WROOM-32, 4MB flash)
 - `nodemcu-32s` — NodeMCU-32S (ESP32-WROOM-32, marks I2S-capable pins)
+- `esp32-d1-mini` — ESP32 D1 Mini / MiniKit (ESP32-WROOM-32, CP2104; the inner header rows follow the D1 mini)
 - `ttgo-lora32-v1` — LilyGO TTGO LoRa32 V1 (ESP32 + onboard SX1276 + onboard SSD1306)
 - `ttgo-lora32-v2` — TTGO LoRa32 V2.1 (T3 v1.6.1; ESP32 + SX1276 + SSD1306, own PlatformIO key)
 - `ttgo-t-beam` — LilyGO TTGO T-Beam v1.x (ESP32 + onboard SX1276 + NEO-6M GPS + AXP192 PMIC + 18650)

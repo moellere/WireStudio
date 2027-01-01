@@ -43,6 +43,7 @@ _BOARDS: dict[str, dict] = {
     "m5stack-atom-echo":     {"image": "m5stack_atom_echo", "exact": True},
     "m5stack-atom-matrix":   {"image": "m5stack_atom_matrix", "exact": True},
     "m5stack-atomu":         {"image": "m5stack_atom_u", "exact": True},
+    "esp32-d1-mini":         {"image": "espressif_esp32_devkitc_v4_wroom_32e", "exact": False},
     "nodemcu-32s":           {"image": "espressif_esp32_devkitc_v4_wroom_32e", "exact": False},
     "ttgo-lora32-v1":        {"image": "espressif_esp32_devkitc_v4_wroom_32e", "exact": False},
     "ttgo-lora32-v2":        {"image": "espressif_esp32_devkitc_v4_wroom_32e", "exact": False},

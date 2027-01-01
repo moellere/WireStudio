@@ -308,6 +308,7 @@ it without a proxy. Browse the auto-generated OpenAPI docs at
 | [`led-display.json`](../wirestudio/examples/led-display.json) | ESP32-DevKitC-V4 | MAX7219 8x8 LED matrix (SPI) + TM1638 LED&KEY 7-seg module |
 | [`esp32cam.json`](../wirestudio/examples/esp32cam.json) | AI-Thinker ESP32-CAM | OV2640 camera over the fixed DVP pinout + camera web server |
 | [`esp32cam-wrover.json`](../wirestudio/examples/esp32cam-wrover.json) | ESP32-WROVER-CAM | OV2640 on the Freenove WROVER pinout (XCLK GPIO32, SCCB on GPIO13/12) |
+| [`minikit-climate.json`](../wirestudio/examples/minikit-climate.json) | ESP32 D1 Mini (MiniKit) | BME280 on I2C + the onboard LED |
 | [`t-journal.json`](../wirestudio/examples/t-journal.json) | TTGO T-Journal | OV2640 stream without PSRAM + IP address on the onboard 0.91" OLED + user button |
 | [`subghz-rfid.json`](../wirestudio/examples/subghz-rfid.json) | ESP32-DevKitC-V4 | CC1101 433MHz transceiver (SPI) + RDM6300 125kHz RFID reader (UART) |
 | [`presence-rf.json`](../wirestudio/examples/presence-rf.json) | ESP32-DevKitC-V4 | LD2420 24GHz mmWave presence (UART) + Sonoff-style 433MHz RF bridge (UART) |

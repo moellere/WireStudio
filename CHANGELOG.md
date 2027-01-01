@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **ESP32 D1 Mini** (`esp32-d1-mini`), the unbranded MH-ET LIVE MiniKit
+  clone. `minikit-climate` is the example.
 - **TTGO T-Journal** (`ttgo-t-journal`), an ESP32 camera board with a
   128x32 OLED. Its camera, OLED and button are placed for you, and
   `t-journal` is the example.
