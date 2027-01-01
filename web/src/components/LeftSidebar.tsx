@@ -608,12 +608,14 @@ function ModulesList({
         <li key={m.id}>
           <ListRow
             onClick={() => onInsert(m.id)}
-            title={`Insert all ${m.component_count} components of this module`}
+            title={m.component_count > 0
+              ? `Insert all ${m.component_count} components of this module`
+              : "Set the design's supply to this module"}
           >
             <div className="flex items-baseline justify-between gap-2">
               <div className="truncate font-medium text-ink">{m.name}</div>
               <div className="shrink-0 text-[10px] font-medium uppercase tracking-wider text-ink-faint">
-                {m.component_count} parts
+                {m.component_count > 0 ? `${m.component_count} parts` : "supply"}
               </div>
             </div>
             {m.description && (

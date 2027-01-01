@@ -2,8 +2,8 @@
 
 [← docs index](index.md)
 
-Every board, component and module currently shipped: 27 boards, 102
-components, 5 modules. For which entries are
+Every board, component and module currently shipped: 27 boards, 160
+components (45 of them unverified drafts), 11 modules. For which entries are
 exercised by a bundled example, see
 [library-coverage.md](library-coverage.md).
 
@@ -109,6 +109,7 @@ _Specialty sensors:_
 
 _Presence / distance:_
 - `hc-sr04` — ultrasonic distance sensor (4-pin: VCC, GND, TRIGGER, ECHO)
+- `as312` — AS312 PIR motion sensor (3.3 V only; the one on the D1 mini PIR shield)
 - `hc-sr501` — PIR motion sensor (used as a generic PIR)
 - `rcwl-0516` — microwave doppler motion sensor (low-power PIR alternative)
 - `ld2420` — Hi-Link LD2420 24GHz mmWave presence sensor (UART)
@@ -239,6 +240,20 @@ adding one to a design places every member and its connections in one
 step. `inventory_set` takes a module's `library_id` the same way it
 takes a component's.
 
+A shield lists the boards it plugs onto under `fits:` and the pins its
+copper fixes under each member's `pins:`. On those boards the pins are
+inserted as pin locks, so the solver keeps them and two shields on one pin
+report `gpio_conflict`; after moving a shield's solder jumper, change the
+lock. On any other board the members are wired like loose parts. Roles
+under `unconnected:` are never wired. A power module's `power:` block
+replaces the design's supply and current budget.
+
+- `d1-mini-battery` — LiPo charger and 5 V boost, the cell read on A0 (D1 mini shield)
+- `d1-mini-button` — one button on D3 (D1 mini shield)
+- `d1-mini-dc-power` — 7-24 V in, 5 V 1 A out; sets the supply only (D1 mini shield)
+- `d1-mini-oled-066` — 64×48 SSD1306 (D1 mini shield)
+- `d1-mini-pir` — AS312 motion sensor on D3, best moved (D1 mini shield)
+- `d1-mini-rgb-led` — seven WS2812B on D4 (D1 mini shield)
 - `env-display` — BME280 and a 128×64 OLED sharing one I2C bus
 - `fan-controller` — panel potentiometer setting a 4-wire PWM fan, tachometer reported back
 - `motion-light` — HC-SR501 PIR paired with an addressable status LED

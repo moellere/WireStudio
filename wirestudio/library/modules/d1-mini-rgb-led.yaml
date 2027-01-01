@@ -1,0 +1,16 @@
+id: d1-mini-rgb-led
+name: D1 mini RGB LED shield (7x WS2812B)
+category: module
+description: >-
+  LOLIN / WEMOS shield with seven WS2812B LEDs on the 5 V pin, data on D4
+  (GPIO2). Solder pads move the data line to any of D0-D8; change the pin
+  lock to match.
+use_cases: [light, indicator, status_led, ambient]
+aliases: [rgb-led-shield, wemos-rgb-shield, ws2812b-shield]
+fits: [wemos-d1-mini]
+components:
+  - id_hint: ring
+    library_id: ws2812b
+    label: RGB LEDs
+    params: { method: BIT_BANG, num_leds: 7 }
+    pins: { DIN: D4 }

@@ -247,10 +247,15 @@ def insert_module(
 
     Each component is added + auto-wired exactly like a hand-added one,
     then stamped with a shared module-instance marker so the BOM
-    collapses them to a single module line. Returns (instance, design);
-    the design is mutated in place.
+    collapses them to a single module line. On a board the module plugs
+    onto, the pins its copper fixes become locks; a power module replaces
+    the design's supply. Returns (instance, design); the design is mutated
+    in place.
     """
     instance = _next_module_instance(design, module.id)
+    plugs_on = (design.get("board") or {}).get("library_id") in module.fits
+    if module.power is not None:
+        design["power"] = module.power.model_dump(exclude_none=True)
     for mc in module.components:
         comp_id, _ = add_component_with_connections(
             design, library,
@@ -259,8 +264,14 @@ def insert_module(
             instance_id_hint=mc.id_hint,
             params=dict(mc.params),
         )
+        design["connections"] = [
+            c for c in design["connections"]
+            if c["component_id"] != comp_id or c["pin_role"] not in mc.unconnected
+        ]
         for c in design["components"]:
             if c["id"] == comp_id:
                 c["module"] = {"module_id": module.id, "instance": instance}
+                if plugs_on and mc.pins:
+                    c["locked_pins"] = dict(mc.pins)
                 break
     return instance, design

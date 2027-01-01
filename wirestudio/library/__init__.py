@@ -934,6 +934,19 @@ class ModuleComponent(_Strict):
     library_id: str
     label: Optional[str] = None
     params: dict = Field(default_factory=dict)
+    # pin role -> board pin, for a shield whose copper fixes the pin. Applied
+    # as the instance's `locked_pins` on the boards the module `fits`.
+    pins: dict[str, str] = Field(default_factory=dict)
+    # Pin roles the module's own circuit deals with, so nothing is wired.
+    unconnected: list[str] = Field(default_factory=list)
+
+
+class ModulePower(_Strict):
+    """The supply a power module gives the design it is inserted into."""
+    supply: str
+    rail_voltage_v: float
+    regulator: Optional[str] = None
+    budget_ma: int
 
 
 class LibraryModule(_Strict):
@@ -951,7 +964,17 @@ class LibraryModule(_Strict):
     aliases: list[str] = Field(default_factory=list)
     use_cases: list[str] = Field(default_factory=list)
     components: list[ModuleComponent]
+    # Boards the module plugs straight onto. On any other board its parts
+    # are wired by hand, so their `pins` are left to the solver.
+    fits: list[str] = Field(default_factory=list)
+    power: Optional[ModulePower] = None
     enclosure: Optional[PartEnclosure] = None
+
+    @model_validator(mode="after")
+    def _pins_need_a_board(self) -> "LibraryModule":
+        if not self.fits and any(c.pins for c in self.components):
+            raise ValueError("components fix pins, but the module lists no board under fits:")
+        return self
 
 
 class Library:

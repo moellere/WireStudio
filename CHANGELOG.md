@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **D1 mini shields** as modules: `d1-mini-button`, `d1-mini-rgb-led`,
+  `d1-mini-pir`, `d1-mini-oled-066`, `d1-mini-battery` and
+  `d1-mini-dc-power`. A module can now name the boards it plugs onto
+  (`fits:`), fix its members' pins there (`pins:`, inserted as pin locks),
+  leave a role unwired (`unconnected:`) and set the design's supply
+  (`power:`). `d1-mini-stack` is the example.
+- **`as312`**, the 3.3 V PIR sensor on the PIR shield.
 - **More inventory parts**: `lcd_gpio` (an HD44780 without a backpack),
   `sx1509`, `rs485_transceiver`, `pc817_board` (eight isolated inputs),
   `tcrt5000`, `qtr_8a`, `sparkfun_line_array` and `flex_sensor`. The
