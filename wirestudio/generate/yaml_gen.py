@@ -673,6 +673,10 @@ def build_yaml_dict(
     if extras:
         _deep_merge(out, extras)
 
+    # ESPHome refuses the two together until told which one to prefer.
+    if "ethernet" in out and "wifi" in out:
+        out.setdefault("network", {}).setdefault("priority", ["ethernet", "wifi"])
+
     return out
 
 

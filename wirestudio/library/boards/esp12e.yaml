@@ -1,0 +1,61 @@
+id: esp12e
+name: ESP-12E/F module on an ESP-07/12 breakout
+mcu: esp8266
+chip_variant: esp8266
+framework: arduino
+platformio_board: esp12e
+flash_size_mb: 4
+
+# A bare module: no USB, no regulator, no 5 V. The adapter's VCC pin joins
+# the module's through a 0 ohm link, so whatever feeds it has to be 3.3 V.
+rails:
+- name: "3V3"
+  voltage: 3.3
+  source: external
+  note: "an input here: feed it 3.0-3.6 V from a supply good for 500 mA. The board has no regulator and no USB"
+- {name: "GND", voltage: 0.0}
+
+default_buses:
+  i2c: {sda: GPIO4, scl: GPIO5}
+  spi: {clk: GPIO14, miso: GPIO12, mosi: GPIO13}
+
+# The common white adapter pulls CH_PD up and GPIO15 down, 10k each. GPIO0,
+# GPIO2 and RST have only the chip's weak pull-ups: add 10k to 3V3 on GPIO0
+# and RST. To flash, hold GPIO0 low through a reset and use a 3.3 V
+# USB-serial adapter on GPIO1 (TXD) and GPIO3 (RXD). Tags are explained in
+# wemos-d1-mini.yaml. ADC goes straight to the chip, without a divider.
+gpio_capabilities:
+  GPIO0: [gpio, strap, boot_high]
+  GPIO1: [gpio, uart_tx, serial_tx]
+  GPIO2: [gpio, strap, builtin_led, boot_high]
+  GPIO3: [gpio, uart_rx, serial_rx]
+  GPIO4: [gpio, i2c_sda]
+  GPIO5: [gpio, i2c_scl]
+  GPIO12: [gpio, spi_miso, pwm]
+  GPIO13: [gpio, spi_mosi, pwm]
+  GPIO14: [gpio, spi_clk, pwm]
+  GPIO15: [gpio, spi_cs, strap, boot_low, pull_down_external]
+  GPIO16: [gpio, no_pwm, no_i2c, no_interrupt, no_fast_gpio, no_pull_internal]
+  A0: [adc, input_only, adc_max_1v, adc_no_divider]
+
+# The module itself, as on a PCB that takes it directly. An adapter's two
+# 1x8 headers carry the same pins in the same order.
+kicad:
+  symbol_lib: RF_Module
+  symbol: ESP-12E
+  footprint: RF_Module:ESP-12E
+  pin_map:
+    GPIO0: GPIO0
+    GPIO1: GPIO1/TXD
+    GPIO2: GPIO2
+    GPIO3: GPIO3/RXD
+    GPIO4: GPIO4
+    GPIO5: GPIO5
+    GPIO12: GPIO12
+    GPIO13: GPIO13
+    GPIO14: GPIO14
+    GPIO15: GPIO15
+    GPIO16: GPIO16
+    A0: ADC
+    3V3: VCC
+    GND: GND

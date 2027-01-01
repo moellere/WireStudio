@@ -107,6 +107,8 @@ def _gpio_candidates_for_pin(
             continue
         if requires_fast_gpio and "no_fast_gpio" in cap_set:
             continue
+        if lib_pin.requires_pull_up and "no_pull_internal" in cap_set:
+            continue
         # Prefer non-special pins. Boot strap pins (boot_high / boot_low) and
         # the legacy `boot` / `strap` / `builtin_led` tags all count as
         # "special" -- pickable as a last resort, never first.

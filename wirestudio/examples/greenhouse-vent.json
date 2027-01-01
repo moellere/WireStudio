@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0",
+  "id": "greenhouse-vent",
+  "name": "Greenhouse vent",
+  "description": "LoLin NodeMCU V3 reading a DHT22 and switching a vent relay.",
+  "board": {
+    "library_id": "nodemcu-v3",
+    "mcu": "esp8266",
+    "framework": "arduino"
+  },
+  "power": {
+    "supply": "usb-5v",
+    "rail_voltage_v": 5.0,
+    "budget_ma": 500
+  },
+  "requirements": [
+    {
+      "id": "r1",
+      "kind": "capability",
+      "text": "open the vent from Home Assistant when it gets hot"
+    }
+  ],
+  "components": [
+    {
+      "id": "climate",
+      "library_id": "dht",
+      "label": "Greenhouse",
+      "params": {
+        "model": "DHT22"
+      }
+    },
+    {
+      "id": "vent",
+      "library_id": "gpio_output",
+      "label": "Vent",
+      "params": {}
+    }
+  ],
+  "buses": [],
+  "connections": [
+    {
+      "component_id": "climate",
+      "pin_role": "VCC",
+      "target": {
+        "kind": "rail",
+        "rail": "3V3"
+      }
+    },
+    {
+      "component_id": "climate",
+      "pin_role": "GND",
+      "target": {
+        "kind": "rail",
+        "rail": "GND"
+      }
+    },
+    {
+      "component_id": "climate",
+      "pin_role": "DATA",
+      "target": {
+        "kind": "gpio",
+        "pin": "D1"
+      }
+    },
+    {
+      "component_id": "vent",
+      "pin_role": "OUT",
+      "target": {
+        "kind": "gpio",
+        "pin": "D0"
+      }
+    }
+  ],
+  "fleet": {
+    "device_name": "greenhouse-vent",
+    "tags": [],
+    "secrets_ref": {
+      "wifi_ssid": "!secret wifi_ssid",
+      "wifi_password": "!secret wifi_password",
+      "api_key": "!secret api_key"
+    }
+  }
+}

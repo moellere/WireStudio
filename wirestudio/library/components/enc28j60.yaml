@@ -1,0 +1,67 @@
+id: enc28j60
+name: ENC28J60 Ethernet module (SPI, 10 Mbit/s)
+category: network
+use_cases: [ethernet, wired_network, lan]
+aliases: ["enc28j60 module", "hr911105a", "spi ethernet", "ethernet module"]
+
+electrical:
+  # Datasheet DS39662: idle and transmitting, without the jack's two LEDs.
+  vcc_min: 3.1
+  vcc_max: 3.6
+  current_ma_typical: 120
+  current_ma_peak: 180
+  pins:
+  - {role: VCC, kind: power}
+  - {role: GND, kind: ground}
+  - {role: SCK, kind: spi_clk}
+  - {role: MISO, kind: spi_miso}
+  - {role: MOSI, kind: spi_mosi}
+  - {role: CS, kind: spi_cs, voltage: 3.3}
+  - {role: INT, kind: digital_in, voltage: 3.3, requires_interrupt: true}
+  - {role: RESET, kind: digital_out, voltage: 3.3}
+  passives: []
+
+esphome:
+  # The RP2040 driver exists too, but takes the SPI pins itself and cannot
+  # share a bus.
+  platforms: [esp32]
+  required_components: [spi]
+  yaml_template: |
+    ethernet:
+      type: ENC28J60
+      spi_id: {{ bus.id }}
+      cs_pin: {{ pins.CS | tojson }}
+      interrupt_pin: {{ pins.INT | tojson }}
+    {%- if pins.RESET is defined and pins.RESET %}
+      reset_pin: {{ pins.RESET | tojson }}
+    {%- endif %}
+    {%- if params.clock_speed is defined %}
+      clock_speed: {{ params.clock_speed }}
+    {%- endif %}
+    {%- if params.manual_ip is defined %}
+      manual_ip: {{ params.manual_ip | tojson }}
+    {%- endif %}
+
+params_schema:
+  clock_speed: {type: string, default: "20MHz", description: "8 to 20 MHz. Lower it if the link drops on long jumper wires."}
+  manual_ip: {type: object, description: "static_ip, gateway, subnet; DHCP when unset."}
+
+notes: |
+  Wired network for an ESP32. Remove the design's Wi-Fi secrets to run on
+  Ethernet alone. With both, the cable is used first and Wi-Fi is the
+  fallback.
+
+  Feed a 3.3 V board from a supply with 200 mA to spare. Some boards carry
+  an AMS1117 regulator and want 5 V on VCC: check yours. INT is required.
+  RESET has a pull-up in the chip and may stay unwired.
+
+  Pads follow the usual 2x5 header: CLKOUT, INT, WOL, SO, SI, SCK, CS,
+  RESET, VCC, GND. The mini board orders them differently, so read the
+  labels. CLKOUT and WOL stay open. The chip cannot negotiate, so the
+  switch port settles on 10 Mbit/s half duplex.
+kicad:
+  symbol_lib: Connector_Generic
+  symbol: Conn_02x05_Odd_Even
+  footprint: Connector_PinHeader_2.54mm:PinHeader_2x05_P2.54mm_Vertical
+  value: ENC28J60
+  pin_map: {INT: "2", MISO: "4", MOSI: "5", SCK: "6", CS: "7", RESET: "8", VCC: "9", GND: "10"}

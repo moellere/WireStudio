@@ -230,7 +230,7 @@ def test_layout_must_name_real_parts():
 
 def test_every_subcircuit_layout_covers_every_part():
     subs = {c.id: c.subcircuit for c in default_library().list_components() if c.subcircuit is not None}
-    assert len(subs) == 8
+    assert len(subs) == 9
     for cid, sub in subs.items():
         assert sub.schematic is not None, cid
         assert set(sub.schematic.parts) == {p.id for p in sub.parts}, cid
@@ -330,3 +330,14 @@ def test_shared_node_without_a_port_is_labelled_at_a_pin(sym_dir, monkeypatch):
     pin1 = next(p for p in r1.pins if p.number == "1")
     assert (("div_vsense",) + r1.pin_at(pin1)) in {lab[:3] for lab in sheet.labels}
     assert any("no port" in n and "R1.1" in n for n in sheet.notes)
+
+
+@pytest.mark.parametrize("tap", [False, True])
+def test_drawn_pin_alone_on_its_net_gets_a_no_connect(sym_dir, monkeypatch, tap):
+    """An unused channel's pin: ERC rejects a wire from it that ends nowhere."""
+    lib = _divider_library(monkeypatch, _DIVIDER)
+    sheet = S.build_sheet(_divider_design(tap=tap), lib, symbol_dir=sym_dir)
+    r1 = next(s for s in sheet.symbols if s.ref == "R1")
+    pin1 = r1.pin_at(next(p for p in r1.pins if p.number == "1"))
+    wired = any(pin1 in wire for wire in sheet.wires)
+    assert (pin1 in sheet.no_connects, wired) == (not tap, tap)

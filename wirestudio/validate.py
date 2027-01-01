@@ -261,7 +261,7 @@ def check_platforms(design: Design, library: Library) -> list[DesignWarning]:
         if platforms and mcu not in platforms:
             out.append(DesignWarning(
                 level="error", code="platform_unsupported",
-                text=f"{comp.id} ({comp.library_id}): ESPHome has no driver for it on {mcu}, "
+                text=f"{comp.id} ({comp.library_id}): it is not supported on {mcu}, "
                      f"only on {', '.join(platforms)}"))
     return out
 

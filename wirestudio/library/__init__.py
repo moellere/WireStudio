@@ -44,6 +44,10 @@ class Pin(_Strict):
     # data on the ESP8266). The pin solver hard-excludes pins tagged
     # `no_fast_gpio` (ESP8266 GPIO16 is an RTC pin outside that block).
     requires_fast_gpio: bool = False
+    # An input whose driver turns on the chip's internal pull-up. ESPHome
+    # refuses it on pins tagged `no_pull_internal` (ESP8266 GPIO16, classic
+    # ESP32 GPIO34-39), external resistor or not.
+    requires_pull_up: bool = False
     # When kind == "hub_ref", names the library_id of the parent component
     # this pin must connect to (e.g., ads1115_channel.HUB has
     # parent_library_id: ads1115). The pin solver uses this to filter

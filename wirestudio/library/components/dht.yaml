@@ -16,6 +16,7 @@ electrical:
       kind: digital_in
       voltage: 3.3
       pull_up: {required: true, value: "10k", to: VCC}
+      requires_pull_up: true
   passives:
     - {kind: capacitor, value: "100nF", between: [VCC, GND], purpose: decoupling}
 

@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import math
 import uuid
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
@@ -527,8 +528,22 @@ def _emit_block(sheet: Sheet, syms: _Symbols, b: Block, ox: float, oy: float, pi
     for s in b.symbols:
         s.x, s.y = snap(s.x + ox), snap(s.y + oy)
         sheet.symbols.append(s)
+    # A drawn pin alone on its net (an unused channel's) goes nowhere: it gets
+    # a no-connect, and its wire out of the block is left off.
+    alone: set[Point] = set()
+    if b.loose is not None:
+        pads = Counter(pin_nets.values())
+        ported = {port[0] for port in b.ports}
+        for s in b.symbols:
+            for p in s.pins:
+                net = pin_nets.get((s.ref, p.number))
+                if net is not None and pads[net] == 1 and net not in ported:
+                    alone.add(s.pin_at(p))
+                    _no_connect(sheet, s, p)
     for pl in b.wires:
-        sheet.polyline([(snap(x + ox), snap(y + oy)) for x, y in pl])
+        points = [(snap(x + ox), snap(y + oy)) for x, y in pl]
+        if not alone & {points[0], points[-1]}:
+            sheet.polyline(points)
     for net, x, y, kind, rot in b.ports:
         px, py = snap(x + ox), snap(y + oy)
         if kind == "power" and sheet.power(syms, net, px, py, rot):

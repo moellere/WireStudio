@@ -1,0 +1,89 @@
+id: nodemcu-v3
+name: LoLin NodeMCU V3 (ESP-12E/F, CH340)
+mcu: esp8266
+chip_variant: esp8266
+framework: arduino
+platformio_board: nodemcuv2
+flash_size_mb: 4
+
+# 5V is VU, straight from USB. VIN, behind a diode, is an input for the
+# regulator and not for a board already on USB.
+rails:
+- {name: "5V", voltage: 5.0, source: usb}
+- {name: "3V3", voltage: 3.3, source: onboard_regulator}
+- {name: "GND", voltage: 0.0}
+
+default_buses:
+  i2c: {sda: D2, scl: D1}
+  spi: {clk: D5, miso: D6, mosi: D7}
+
+# Tags are explained in wemos-d1-mini.yaml. The 220k/100k divider on A0
+# takes it to 3.2 V. S0-S3, SC and SK run the flash chip, so they are not
+# listed.
+gpio_capabilities:
+  D0: [gpio, no_pwm, no_i2c, no_interrupt, no_fast_gpio, no_pull_internal]                 # GPIO16
+  D1: [gpio, i2c_scl]                                      # GPIO5
+  D2: [gpio, i2c_sda]                                      # GPIO4
+  D3: [gpio, strap, boot_high, pull_up_external]           # GPIO0
+  D4: [gpio, strap, builtin_led, boot_high, pull_up_external]  # GPIO2
+  D5: [gpio, spi_clk, pwm]                                 # GPIO14
+  D6: [gpio, spi_miso, pwm]                                # GPIO12
+  D7: [gpio, spi_mosi, pwm]                                # GPIO13
+  D8: [gpio, spi_cs, strap, boot_low, pull_down_external]  # GPIO15
+  RX: [gpio, uart_rx, serial_rx]                           # GPIO3
+  TX: [gpio, uart_tx, serial_tx]                           # GPIO1
+  A0: [adc, input_only, adc_max_1v]
+
+# 58 x 31 with 3 mm holes 52 x 25 apart, from a measured review board;
+# other sources say 59 x 31 and 58 x 32. The USB and component heights are
+# estimates. Measure before printing.
+enclosure:
+  pcb: {length_mm: 58.0, width_mm: 31.0, thickness_mm: 1.6}
+  mount_holes:
+  - {x_mm: 3.0, y_mm: 3.0, hole_diameter_mm: 3.0}
+  - {x_mm: 3.0, y_mm: 28.0, hole_diameter_mm: 3.0}
+  - {x_mm: 55.0, y_mm: 3.0, hole_diameter_mm: 3.0}
+  - {x_mm: 55.0, y_mm: 28.0, hole_diameter_mm: 3.0}
+  ports:
+  - kind: usb_micro
+    edge: short_a
+    offset_mm: 11.5
+    width_mm: 8.0
+    height_mm: 3.0
+    height_above_pcb_mm: 1.5
+  component_height_max_mm: 13.0
+
+# 1.1 in between rows, against 0.9 in on nodemcu-v2: it covers a
+# breadboard's whole width.
+header_layout:
+  rows:
+    - [3V3, GND, TX, RX, D8, D7, D6, D5, null, null, D4, D3, D2, D1, D0]
+    - [null, null, null, null, null, null, null, null, null, null, null, null, 5V, null, A0]
+  row_spacing_mm: 27.94
+  body_length_mm: 58.0
+  body_width_mm: 31.0
+
+# KiCad has no NodeMCU symbol. Two rows on a Conn_02xNN_Odd_Even, seen
+# component side with USB up: left-row position k is pad 2k-1, right-row
+# position k is pad 2k.
+kicad:
+  symbol_lib: Connector_Generic
+  symbol: Conn_02x15_Odd_Even
+  footprint: Connector_PinHeader_2.54mm:PinHeader_2x15_P2.54mm_Vertical
+  value: NodeMCU-V3
+  pin_map:
+    D0: "29"
+    D1: "27"
+    D2: "25"
+    D3: "23"
+    D4: "21"
+    D5: "15"
+    D6: "13"
+    D7: "11"
+    D8: "9"
+    RX: "7"
+    TX: "5"
+    A0: "30"
+    5V: "26"
+    3V3: "1"
+    GND: "3"

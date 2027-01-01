@@ -1,0 +1,46 @@
+esphome:
+  name: wired-pump-controller
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+  flash_size: 4MB
+logger: {}
+api:
+  encryption:
+    key: !secret api_key
+ota:
+- platform: esphome
+spi:
+- id: spi_1
+  clk_pin: GPIO18
+  miso_pin: GPIO19
+  mosi_pin: GPIO23
+i2c:
+- id: i2c_1
+  sda: GPIO21
+  scl: GPIO22
+ethernet:
+  type: ENC28J60
+  spi_id: spi_1
+  cs_pin: GPIO13
+  interrupt_pin: GPIO14
+  reset_pin: GPIO16
+switch:
+- platform: gpio
+  pin: GPIO17
+  name: Pump
+  id: pump
+sensor:
+- platform: bme280_i2c
+  address: '0x76'
+  i2c_id: i2c_1
+  temperature:
+    id: climate_temperature
+    name: Pump room Temperature
+  humidity:
+    id: climate_humidity
+    name: Pump room Humidity
+  pressure:
+    id: climate_pressure
+    name: Pump room Pressure
