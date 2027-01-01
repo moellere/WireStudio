@@ -101,7 +101,9 @@ no signal of its own, see *Connectors* below). Flags on a pin: `requires_pwm: tr
 PWM/analog outputs (solver avoids `no_pwm` pins), `requires_interrupt:
 true` for edge-counted inputs (solver avoids `no_interrupt` pins),
 `requires_fast_gpio: true` for bit-banged LED data (solver avoids
-`no_fast_gpio` pins), `driven: true` on a `digital_in` the part
+`no_fast_gpio` pins), `requires_pull_up: true` for an
+input that turns on the internal pull-up (solver avoids
+`no_pull_internal` pins), `driven: true` on a `digital_in` the part
 actively drives -- a sensor or radio output, not a switch or an
 open-drain interrupt -- so a strap pin under it gets a boot warning,
 `voltage` when a pin's level differs from VCC.
@@ -359,7 +361,7 @@ GPIO tags: capability tags (`gpio`, `pwm`, `adc`, `adc1`, `adc2`,
 `strap` + `boot_high`/`boot_low` (level required at boot),
 `pull_up_external` / `pull_down_external` (fixed board resistor),
 `serial_tx`/`serial_rx` (shared with the USB console), `input_only`,
-`no_pull_internal`, `no_pwm`, `no_i2c`, `no_interrupt`, `no_fast_gpio`,
+`no_pull_internal`, `no_pwm`, `no_i2c`, `no_interrupt`, `no_fast_gpio`, `adc_no_divider`,
 `adc_max_1v`.
 Tag accuracy is the single highest-value thing a vendor can review:
 strap and ADC2/Wi-Fi conflicts are exactly what users can't see in a

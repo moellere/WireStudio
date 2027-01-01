@@ -1,0 +1,22 @@
++---------------------------------------------------------------------------+
+|  LoLin NodeMCU V3 (ESP-12E/F, CH340)  ---  greenhouse-vent                |
++---------------------------------------------------------------------------+
+|  Rails: 5V, 3V3, GND                                                      |
+|                                                                           |
+|  climate  [DHT11 / DHT22 / AM2302 temperature + humidity]  -- Greenhouse  |
+|    VCC   -> rail 3V3                                                      |
+|    GND   -> rail GND                                                      |
+|    DATA  -> D1                                                            |
+|                                                                           |
+|  vent  [Generic GPIO switch / relay output]  -- Vent                      |
+|    OUT   -> D0                                                            |
+|                                                                           |
+|  BOM:                                                                     |
+|    - LoLin NodeMCU V3 (ESP-12E/F, CH340)                                  |
+|    - DHT11 / DHT22 / AM2302 temperature + humidity  (climate)             |
+|    - Generic GPIO switch / relay output  (vent)                           |
+|                                                                           |
+|  Power: ~1mA typical, ~2mA peak (budget 500mA)  OK                        |
+|                                                                           |
+|  Warnings: none                                                           |
++---------------------------------------------------------------------------+

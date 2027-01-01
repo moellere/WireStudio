@@ -2,7 +2,7 @@
 
 [← docs index](index.md)
 
-Every board, component and module currently shipped: 28 boards, 160
+Every board, component and module currently shipped: 30 boards, 162
 components (45 of them unverified drafts), 11 modules. For which entries are
 exercised by a bundled example, see
 [library-coverage.md](library-coverage.md).
@@ -62,6 +62,8 @@ pitches, and lists the GPIOs that are on no header row. Only
 - `rpi-pico-w` — Raspberry Pi Pico W (RP2040, the one non-Espressif board; see below)
 - `wemos-d1-mini` — WeMos D1 Mini (ESP-12F module, ESP8266)
 - `nodemcu-v2` — NodeMCU v2 (ESP-12E/F module, ESP8266, breaks out RX/TX/MISO/MOSI as D9-D12)
+- `nodemcu-v3` — LoLin NodeMCU V3 (ESP8266, CH340): the same pins as v2 on a wider board, with USB's 5 V on VU
+- `esp12e` — bare ESP-12E/F module on an ESP-07/12 breakout: no USB, 3.3 V in, and an ADC that stops at 1.0 V
 - `esp01_1m` — ESP-01S 1MB module / Sonoff Basic-class devices
 - `esp8285-1m` — Generic ESP8285 1MB SoC (Athom / Sonoff Basic R3+ / Tuya smart plugs)
 
@@ -198,6 +200,7 @@ _Building blocks (discrete subcircuits, checked like any component; each expands
 - `mosfet_low_side_driver` — IRLZ44N logic-level low-side switch with gate resistor, pull-down and Schottky flyback; motors, heaters, LED strips, optional PWM
 - `voltage_divider` — divider plus filter cap on an ADC pin; `r_top` / `r_bottom` set the BOM values and the multiply filter together
 - `level_shifter` — one BSS138 bidirectional line between 3.3 V and a 5 V device (no ESPHome config of its own)
+- `level_shifter_4ch` — the ready-made board with four such lines; the far sides are nets `HV1`-`HV4` a connector can take
 - `axp192` — X-Powers AXP192 PMIC (T-Beam battery/rail management; no ESPHome core component yet)
 
 _Connectors (passthrough positions; each takes a rail or a `net` target onto another component's role or subcircuit node, and the `family` param picks the JST-XH / JST-PH / pin-header / screw-terminal footprint):_
@@ -225,6 +228,7 @@ _Power metering:_
 - `ina219` — TI INA219 high-side DC current / power monitor (I2C)
 - `battery_adc` — onboard battery sense divider (the boards that route VBAT to an ADC pin)
 - `modbus` + `sdm_meter` — Modbus RTU bus (RS485 via MAX485 transceiver) + Eastron SDM120/220/230/630 single/three-phase DIN-rail meter
+- `enc28j60` — wired Ethernet over SPI for an ESP32; drop the Wi-Fi secrets for Ethernet alone, or keep them as the fallback
 - `rs485_transceiver` — the 3.3 V UART to A/B converter under `modbus` (MAX3485, SN65HVD75); point DE at the FLOW role
 
 _Vendor bridges:_

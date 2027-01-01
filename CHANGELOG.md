@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Boards `nodemcu-v3`** (LoLin, CH340) **and `esp12e`** (a bare ESP-12E/F
+  on a breakout). A 3.3 V signal on the bare module's undivided ADC warns.
+- **`enc28j60`**, wired Ethernet over SPI for the ESP32. A design with both
+  Ethernet and Wi-Fi now gets the `network:` priority ESPHome asks for,
+  cable first.
+- **`level_shifter_4ch`**, the 4-channel level converter board.
 - **Raspberry Pi Pico W** (`rpi-pico-w`), the first board that isn't from
   Espressif, with its pinout, header layout and enclosure.
   `pico-w-desk-fan` is the example. PWM parts pick `rp2040_pwm` there and
@@ -64,6 +70,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`dht` and `tcrt5000` avoid pins without an internal pull-up**. The
+  solver gave a DHT the D1 mini's D0, which ESPHome refuses.
 - **`ct_clamp` gets an ADC pin** from the pin solver; it could land on any
   GPIO.
 - **`adc`, `potentiometer` and `ct_clamp` off the ESP32**: the `attenuation`

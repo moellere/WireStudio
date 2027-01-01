@@ -1,0 +1,19 @@
++-----------------------------------------------------------------+
+|  ESP-12E/F module on an ESP-07/12 breakout  ---  esp12-climate  |
++-----------------------------------------------------------------+
+|  Rails: 3V3, GND                                                |
+|                                                                 |
+|  climate  [Bosch BME280 (T/H/P)]  -- Room                       |
+|    VCC   -> rail 3V3                                            |
+|    GND   -> rail GND                                            |
+|    SDA   -> i2c_1 (GPIO4)                                       |
+|    SCL   -> i2c_1 (GPIO5)                                       |
+|                                                                 |
+|  BOM:                                                           |
+|    - ESP-12E/F module on an ESP-07/12 breakout                  |
+|    - Bosch BME280 (T/H/P)  (climate)                            |
+|                                                                 |
+|  Power: ~0mA typical, ~4mA peak (budget 500mA)  OK              |
+|                                                                 |
+|  Warnings: none                                                 |
++-----------------------------------------------------------------+

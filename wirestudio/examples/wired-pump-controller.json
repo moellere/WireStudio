@@ -1,0 +1,270 @@
+{
+  "schema_version": "1.0",
+  "id": "wired-pump-controller",
+  "name": "Wired pump controller",
+  "description": "ESP32 on wired Ethernet through an ENC28J60, switching a pump driver that needs 5 V logic through a 4-channel level converter, with a temperature sensor.",
+  "board": {
+    "library_id": "esp32-devkitc-v4",
+    "mcu": "esp32",
+    "framework": "esp-idf"
+  },
+  "power": {
+    "supply": "usb-5v",
+    "rail_voltage_v": 5.0,
+    "budget_ma": 800
+  },
+  "requirements": [
+    {
+      "id": "r1",
+      "kind": "capability",
+      "text": "run a pump from Home Assistant without relying on Wi-Fi"
+    }
+  ],
+  "components": [
+    {
+      "id": "lan",
+      "library_id": "enc28j60",
+      "label": "Ethernet",
+      "params": {}
+    },
+    {
+      "id": "shifter",
+      "library_id": "level_shifter_4ch",
+      "label": "3.3 V to 5 V",
+      "params": {}
+    },
+    {
+      "id": "pump",
+      "library_id": "gpio_output",
+      "label": "Pump",
+      "params": {}
+    },
+    {
+      "id": "climate",
+      "library_id": "bme280",
+      "label": "Pump room",
+      "params": {
+        "address": "0x76"
+      }
+    },
+    {
+      "id": "pump_plug",
+      "library_id": "connector_1x03",
+      "label": "Pump driver, 5 V logic",
+      "params": {}
+    }
+  ],
+  "buses": [
+    {
+      "id": "spi_1",
+      "type": "spi",
+      "clk": "GPIO18",
+      "miso": "GPIO19",
+      "mosi": "GPIO23"
+    },
+    {
+      "id": "i2c_1",
+      "type": "i2c",
+      "sda": "GPIO21",
+      "scl": "GPIO22"
+    }
+  ],
+  "connections": [
+    {
+      "component_id": "lan",
+      "pin_role": "VCC",
+      "target": {
+        "kind": "rail",
+        "rail": "3V3"
+      }
+    },
+    {
+      "component_id": "lan",
+      "pin_role": "GND",
+      "target": {
+        "kind": "rail",
+        "rail": "GND"
+      }
+    },
+    {
+      "component_id": "lan",
+      "pin_role": "SCK",
+      "target": {
+        "kind": "bus",
+        "bus_id": "spi_1"
+      }
+    },
+    {
+      "component_id": "lan",
+      "pin_role": "MISO",
+      "target": {
+        "kind": "bus",
+        "bus_id": "spi_1"
+      }
+    },
+    {
+      "component_id": "lan",
+      "pin_role": "MOSI",
+      "target": {
+        "kind": "bus",
+        "bus_id": "spi_1"
+      }
+    },
+    {
+      "component_id": "lan",
+      "pin_role": "CS",
+      "target": {
+        "kind": "gpio",
+        "pin": "GPIO13"
+      }
+    },
+    {
+      "component_id": "lan",
+      "pin_role": "INT",
+      "target": {
+        "kind": "gpio",
+        "pin": "GPIO14"
+      }
+    },
+    {
+      "component_id": "lan",
+      "pin_role": "RESET",
+      "target": {
+        "kind": "gpio",
+        "pin": "GPIO16"
+      }
+    },
+    {
+      "component_id": "shifter",
+      "pin_role": "LV",
+      "target": {
+        "kind": "rail",
+        "rail": "3V3"
+      }
+    },
+    {
+      "component_id": "shifter",
+      "pin_role": "HV",
+      "target": {
+        "kind": "rail",
+        "rail": "5V"
+      }
+    },
+    {
+      "component_id": "shifter",
+      "pin_role": "GND",
+      "target": {
+        "kind": "rail",
+        "rail": "GND"
+      }
+    },
+    {
+      "component_id": "shifter",
+      "pin_role": "LV1",
+      "target": {
+        "kind": "net",
+        "component_id": "pump",
+        "net": "OUT"
+      }
+    },
+    {
+      "component_id": "shifter",
+      "pin_role": "LV2",
+      "target": {
+        "kind": "net",
+        "component_id": "",
+        "net": ""
+      }
+    },
+    {
+      "component_id": "shifter",
+      "pin_role": "LV3",
+      "target": {
+        "kind": "net",
+        "component_id": "",
+        "net": ""
+      }
+    },
+    {
+      "component_id": "shifter",
+      "pin_role": "LV4",
+      "target": {
+        "kind": "net",
+        "component_id": "",
+        "net": ""
+      }
+    },
+    {
+      "component_id": "pump",
+      "pin_role": "OUT",
+      "target": {
+        "kind": "gpio",
+        "pin": "GPIO17"
+      }
+    },
+    {
+      "component_id": "climate",
+      "pin_role": "VCC",
+      "target": {
+        "kind": "rail",
+        "rail": "3V3"
+      }
+    },
+    {
+      "component_id": "climate",
+      "pin_role": "GND",
+      "target": {
+        "kind": "rail",
+        "rail": "GND"
+      }
+    },
+    {
+      "component_id": "climate",
+      "pin_role": "SDA",
+      "target": {
+        "kind": "bus",
+        "bus_id": "i2c_1"
+      }
+    },
+    {
+      "component_id": "climate",
+      "pin_role": "SCL",
+      "target": {
+        "kind": "bus",
+        "bus_id": "i2c_1"
+      }
+    },
+    {
+      "component_id": "pump_plug",
+      "pin_role": "P1",
+      "target": {
+        "kind": "rail",
+        "rail": "5V"
+      }
+    },
+    {
+      "component_id": "pump_plug",
+      "pin_role": "P2",
+      "target": {
+        "kind": "net",
+        "component_id": "shifter",
+        "net": "HV1"
+      }
+    },
+    {
+      "component_id": "pump_plug",
+      "pin_role": "P3",
+      "target": {
+        "kind": "rail",
+        "rail": "GND"
+      }
+    }
+  ],
+  "fleet": {
+    "device_name": "wired-pump-controller",
+    "tags": [],
+    "secrets_ref": {
+      "api_key": "!secret api_key"
+    }
+  }
+}

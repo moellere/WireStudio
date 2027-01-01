@@ -1,0 +1,50 @@
++---------------------------------------------------------------------------------------+
+|  ESP32-DevKitC-V4  ---  wired-pump-controller                                         |
++---------------------------------------------------------------------------------------+
+|  Rails: 5V, 3V3, GND                                                                  |
+|                                                                                       |
+|  lan  [ENC28J60 Ethernet module (SPI, 10 Mbit/s)]  -- Ethernet                        |
+|    VCC   -> rail 3V3                                                                  |
+|    GND   -> rail GND                                                                  |
+|    SCK   -> spi_1 (GPIO18)                                                            |
+|    MISO  -> spi_1 (GPIO19)                                                            |
+|    MOSI  -> spi_1 (GPIO23)                                                            |
+|    CS    -> GPIO13                                                                    |
+|    INT   -> GPIO14                                                                    |
+|    RESET -> GPIO16                                                                    |
+|                                                                                       |
+|  shifter  [4-channel bidirectional level converter board (BSS138)]  -- 3.3 V to 5 V   |
+|    LV    -> rail 3V3                                                                  |
+|    HV    -> rail 5V                                                                   |
+|    GND   -> rail GND                                                                  |
+|    LV1   -> net pump.OUT                                                              |
+|    LV2   -> net (unassigned)                                                          |
+|    LV3   -> net (unassigned)                                                          |
+|    LV4   -> net (unassigned)                                                          |
+|                                                                                       |
+|  pump  [Generic GPIO switch / relay output]  -- Pump                                  |
+|    OUT   -> GPIO17                                                                    |
+|                                                                                       |
+|  climate  [Bosch BME280 (T/H/P)]  -- Pump room                                        |
+|    VCC   -> rail 3V3                                                                  |
+|    GND   -> rail GND                                                                  |
+|    SDA   -> i2c_1 (GPIO21)                                                            |
+|    SCL   -> i2c_1 (GPIO22)                                                            |
+|                                                                                       |
+|  pump_plug  [Wire-to-board connector, 1x03 (passthrough)]  -- Pump driver, 5 V logic  |
+|    P1    -> rail 5V                                                                   |
+|    P2    -> net shifter.HV1                                                           |
+|    P3    -> rail GND                                                                  |
+|                                                                                       |
+|  BOM:                                                                                 |
+|    - ESP32-DevKitC-V4                                                                 |
+|    - ENC28J60 Ethernet module (SPI, 10 Mbit/s)  (lan)                                 |
+|    - 4-channel bidirectional level converter board (BSS138)  (shifter)                |
+|    - Generic GPIO switch / relay output  (pump)                                       |
+|    - Bosch BME280 (T/H/P)  (climate)                                                  |
+|    - Wire-to-board connector, 1x03 (passthrough)  (pump_plug)                         |
+|                                                                                       |
+|  Power: ~120mA typical, ~187mA peak (budget 800mA)  OK                                |
+|                                                                                       |
+|  Warnings: none                                                                       |
++---------------------------------------------------------------------------------------+

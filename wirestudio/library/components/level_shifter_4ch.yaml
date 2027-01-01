@@ -1,0 +1,90 @@
+id: level_shifter_4ch
+name: 4-channel bidirectional level converter board (BSS138)
+category: bus
+use_cases: [level_shift, 5v_device, i2c_5v, uart_5v, logic_translation]
+aliases: ["bob-12009", "adafruit 757", "logic level converter 4 channel", "level converter board"]
+
+electrical:
+  # Adafruit's board: 1.8 V at least on LV, 10 V at most on HV.
+  vcc_min: 1.8
+  vcc_max: 10.0
+  current_ma_typical: 0
+  # Eight 10k pull-ups with every line low, at 3.3 V and 5 V.
+  current_ma_peak: 3.3
+  # A channel belongs to the part whose line it carries, so the LV pins are
+  # passthroughs: the solver leaves unused channels alone.
+  pins:
+  - {role: LV, kind: power}
+  - {role: HV, kind: power}
+  - {role: GND, kind: ground}
+  - {role: LV1, kind: passthrough}
+  - {role: LV2, kind: passthrough}
+  - {role: LV3, kind: passthrough}
+  - {role: LV4, kind: passthrough}
+  passives: []
+
+esphome:
+  required_components: []
+  yaml_template: ""
+
+params_schema: {}
+
+notes: |
+  Four lines between 3.3 V and 5 V, each in either direction. LV takes the
+  board's 3.3 V and HV the far side's supply; HV must be the higher one.
+
+  Point LV1-LV4 at the lines to shift, as a net target (fan.PWM) or a GPIO.
+  The far sides are nets HV1-HV4: give a connector position the net target
+  <this part>.HV1 and plug the 5 V device in there.
+
+  The pull-ups are 10k, which suits 100 kHz I2C, UART and SPI
+  under 2 MHz. Too slow for WS2812 data. It shifts logic only and
+  drives no load. Header order is SparkFun's BOB-12009; clones and
+  Adafruit's board differ, so read the labels.
+kicad:
+  symbol_lib: Connector_Generic
+  symbol: Conn_02x06_Odd_Even
+  footprint: Connector_PinHeader_2.54mm:PinHeader_2x06_P2.54mm_Vertical
+  value: Level converter 4ch
+# The board's two headers. Each is a part of its own so the far side's four
+# lines exist as nets.
+subcircuit:
+  parts:
+  - id: j_lv
+    ref_prefix: J
+    kicad: {symbol_lib: Connector_Generic, symbol: Conn_01x06, footprint: "Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical", value: Level converter LV side}
+    pins: {"1": LV4, "2": LV3, "3": GND, "4": LV, "5": LV2, "6": LV1}
+  - id: j_hv
+    ref_prefix: J
+    kicad: {symbol_lib: Connector_Generic, symbol: Conn_01x06, footprint: "Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical", value: Level converter HV side}
+    pins: {"1": HV1, "2": HV2, "3": HV, "4": GND, "5": HV3, "6": HV4}
+  # Grid units (1.27 mm), x right, y down.
+  schematic:
+    parts:
+      j_lv: {at: [20, 8]}
+      j_hv: {at: [48, 8]}
+    wires:
+      - [[16, 4], [12, 4]]
+      - [[16, 6], [12, 6]]
+      - [[16, 8], [12, 8]]
+      - [[16, 10], [12, 10]]
+      - [[16, 12], [12, 12]]
+      - [[16, 14], [12, 14]]
+      - [[44, 4], [40, 4]]
+      - [[44, 6], [40, 6]]
+      - [[44, 8], [40, 8]]
+      - [[44, 10], [40, 10]]
+      - [[44, 12], [40, 12]]
+      - [[44, 14], [40, 14]]
+    nodes:
+      LV4: [{at: [12, 4], rot: 180}]
+      LV3: [{at: [12, 6], rot: 180}]
+      GND: [{at: [12, 8], kind: power, rot: 270}, {at: [40, 10], kind: power, rot: 270}]
+      LV: [{at: [12, 10], kind: power, rot: 90}]
+      LV2: [{at: [12, 12], rot: 180}]
+      LV1: [{at: [12, 14], rot: 180}]
+      HV1: [{at: [40, 4], rot: 180}]
+      HV2: [{at: [40, 6], rot: 180}]
+      HV: [{at: [40, 8], kind: power, rot: 90}]
+      HV3: [{at: [40, 12], rot: 180}]
+      HV4: [{at: [40, 14], rot: 180}]

@@ -207,7 +207,20 @@ def check_pin_compatibility(design: dict, library: Library) -> list[Compatibilit
             ))
 
         # 4. ADC voltage limit (informational).
-        if direction == "in" and "adc_max_1v" in caps and lib_pin.kind == "analog_in":
+        if direction == "in" and "adc_no_divider" in caps and lib_pin.kind == "analog_in":
+            out.append(CompatibilityWarning(
+                severity="warn",
+                code="voltage_limit",
+                pin=pin_name,
+                component_id=component_id,
+                pin_role=pin_role,
+                message=(
+                    f"{pin_name} goes straight to the chip's ADC, which takes 1.0V at "
+                    f"most, and this board has no divider. Add one that keeps "
+                    f"{component_id}.{pin_role} under 1.0V, or a 3.3V signal can damage the chip."
+                ),
+            ))
+        elif direction == "in" and "adc_max_1v" in caps and lib_pin.kind == "analog_in":
             out.append(CompatibilityWarning(
                 severity="info",
                 code="voltage_limit",
@@ -291,6 +304,19 @@ def check_pin_compatibility(design: dict, library: Library) -> list[Compatibilit
                     f"{pin_name} is outside the GPIO register block. "
                     f"{component_id}.{pin_role} is a bit-banged LED data line "
                     f"and esphome config refuses it here. Pick GPIO0-15."
+                ),
+            ))
+        params = components_by_id[component_id].get("params") or {}
+        if lib_pin.requires_pull_up and "no_pull_internal" in caps and params.get("pull_up", True):
+            out.append(CompatibilityWarning(
+                severity="error",
+                code="function_unsupported",
+                pin=pin_name,
+                component_id=component_id,
+                pin_role=pin_role,
+                message=(
+                    f"{pin_name} has no internal pull-up, which {component_id}.{pin_role} "
+                    f"turns on, so esphome config refuses it here. Pick another pin."
                 ),
             ))
 

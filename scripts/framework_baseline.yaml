@@ -32,6 +32,8 @@ circuitpython:
   cc1101: "no driver upstream: the Adafruit bundle has no CC1101 library"
   # inventory parts
   rs485_transceiver: "no meaning on this framework: passive hardware, no code on any framework"
+  enc28j60: "no driver upstream: the Adafruit bundle covers the W5x00 chips, not the ENC28J60"
+  level_shifter_4ch: "no meaning on this framework: passive hardware, no code on any framework"
 
 micropython:
   # bus
@@ -54,6 +56,8 @@ micropython:
   cc1101: "no driver upstream: micropython-lib has no CC1101 package"
   # inventory parts
   rs485_transceiver: "no meaning on this framework: passive hardware, no code on any framework"
+  enc28j60: "no driver upstream: network.LAN on the ESP32 port has no ENC28J60"
+  level_shifter_4ch: "no meaning on this framework: passive hardware, no code on any framework"
 
 tasmota:
   # actuator
@@ -103,6 +107,8 @@ tasmota:
   lcd_gpio: "no driver upstream: Tasmota drives an HD44780 through a PCF8574 backpack only"
   sx1509: "no driver upstream: Tasmota has no SX1509 driver"
   sparkfun_line_array: "no driver upstream: Tasmota has no SX1509 driver"
+  enc28j60: "no driver upstream: Tasmota's SPI Ethernet is the W5500, DM9051 and KSZ8851"
+  level_shifter_4ch: "no meaning on this framework: passive hardware, no code on any framework"
 
 wled:
   # actuator
@@ -210,6 +216,8 @@ wled:
   qtr_8a: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
   flex_sensor: "no meaning on this framework: WLED is a lighting controller with no driver for this part"
   rs485_transceiver: "no meaning on this framework: passive hardware, no code on any framework"
+  enc28j60: "no driver upstream: WLED's Ethernet is its table of RMII boards"
+  level_shifter_4ch: "no meaning on this framework: passive hardware, no code on any framework"
 
 lorawan:
   # actuator
@@ -293,3 +301,5 @@ lorawan:
   tcrt5000: "deferred: digitalRead and analogReadMilliVolts fields"
   qtr_8a: "deferred: an analogReadMilliVolts field per channel"
   flex_sensor: "deferred: an analogReadMilliVolts field"
+  enc28j60: "no meaning on this framework: a LoRaWAN node has no IP network"
+  level_shifter_4ch: "no meaning on this framework: passive hardware, no code on any framework"
