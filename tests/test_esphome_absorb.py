@@ -4,8 +4,10 @@ The `esphome config` half runs in the workflow, which has ESPHome."""
 from __future__ import annotations
 
 import copy
+import io
 import re
 import sys
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -61,6 +63,22 @@ def drafted():
     assert report.ok, report.errors
     lib.register(report.component)
     return text, report.component, lib
+
+
+def test_the_schema_download_names_its_client(monkeypatch):
+    zipped = io.BytesIO()
+    with zipfile.ZipFile(zipped, "w") as z:
+        z.writestr("schema/zz100.json", '{"zz100": {}}')
+    requests = []
+
+    def urlopen(request, timeout):
+        requests.append(request)
+        return io.BytesIO(zipped.getvalue())
+
+    monkeypatch.setattr(ea.urllib.request, "urlopen", urlopen)
+    assert ea.Schema.load("2099.1.0").integrations() == {"zz100"}
+    assert requests[0].full_url == "https://schema.esphome.io/2099.1.0/schema.zip"
+    assert requests[0].get_header("User-agent")
 
 
 def test_draft_carries_what_the_schema_says_and_marks_the_rest(drafted):
