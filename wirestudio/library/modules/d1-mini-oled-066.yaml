@@ -1,0 +1,17 @@
+id: d1-mini-oled-066
+name: D1 mini OLED 0.66 shield (64x48)
+category: module
+description: >-
+  LOLIN / WEMOS shield with a 64x48 SSD1306 on the D1 mini's I2C pins (SCL
+  D1, SDA D2), address 0x3C or 0x3D by solder jumper. The two buttons of the
+  v2 shield sit behind an I2C microcontroller at 0x31 that ESPHome has no
+  driver for, so they are not inserted.
+use_cases: [display, oled, status]
+aliases: [oled-shield, wemos-oled-shield]
+fits: [wemos-d1-mini]
+components:
+  - id_hint: disp
+    library_id: ssd1306
+    label: Display
+    params: { model: "SSD1306 64x48", address: "0x3C" }
+    unconnected: [RESET]

@@ -1,0 +1,23 @@
+id: d1-mini-battery
+name: D1 mini battery shield
+category: module
+description: >-
+  LOLIN / WEMOS shield that charges a single LiPo cell over USB and boosts it
+  to 5 V, 1 A at most. Bridge J2 to read the cell on A0; without it, remove
+  the battery sensor.
+use_cases: [power, battery, portable]
+aliases: [battery-shield, wemos-battery-shield]
+fits: [wemos-d1-mini]
+power:
+  supply: lipo
+  rail_voltage_v: 5.0
+  regulator: tp5400
+  budget_ma: 1000
+# J2 puts 130k ahead of the D1 mini's own 220k / 100k divider, so the
+# ESP8266's 0-1 V ADC sees the cell over (130 + 220 + 100) / 100.
+components:
+  - id_hint: battery
+    library_id: adc
+    label: Battery
+    params: { unit_of_measurement: V, accuracy_decimals: 2, filters: [ { multiply: 4.5 } ] }
+    pins: { IN: A0 }

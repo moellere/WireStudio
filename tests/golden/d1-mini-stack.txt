@@ -1,0 +1,39 @@
++----------------------------------------------------------------+
+|  WeMos D1 Mini  ---  d1-mini-stack                             |
++----------------------------------------------------------------+
+|  Rails: 5V, 3V3, GND                                           |
+|                                                                |
+|  battery  [Generic analog input]  -- Battery                   |
+|    IN    -> A0                                                 |
+|                                                                |
+|  disp  [SSD1306 / SH1106 OLED display (I2C)]  -- Display       |
+|    VCC   -> rail 3V3                                           |
+|    GND   -> rail GND                                           |
+|    SDA   -> i2c_1 (D2)                                         |
+|    SCL   -> i2c_1 (D1)                                         |
+|                                                                |
+|  button  [Generic GPIO binary sensor]  -- Button               |
+|    IN    -> D3                                                 |
+|                                                                |
+|  ring  [WS2812B addressable LED (NeoPixel)]  -- RGB LEDs       |
+|    VCC   -> rail 5V                                            |
+|    GND   -> rail GND                                           |
+|    DIN   -> D4                                                 |
+|                                                                |
+|  pir  [AS312 PIR motion sensor]  -- Motion                     |
+|    VCC   -> rail 3V3                                           |
+|    GND   -> rail GND                                           |
+|    OUT   -> D7                                                 |
+|                                                                |
+|  BOM:                                                          |
+|    - WeMos D1 Mini                                             |
+|    - D1 mini battery shield  (d1-mini-battery-1)               |
+|    - D1 mini OLED 0.66 shield (64x48)  (d1-mini-oled-066-1)    |
+|    - D1 mini 1-button shield  (d1-mini-button-1)               |
+|    - D1 mini RGB LED shield (7x WS2812B)  (d1-mini-rgb-led-1)  |
+|    - D1 mini PIR shield  (d1-mini-pir-1)                       |
+|                                                                |
+|  Power: ~28mA typical, ~80mA peak (budget 1000mA)  OK          |
+|                                                                |
+|  Warnings: none                                                |
++----------------------------------------------------------------+

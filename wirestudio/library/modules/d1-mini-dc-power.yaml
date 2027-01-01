@@ -1,0 +1,16 @@
+id: d1-mini-dc-power
+name: D1 mini DC power shield
+category: module
+description: >-
+  LOLIN / WEMOS shield that turns 7-24 V from a barrel jack or screw terminal
+  into 5 V, 1 A at most. It has no part ESPHome sees; inserting it sets the
+  design's supply and current budget.
+use_cases: [power, supply]
+aliases: [dc-power-shield, wemos-dc-shield]
+fits: [wemos-d1-mini]
+power:
+  supply: dc-7-24v
+  rail_voltage_v: 5.0
+  regulator: mp2359
+  budget_ma: 1000
+components: []

@@ -1,0 +1,15 @@
+id: d1-mini-pir
+name: D1 mini PIR shield
+category: module
+description: >-
+  LOLIN / WEMOS shield with an AS312 motion sensor, output on D3 (GPIO0) as
+  shipped. The sensor idles LOW and D3 must be HIGH at boot, so move the
+  solder jumper to D1, D2, D5, D6 or D7 and change the pin lock to match.
+use_cases: [motion, occupancy, presence, security]
+aliases: [pir-shield, wemos-pir-shield]
+fits: [wemos-d1-mini]
+components:
+  - id_hint: pir
+    library_id: as312
+    label: Motion
+    pins: { OUT: D3 }

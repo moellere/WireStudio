@@ -142,7 +142,7 @@ def test_target_registry_boards_components_and_validate(lib):
     assert set(target.component_ids(lib)) == {
         "ws2812b", "apa102", "esp32_rmt_led_strip", "gpio_input", "hc-sr501",
         "rcwl-0516", "remote_receiver", "gpio_output",
-        "bme280", "bmp280", "sht3xd", "ds18b20", "dht", "aht10", "grove-aht20", "bh1750", "vl53l0x",
+        "bme280", "bmp280", "sht3xd", "ds18b20", "dht", "aht10", "as312", "grove-aht20", "bh1750", "vl53l0x",
         "battery_adc", "voltage_divider", "rtttl", "i2s_microphone", "ld2410", "ssd1306", "st7789",
         "rotary_encoder", "mpu6050", "bme680", "adc", "potentiometer",
     }

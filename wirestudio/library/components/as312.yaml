@@ -1,0 +1,97 @@
+id: as312
+name: AS312 PIR motion sensor
+category: binary_sensor
+use_cases: [motion, occupancy, presence]
+aliases: [pir_shield]
+
+electrical:
+  vcc_min: 2.7
+  vcc_max: 3.3
+  current_ma_typical: 0.015
+  current_ma_peak: 0.02
+  pins:
+    - {role: VCC, kind: power}
+    - {role: GND, kind: ground}
+    - {role: OUT, kind: digital_in, voltage: 3.3, driven: true}
+  passives: []
+
+esphome:
+  required_components: []
+  yaml_template: |
+    binary_sensor:
+      - platform: gpio
+        pin: {{ pins.OUT | tojson }}
+        name: "{{ label }}"
+        id: {{ id }}
+        device_class: motion
+    {%- if params.filters is defined %}
+        filters: {{ params.filters | tojson }}
+    {%- endif %}
+    {%- if params.on_press is defined %}
+        on_press: {{ params.on_press | tojson }}
+    {%- endif %}
+    {%- if params.on_release is defined %}
+        on_release: {{ params.on_release | tojson }}
+    {%- endif %}
+
+capability:
+  role: input
+  provides:
+    - {event: on_press}
+    - {event: on_release}
+  checks:
+    - {predicate: is_on,  esphome: binary_sensor.is_on}
+    - {predicate: is_off, esphome: binary_sensor.is_off}
+
+circuitpython:
+  imports: ["import digitalio"]
+  setup: |
+    {{ id }} = digitalio.DigitalInOut(P({{ pins.OUT }}))
+    {{ id }}.direction = digitalio.Direction.INPUT
+  loop: |
+    print("{{ label }}: motion" if {{ id }}.value else "{{ label }}: clear")
+
+micropython:
+  setup: |
+    {{ id }} = Pin({{ pins.OUT }}, Pin.IN)
+  loop: |
+    print("{{ label }}: motion" if {{ id }}.value() else "{{ label }}: clear")
+
+params_schema: {}
+
+notes: >
+  Runs on 3.3 V only (3.6 V absolute maximum). OUT is push-pull and idles
+  LOW, so it must not sit on a pin that has to be HIGH at boot. It stays
+  HIGH for 2.3 s per trigger, then ignores motion for another 2.3 s;
+  neither time is adjustable. Values from the Senba AS312 manual.
+
+# KiCad symbol mapping (0.9 schematic export). Generic 3-pin header --
+# the three-lead can has no kicad-symbols entry. Pin order VCC, OUT, GND
+# per the PIR shield schematic.
+kicad:
+  symbol_lib: Connector_Generic
+  symbol: Conn_01x03
+  footprint: Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+  value: AS312
+  pin_map: {VCC: "1", OUT: "2", GND: "3"}
+
+wled:
+  kind: button
+  pins: [OUT]
+  button: pir
+tasmota:
+  pins: {OUT: Switch}
+
+lorawan:
+  globals: |
+    uint8_t as312Motion = 0;
+  setup: |
+    pinMode({{ pins.OUT }}, INPUT);
+  loop: |
+    as312Motion = digitalRead({{ pins.OUT }}) == HIGH;
+  fields:
+    - name: as312_motion
+      bytes: 1
+      cpp_type: uint8_t
+      cpp_expr: as312Motion
+      ha_device_class: motion

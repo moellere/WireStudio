@@ -1,0 +1,15 @@
+id: d1-mini-button
+name: D1 mini 1-button shield
+category: module
+description: >-
+  LOLIN / WEMOS shield with one push button from D3 (GPIO0) to GND. Holding
+  it through a reset puts the D1 mini into flash mode.
+use_cases: [button, input]
+aliases: [1-button-shield, wemos-button-shield]
+fits: [wemos-d1-mini]
+components:
+  - id_hint: button
+    library_id: gpio_input
+    label: Button
+    params: { filters: [ { invert: null } ] }
+    pins: { IN: D3 }
