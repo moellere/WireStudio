@@ -219,7 +219,7 @@ export function ListRow({ active = false, className = "w-full", ...rest }: ListR
   );
 }
 
-type ChipVariant = "category" | "mcu" | "source" | "state";
+type ChipVariant = "category" | "mcu" | "source" | "state" | "unverified";
 
 const CHIP_VARIANT: Record<ChipVariant, string> = {
   category: "rounded-md bg-surface-2 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-ink-dim",
@@ -227,6 +227,9 @@ const CHIP_VARIANT: Record<ChipVariant, string> = {
   source:
     "rounded bg-accent-500/10 px-1 py-0.5 text-[9px] font-medium uppercase tracking-wider text-accent-200 " +
     "ring-1 ring-accent-500/30",
+  unverified:
+    "rounded bg-amber-500/10 px-1 py-0.5 text-[9px] font-medium uppercase tracking-wider text-amber-400 " +
+    "ring-1 ring-amber-500/30",
   state: "whitespace-nowrap rounded-md bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-400 ring-1 ring-amber-500/30",
 };
 

@@ -185,7 +185,7 @@ def test_ds18b20_shares_its_bus_and_picks_its_rom_by_address():
     design.components[0].params["address"] = "0x1c0000031edd2a28"
     out = generate_code(design, LIB)
     assert out["warnings"] == []
-    assert "ow_1wire0 = OneWireBus(P(" in out["code"]
+    assert "ow_wire0 = OneWireBus(P(" in out["code"]
     assert 'd.rom == (0x1c0000031edd2a28).to_bytes(8, "little")' in out["code"]
     assert (0x1c0000031edd2a28).to_bytes(8, "little")[0] == 0x28  # DS18B20 family code first
 
@@ -195,8 +195,8 @@ def test_micropython_ds18b20_shares_its_bus_and_reads_its_rom():
     design.components[0].params["address"] = "0x1c0000031edd2a28"
     out = micropython_gen.generate_code(design, LIB)
     assert out["warnings"] == []
-    assert "ow_1wire0 = onewire.OneWire(Pin(" in out["code"]
-    assert "ds18x20.DS18X20(ow_1wire0)" in out["code"]
+    assert "ow_wire0 = onewire.OneWire(Pin(" in out["code"]
+    assert "ds18x20.DS18X20(ow_wire0)" in out["code"]
     assert 'dut_roms = [(0x1c0000031edd2a28).to_bytes(8, "little")]' in out["code"]
     assert "from machine import Pin\n" in out["code"]  # OneWire is not a machine name
 

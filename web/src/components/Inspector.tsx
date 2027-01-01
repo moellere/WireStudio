@@ -744,6 +744,9 @@ function LibraryComponentInspector({ id }: { id: string }) {
         <h2 className="text-base font-semibold text-ink">{String(c.name)}</h2>
         <div className="mt-2 flex items-center gap-2 text-xs text-ink-faint">
           <Chip variant="category">{String(c.category)}</Chip>
+          {Array.isArray(c.unverified) && c.unverified.length > 0 && (
+            <Chip variant="unverified">no {c.unverified.map((b) => (b === "kicad" ? "KiCad" : String(b))).join(" or ")} data yet</Chip>
+          )}
         </div>
       </div>
 

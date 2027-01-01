@@ -36,6 +36,9 @@ autodetects I2C parts, so they count without a block). Every gap needs an entry 
 `no driver upstream`, `no meaning on this framework` or `deferred:`;
 `--strict` fails on an unexplained gap, a stale entry, or a reason
 outside those three.
+
+Components marked `unverified:` (drafted by scripts/esphome_absorb.py)
+are listed apart and held to neither bar until the marker comes off.
 """
 from __future__ import annotations
 
@@ -59,6 +62,10 @@ FRAMEWORKS = ("circuitpython", "micropython", "tasmota", "wled", "lorawan")
 REASON_PREFIXES = ("no driver upstream", "no meaning on this framework", "deferred:")
 
 
+def _verified(library) -> list:
+    return [c for c in library.list_components() if not c.unverified]
+
+
 def _framework_coverage(library) -> dict[str, set[str]]:
     """Component ids each framework's generator can use."""
     from wirestudio.targets import get_target
@@ -75,7 +82,7 @@ def _framework_coverage(library) -> dict[str, set[str]]:
 
 def _framework_gaps(library) -> dict[str, set[str]]:
     covered = _framework_coverage(library)
-    ids = {c.id for c in library.list_components()}
+    ids = {c.id for c in _verified(library)}
     return {fw: ids - covered[fw] for fw in FRAMEWORKS}
 
 
@@ -126,7 +133,8 @@ def _render(library, examples: dict[str, dict], framework_baseline: dict[str, di
     board_refs = _examples_using_board(examples)
     covered = _framework_coverage(library)
 
-    components = sorted(library.list_components(), key=lambda c: (c.category, c.id))
+    components = sorted(_verified(library), key=lambda c: (c.category, c.id))
+    drafted = sorted((c for c in library.list_components() if c.unverified), key=lambda c: (c.category, c.id))
     boards = sorted(library.list_boards(), key=lambda b: b.id)
 
     component_total = len(components)
@@ -220,6 +228,20 @@ def _render(library, examples: dict[str, dict], framework_baseline: dict[str, di
         )
         lines.append("")
 
+    if drafted:
+        lines.append("## Unverified components")
+        lines.append("")
+        lines.append(
+            f"{len(drafted)} components drafted from ESPHome's schema by "
+            "`scripts/esphome_absorb.py`. Each passed `esphome config` when it "
+            "was added. The blocks named here are still to be filled in from a "
+            "datasheet; removing the marker moves the part into the tables above."
+        )
+        lines.append("")
+        for c in drafted:
+            lines.append(f"- `{c.id}` ({c.category}): {', '.join(c.unverified)}")
+        lines.append("")
+
     lines.append("## Framework gaps")
     lines.append("")
     lines.append(
@@ -250,7 +272,7 @@ def _render(library, examples: dict[str, dict], framework_baseline: dict[str, di
 def _uncovered_ids(library, examples: dict[str, dict]) -> tuple[set[str], set[str]]:
     component_refs = _examples_using_component(examples)
     board_refs = _examples_using_board(examples)
-    components = {c.id for c in library.list_components() if not component_refs.get(c.id)}
+    components = {c.id for c in _verified(library) if not component_refs.get(c.id)}
     # Radio (LoRaWAN-target) boards are exercised end-to-end by the lorawan
     # firmware build (tests/test_firmware_gen.py + scripts/build_lorawan_firmware.py
     # + the lorawan-firmware CI gate), not by an esphome example -- count that.

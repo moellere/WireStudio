@@ -33,7 +33,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 EXAMPLES_DIR = REPO_ROOT / "wirestudio" / "examples"
 RESULTS_DIR = REPO_ROOT / "scripts" / "esphome_support"
 TABLE_PATH = REPO_ROOT / "docs" / "esphome-support.md"
-PIN_PATH = REPO_ROOT / ".github" / "workflows" / "esphome-config.yml"
+PIN_PATH = REPO_ROOT / "scripts" / "esphome_version.txt"
 
 _ID_RE = re.compile(r"^\s*(?:-\s*)?id:\s*(\S+)", re.M)
 _HEADER_RE = re.compile(r"^([a-z0-9_]+)(?:\.([a-z0-9_]+))?:\s*\[source", re.M)
@@ -49,10 +49,7 @@ def minor(v: str) -> str:
 
 
 def pinned_version() -> str:
-    m = re.search(r"esphome==(\d+\.\d+\.\d+)", PIN_PATH.read_text())
-    if not m:
-        raise SystemExit(f"no esphome pin in {PIN_PATH}")
-    return m.group(1)
+    return PIN_PATH.read_text().strip()
 
 
 def load_results(paths: list[Path]) -> dict[str, dict]:

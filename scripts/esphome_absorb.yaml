@@ -1,0 +1,49 @@
+# What scripts/esphome_absorb.py does not add to the library, and why.
+#
+# skip:      decided by hand; never tried again. ESPHome integrations that
+#            take a bus or a pin and still aren't a part someone wires up.
+# deferred:  written by the script. The schema left something open, or the
+#            draft failed `esphome config`. Write the component by hand, or
+#            run the script with --retry after an ESPHome release changes it.
+
+skip:
+  # the MCU's own peripherals: no external part
+  beken_irda: "the chip's own peripheral"
+  cdc_acm_uart: "the chip's own USB"
+  esp32_can: "the chip's own peripheral; the part is a CAN transceiver"
+  esp32_dac: "the chip's own peripheral"
+  esp8266_pwm: "the chip's own peripheral"
+  ledc: "the chip's own peripheral"
+  libretiny_pwm: "the chip's own peripheral"
+  mipi_csi: "the chip's own camera interface"
+  rp2040_pwm: "the chip's own peripheral"
+  tinyusb: "the chip's own USB"
+  zephyr_pwm: "the chip's own peripheral"
+  # ESPHome plumbing that happens to take a pin or a bus
+  duty_cycle: "measures a signal; no part of its own"
+  i2c_device: "a generic device handle for lambdas"
+  improv_serial: "Wi-Fi provisioning over the console"
+  power_supply: "switches a supply pin; no part of its own"
+  pulse_width: "measures a signal; no part of its own"
+  rs485_frame: "a frame parser, not a part"
+  serial_proxy: "forwards a UART to Home Assistant"
+  sigma_delta_output: "an output modulation, not a part"
+  slow_pwm: "an output modulation, not a part"
+  spi_device: "a generic device handle for lambdas"
+  status_led: "a behaviour of an LED the library already has"
+  uart: "the bus itself"
+  zwave_proxy: "forwards a UART to Home Assistant"
+  # other drivers for LED strips the library already has
+  beken_spi_led_strip: "another driver for ws2812b strips"
+  fastled_clockless: "another driver for ws2812b strips"
+  i2s_clockless_led_strip: "another driver for ws2812b strips"
+  ln882x_spi_led_strip: "another driver for ws2812b strips"
+  rp2040_pio_led_strip: "another driver for ws2812b strips"
+  # finished products, not parts to put on a board
+  brizlabs_led_string: "a finished product"
+  duco: "a ventilation unit's own protocol"
+  pixoo: "a finished product"
+  shelly_dimmer: "a finished product"
+  sonoff_d1: "a finished product"
+
+deferred: {}

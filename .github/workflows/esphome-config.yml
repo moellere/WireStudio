@@ -45,18 +45,18 @@ jobs:
 
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.11"
+          python-version: "3.12"
           cache: pip
 
       - name: Install studio + ESPHome
         # Pinned to a specific ESPHome version (NOT a minor or year
         # range -- ~=2025.5 was misleading, PEP 440 expands it to
         # >=2025.5,<2026 which is effectively a year-pin). Bump
-        # deliberately; the README's "tested against" line must
-        # match this pin.
+        # deliberately: the pin is scripts/esphome_version.txt, which
+        # esphome-absorb.yml moves. ESPHome 2026.7+ needs Python 3.12.
         run: |
           pip install -e .
-          pip install 'esphome==2026.6.5'
+          pip install "esphome==$(cat scripts/esphome_version.txt)"
 
       - name: Print resolved ESPHome version
         run: esphome version

@@ -91,6 +91,7 @@ def _build_library_context(library: Library) -> str:
             "category": c.category,
             "use_cases": list(getattr(c, "use_cases", []) or []),
             "aliases": list(getattr(c, "aliases", []) or []),
+            **({"unverified": True} if c.unverified else {}),
         }
         for c in library.list_components()
     ]

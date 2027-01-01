@@ -531,6 +531,11 @@ describe("buses", () => {
     expect(ids).toContain("uart_bus2");
   });
 
+  it("addBus names a 1-Wire bus without a leading digit", () => {
+    const d = addBus(baseDesign, "1wire");
+    expect((d.buses as Array<Record<string, unknown>>)[1].id).toBe("wire0");
+  });
+
   it("addBus skips ids already used", () => {
     const seeded = addBus(baseDesign, "i2c");
     const buses = seeded.buses as Array<Record<string, unknown>>;

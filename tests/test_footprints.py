@@ -20,7 +20,10 @@ def _ids(subdir: str) -> list[str]:
 
 @pytest.mark.parametrize("lib_id", _ids("components"))
 def test_component_has_footprint(library, lib_id):
-    kicad = library.component(lib_id).kicad
+    comp = library.component(lib_id)
+    if "kicad" in comp.unverified:
+        return
+    kicad = comp.kicad
     assert kicad is not None, f"component {lib_id} has no kicad block"
     assert kicad.footprint, f"component {lib_id} has no footprint"
     assert ":" in kicad.footprint, f"{lib_id}: footprint must be LIB:NAME, got {kicad.footprint!r}"

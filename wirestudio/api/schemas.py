@@ -55,6 +55,7 @@ class ComponentSummary(_S):
         default=None, description="Peak current draw in mA, if characterised."
     )
     source: str = Field(default="bundled", description="'bundled' ships with wirestudio; 'user' was created at runtime into LIBRARY_USER_DIR.")
+    unverified: list[str] = Field(default_factory=list, description="Blocks nobody has filled in from a datasheet: 'electrical', 'kicad'.")
 
 
 class ModuleSummary(_S):

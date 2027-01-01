@@ -336,7 +336,7 @@ class TasmotaTarget(TargetPlugin):
     def component_ids(self, library: Library) -> list[str]:
         return sorted(
             c.id for c in library.list_components()
-            if c.tasmota is not None or "i2c" in c.esphome.required_components
+            if c.tasmota is not None or ("i2c" in c.esphome.required_components and not c.unverified)
         )
 
     def generate(self, design: Design, library: Library) -> dict[str, str]:

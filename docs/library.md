@@ -332,8 +332,48 @@ hand-curated. Nothing is vendored: the tree carries derived data, and
 | Component voltage range, current draw, pull-ups, decoupling | the datasheet | no |
 | Component KiCad symbol and footprint | KiCad's libraries, through `python -m wirestudio.kicad.import` | yes |
 
-Coverage aims at the parts real devices use, not at every ESPHome
-platform: the components across `moellere/esphome` and the boards in
-use. Each board file carries its own full pin table. A user component
+Components follow ESPHome: every part it supports belongs here, drafted
+by machine if nobody has written it up (next section). Boards cover the
+ones in use. Each board file carries its own full pin table. A user component
 authored in the studio goes through the same `esphome config` gate as
 a library one.
+
+## Absorbed components
+
+`scripts/esphome_absorb.py` runs weekly against the newest ESPHome
+release and opens a pull request with a draft for each part the library
+lacks: everything new in the release, then parts from the backlog up to
+25 in a run.
+
+It works from the config schema ESPHome publishes, so a draft has a
+template, params and pin roles, and has passed `esphome config`. The
+schema has no electrical or KiCad data, and the draft says so:
+
+```yaml
+unverified: [electrical, kicad]
+```
+
+- The ESPHome YAML works as for any other part.
+- `/design/validate` and the agent return a `component_unverified`
+  warning: nothing checks the part's supply, current, logic level or
+  pull-ups.
+- With `kicad` listed, the part is left out of the schematic and the PCB.
+- The library list shows a chip, and the recommender ranks the part below
+  an equal match that is filled in.
+- `docs/library-coverage.md` lists it apart, and it needs no example or
+  framework block.
+
+To finish one, fill the block in from the datasheet and remove its name
+from `unverified:`; with the list gone the part is held to everything
+else in this document. Delete the "Drafted from" sentence in `notes:` too.
+
+Every ESPHome integration that takes a bus or a pin ends up as a
+component or in `scripts/esphome_absorb.yaml`, with a reason:
+
+- `skip:` is written by hand, for what isn't a part: the chip's own
+  peripherals, ESPHome plumbing, finished products. To reject a draft,
+  delete its file and add it here, or the next run drafts it again.
+- `deferred:` is written by the script, for what the schema leaves open
+  (an I/O expander's pin count, a required value with no default). Write
+  those by hand; a template that names the integration takes it off the
+  list of things to try.

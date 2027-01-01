@@ -32,6 +32,10 @@ Notes for Claude (and humans) when editing this repo.
   Jinja2 ESPHome YAML template.
 - `library/boards/<id>.yaml` carries board pinout, rails, and the
   PlatformIO board key.
+- Components follow ESPHome. `esphome-absorb` drafts each new part weekly
+  with `unverified:` on the blocks the schema can't fill. Never guess
+  electrical values to clear that marker; take them from the datasheet.
+  What isn't a part goes in `scripts/esphome_absorb.yaml` with a reason.
 
 ## Tests
 - Generator output is pinned to goldens in `tests/golden/`.

@@ -558,6 +558,9 @@ function ComponentsList({
                 {c.source === "user" && (
                   <Chip variant="source" className="ml-1.5">user</Chip>
                 )}
+                {!!c.unverified?.length && (
+                  <Chip variant="unverified" className="ml-1.5">unverified</Chip>
+                )}
               </div>
               <div className="shrink-0 text-[10px] font-medium uppercase tracking-wider text-ink-faint">
                 {c.category}

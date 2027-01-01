@@ -107,6 +107,9 @@ def check_component_yaml(text: str, library: Library) -> ComponentCheck:
 
     report.library_id = comp.id
     report.component = comp
+    for block, filled in (("kicad", comp.kicad is not None), ("electrical", comp.electrical.vcc_max is not None)):
+        if block in comp.unverified and filled:
+            report.warnings.append(f"`{block}` is filled in but still listed under unverified:")
     report.exists = library.component_source(comp.id)
     if not _ID_RE.match(comp.id):
         report.errors.append(

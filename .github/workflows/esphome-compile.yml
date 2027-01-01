@@ -52,15 +52,14 @@ jobs:
 
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.11"
+          python-version: "3.12"
           cache: pip
 
       - name: Install studio + ESPHome
-        # Same pinned ESPHome the config gate uses. If you bump one,
-        # bump both in the same PR.
+        # The same pin as the config gate: scripts/esphome_version.txt.
         run: |
           pip install -e .
-          pip install 'esphome==2026.6.5'
+          pip install "esphome==$(cat scripts/esphome_version.txt)"
 
       - name: Cache PlatformIO + ESPHome build artifacts
         # The toolchain pull dominates wall-clock on a cold run.
@@ -71,7 +70,7 @@ jobs:
           path: |
             ~/.platformio
             ~/.cache/pip
-          key: pio-${{ runner.os }}-esphome-2026.6.5
+          key: pio-${{ runner.os }}-esphome-${{ hashFiles('scripts/esphome_version.txt') }}
           restore-keys: |
             pio-${{ runner.os }}-esphome-
 

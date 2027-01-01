@@ -68,7 +68,7 @@ jobs:
 
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.11"
+          python-version: "3.12"
           cache: pip
 
       - name: Install studio + ESPHome
@@ -76,7 +76,7 @@ jobs:
         run: |
           # One command: ESPHome caps starlette, and a second install would
           # downgrade it under a newer fastapi.
-          pip install -e . 'esphome==2026.6.5'
+          pip install -e . "esphome==$(cat scripts/esphome_version.txt)"
 
       - name: Replay the reference solutions
         run: python -m wirestudio.agent.eval --solutions
@@ -93,14 +93,14 @@ jobs:
 
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.11"
+          python-version: "3.12"
           cache: pip
 
       - name: Install studio + ESPHome + Claude Code
         run: |
           # One command: ESPHome caps starlette, and a second install would
           # downgrade it under a newer fastapi.
-          pip install -e . 'esphome==2026.6.5'
+          pip install -e . "esphome==$(cat scripts/esphome_version.txt)"
           npm install -g @anthropic-ai/claude-code@2.1.294
 
       - name: Run the task list through Claude Code
@@ -134,14 +134,14 @@ jobs:
 
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.11"
+          python-version: "3.12"
           cache: pip
 
       - name: Install studio + ESPHome
         run: |
           # One command: ESPHome caps starlette, and a second install would
           # downgrade it under a newer fastapi.
-          pip install -e . 'esphome==2026.6.5'
+          pip install -e . "esphome==$(cat scripts/esphome_version.txt)"
 
       - name: Run the task list against the model
         run: |

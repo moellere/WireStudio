@@ -37,18 +37,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  releases:
+    runs-on: ubuntu-latest
+    outputs:
+      versions: ${{ steps.list.outputs.versions }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: list
+        run: |
+          versions=$(ls scripts/esphome_support/*.json | xargs -n1 basename -s .json | jq -Rnc '[inputs]')
+          echo "versions=$versions" >> "$GITHUB_OUTPUT"
+
   validate:
+    needs: releases
     runs-on: ubuntu-latest
     # Informational: a release that rejects our YAML must not fail the run.
     continue-on-error: true
     strategy:
       fail-fast: false
       matrix:
-        # The releases the committed table covers: the pin
-        # (esphome-config.yml), the stables since, and the floor the
-        # table claims. Add a release here when it lands; the leg's
-        # JSON joins the table on the next refresh.
-        esphome_version: ["2026.3.3", "2026.4.5", "2026.5.3", "2026.6.5", "2026.7.4", "2026.8.2", "2026.9.1", "2026.10.2"]
+        # The releases the committed table covers: one file each in
+        # scripts/esphome_support/. esphome-absorb.yml adds a file when it
+        # moves the pin; add one by hand to sweep another release.
+        esphome_version: ${{ fromJSON(needs.releases.outputs.versions) }}
     steps:
       - uses: actions/checkout@v7
 
