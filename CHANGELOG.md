@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`header_layout` for `esp32-devkitc-v4`**, so it goes on a protoboard.
 - **ESP32 D1 Mini** (`esp32-d1-mini`), the unbranded MH-ET LIVE MiniKit
   clone. `minikit-climate` is the example.
 - **TTGO T-Journal** (`ttgo-t-journal`), an ESP32 camera board with a
@@ -88,6 +89,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Wide dev boards go on a protoboard.** Auto-placement gave up when a
+  module left no free hole beside one row of pins; it now wires those pins
+  underneath.
+- **A 5V pin the KiCad symbol lacks** is wired on the protoboard. On an
+  ESP32 drawn as its bare module it was treated as unconnected.
 - **`max98357a` playback on an ESP32 without PSRAM**: the media player asked
   for a 1 MB buffer, which can't be allocated there. `buffer_size` is now a
   parameter, 50000 by default; raise it with PSRAM.

@@ -76,6 +76,19 @@ enclosure:
     height_mm: 3.0
     height_above_pcb_mm: 1.5
   component_height_max_mm: 13.0
+
+# Header order from Espressif's J2/J3 tables and pin diagram, spacing and
+# body from esp32_devkitc_v4_dimensions.pdf. The body excludes the antenna,
+# which overhangs the far end. EN and the flash pins have no role. 30-pin
+# clones differ.
+header_layout:
+  rows:
+    - [null, null, null, GPIO15, GPIO2, GPIO0, GPIO4, GPIO16, GPIO17, GPIO5, GPIO18, GPIO19, GND, GPIO21, GPIO3, GPIO1, GPIO22, GPIO23, GND]
+    - [5V, null, null, null, GPIO13, GND, GPIO12, GPIO14, GPIO27, GPIO26, GPIO25, GPIO33, GPIO32, GPIO35, GPIO34, GPIO39, GPIO36, null, 3V3]
+  row_spacing_mm: 25.4
+  body_length_mm: 48.26
+  body_width_mm: 27.94
+
 # KiCad symbol mapping (0.9 schematic export).
 kicad:
   symbol_lib: RF_Module

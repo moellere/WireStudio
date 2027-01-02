@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from itertools import combinations, pairwise
 
 from wirestudio.generate import protoboard_gen as gen
-from wirestudio.kicad.netlist import build_netlist, placed_parts
+from wirestudio.kicad.netlist import BOARD_KEY, build_netlist, placed_parts
 from wirestudio.library import Library, LibraryProtoboard
 from wirestudio.model import Design, DesignWarning, Protoboard, ProtoModule, ProtoPart, ProtoWire
 
@@ -99,6 +99,7 @@ class _Board:
         self.used: set[str] = set()
         self.wire_end: set[str] = set()
         self.blocked: set[str] = set()
+        self.under_module: set[str] = set()
         self.points: dict[str, list[tuple[float, float]]] = {}
         self.segments: list[tuple[str, str]] = []
         self._xy = {h: profile.hole_xy(h) for h in profile.holes()}
@@ -143,10 +144,12 @@ class _Board:
         return sum(self.free(h) for h in self.holes_of[node])
 
 
-def _module_spot(board: _Board, layout_board, refs) -> ProtoModule | None:
+def _module_spot(board: _Board, layout_board, refs, nets: dict[str, str]) -> ProtoModule | None:
     """The first spot, scanning the board, where every module pin lands on
-    a strip of its own (repeated roles may share), the USB end is on a
-    board edge, and each pin keeps a free hole outside the body."""
+    a strip of its own (repeated roles may share) and the USB end is on a
+    board edge. A spot where each pin keeps a free hole outside the body
+    wins; a module too wide for that goes where the fewest pins in use are
+    left with only the holes under it."""
     profile = board.profile
     hl = layout_board.header_layout
     n_pins = sum(len(r) for r in hl.rows)
@@ -167,13 +170,14 @@ def _module_spot(board: _Board, layout_board, refs) -> ProtoModule | None:
                     continue
                 if any(not board.free(h) for h in m.holes):
                     continue
-                if any(not any(board.free(h) and not gen._inside(m.body, *board.xy(h))
-                               for h in board.holes_of[n]) for n in by_node):
-                    continue
+                cramped = [n for n in by_node
+                           if not any(board.free(h) and not gen._inside(m.body, *board.xy(h))
+                                      for h in board.holes_of[n])]
+                in_use = sum(any(r in nets for r in by_node[n]) for n in cramped)
                 x0, y0, x1, y1 = m.body
                 gap = {"left": x0, "right": profile.outline.length_mm - x1,
                        "up": y0, "down": profile.outline.width_mm - y1}[usb]
-                score = (round(abs(gap), 1), x0, y0)
+                score = (bool(cramped), in_use, round(abs(gap), 1), x0, y0)
                 if best is None or score < best[0]:
                     best = (score, spec)
     return best[1] if best else None
@@ -238,7 +242,8 @@ def complete(design: Design, library: Library) -> tuple[Protoboard, list[DesignW
         if lib_board.header_layout is None:
             note(f"the {lib_board.name} has no header_layout, so it stays off the board")
         else:
-            module = _module_spot(board, lib_board, refs)
+            nets = gen.module_nets(lib_board, refs[BOARD_KEY], net_of)
+            module = _module_spot(board, lib_board, refs, nets)
             if module is None:
                 note(f"no spot on the {profile.name} fits the {lib_board.name}")
     if module is not None:
@@ -247,6 +252,7 @@ def complete(design: Design, library: Library) -> tuple[Protoboard, list[DesignW
         for hole in profile.holes():
             if hole not in placed.module.holes and gen._inside(placed.module.body, *board.xy(hole)):
                 board.blocked.add(hole)
+                board.under_module.add(hole)
         for p in placed.pins:
             board.put(p.hole, p.net or f"{p.label} (unconnected)")
 
@@ -477,17 +483,29 @@ def _members(board: _Board, root: str) -> list[str]:
 
 
 def _end_holes(board: _Board, root: str) -> dict[str, float]:
-    """Holes a wire into this piece can use, with a penalty for sharing a
-    hole with a lead when no free one is left."""
-    holes = [h for n in _members(board, root) for h in board.holes_of[n]]
-    free = {h: 0.0 for h in holes if board.free(h)}
-    return free or {h: 5.0 for h in holes if h not in board.blocked and h not in board.wire_end}
+    """Holes a wire into this piece can use, and what each costs: one under
+    the module is reached from the solder side, and one a lead is already in
+    is a last resort."""
+    ends: dict[str, float] = {}
+    for n in _members(board, root):
+        for h in board.holes_of[n]:
+            if board.free(h):
+                ends[h] = 0.0
+            elif h in board.wire_end:
+                continue
+            elif h in board.under_module:
+                ends[h] = _UNDER_MODULE
+            elif h not in board.blocked:
+                ends[h] = _SHARED
+    return ends
 
 
 _WIRE = 2.0  # each wire costs this much on top of its length
 _DIAGONAL = 20.0
 _VIA = 1.0
-_OVERLAP = 25.0
+_OVERLAP = 45.0
+_UNDER_MODULE = 10.0
+_SHARED = 15.0
 
 
 def _over_mount(board: _Board, ha: str, hb: str) -> bool:
@@ -650,8 +668,10 @@ def _mst_edges(board: _Board, nodes: list[str], cache: dict) -> list[tuple[str, 
 
 def _side(board: _Board, ha: str, hb: str) -> str:
     """Top for a short straight jumper over empty holes; the solder side
-    for anything longer or anything that would cross a part."""
+    for anything longer, under the module or across a part."""
     profile = board.profile
+    if ha in board.under_module or hb in board.under_module:
+        return "under"
     (xa, ya), (xb, yb) = board.xy(ha), board.xy(hb)
     if abs(xa - xb) > 0.01 and abs(ya - yb) > 0.01:
         return "under"
