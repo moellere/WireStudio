@@ -118,6 +118,25 @@ def _place_module(layout: Layout, board: LibraryBoard, spec: ProtoModule) -> Non
                                 name=board.name, socketed=spec.socketed)
 
 
+def module_nets(board: LibraryBoard, board_ref: str,
+                net_of: dict[tuple[str, str], str]) -> dict[str, str]:
+    """The net each header role carries. A rail the KiCad symbol has no pin
+    for (5V on a board drawn as its bare ESP32 module) is still on the
+    header, so it takes its net by name."""
+    pin_map = board.kicad.pin_map if board.kicad else {}
+    names = set(net_of.values())
+    out: dict[str, str] = {}
+    for _, _, role in board.header_layout.positions() if board.header_layout else ():
+        pad = pin_map.get(role)
+        if pad:
+            net = net_of.get((board_ref, pad))
+        else:
+            net = next((f"+{r.name}" for r in board.rails if r.name == role and f"+{r.name}" in names), None)
+        if net:
+            out[role] = net
+    return out
+
+
 def _inside(rect: tuple[float, float, float, float], x: float, y: float) -> bool:
     return rect[0] < x < rect[2] and rect[1] < y < rect[3]
 
@@ -147,13 +166,11 @@ def resolve(design: Design, library: Library) -> Layout | None:
     if spec.module is not None and board is not None:
         _place_module(layout, board, spec.module)
     if layout.module is not None:
-        pin_map = board.kicad.pin_map if board.kicad else {}
         board_ref = refs[BOARD_KEY]
+        nets = module_nets(board, board_ref, net_of)
         for hole, role in layout.module.holes.items():
-            pad = pin_map.get(role)
-            net = net_of.get((board_ref, pad)) if pad else None
             layout.pins.append(PinAt(label=f"{board_ref} {role or hole}", hole=hole,
-                                     net=net, module=True))
+                                     net=nets.get(role), module=True))
 
     comps = {c.id: c for c in design.components}
     seen: set[str] = set()

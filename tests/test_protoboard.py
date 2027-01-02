@@ -135,6 +135,15 @@ def test_header_layout_passes_board_check(lib):
     assert any("unreachable on a protoboard" in w and "GPIO48" in w for w in report.warnings)
 
 
+def test_devkitc_v4_header_order(lib):
+    left, right = lib.board("esp32-devkitc-v4").header_layout.rows
+    # Espressif's J3 and J2 tables, pin 1 at the antenna end.
+    assert left[::-1] == ["GND", "GPIO23", "GPIO22", "GPIO1", "GPIO3", "GPIO21", "GND", "GPIO19", "GPIO18", "GPIO5",
+                          "GPIO17", "GPIO16", "GPIO4", "GPIO0", "GPIO2", "GPIO15", None, None, None]
+    assert right[::-1] == ["3V3", None, "GPIO36", "GPIO39", "GPIO34", "GPIO35", "GPIO32", "GPIO33", "GPIO25", "GPIO26",
+                           "GPIO27", "GPIO14", "GPIO12", "GND", "GPIO13", None, None, None, "5V"]
+
+
 def test_header_layout_disagreeing_with_pin_map_is_an_error(lib):
     text = S3.replace("- [5V, GND, 3V3, GPIO13,", "- [5V, GND, 3V3, GPIO12,").replace(
         "GPIO13, GPIO12, GPIO11, GPIO10, GPIO9, GPIO8]", "GPIO13, GPIO11, GPIO10, GPIO9, GPIO8]")
@@ -367,6 +376,34 @@ def test_auto_place_off_leaves_the_block_alone():
     filled, notes = _complete(raw)
     assert filled.parts == [] and filled.wires == [] and filled.module is None
     assert [n.code for n in notes] == ["protoboard_unplaced", "protoboard_unplaced"]
+
+
+@pytest.mark.parametrize("board", ["adafruit-perma-proto-half", "adafruit-perma-proto-full", "gikfun-gk1007"])
+def test_a_module_too_wide_for_a_free_hole_each_side_is_wired_underneath(board):
+    from wirestudio.generate.protoboard_gen import _inside, resolve, with_placement
+    from wirestudio.migrate import load_design
+    lib = default_library()
+    raw = json.loads((BUNDLED.parent / "examples" / "air-quality-station.json").read_text())
+    raw["protoboard"] = {"board": board}
+    placed, notes = with_placement(load_design(raw), lib)
+    assert placed.protoboard.module is not None
+    assert not any("DevKitC" in n.text for n in notes)
+    layout = resolve(placed, lib)
+    under = [w for w in placed.protoboard.wires for h in w.holes
+             if h not in layout.module.holes and _inside(layout.module.body, *layout.profile.hole_xy(h))]
+    assert under and {w.side for w in under} == {"under"}
+
+
+def test_a_rail_missing_from_the_kicad_symbol_still_gets_its_net():
+    from wirestudio.generate.protoboard_gen import resolve, with_placement
+    from wirestudio.migrate import load_design
+    lib = default_library()
+    assert "5V" not in lib.board("esp32-devkitc-v4").kicad.pin_map
+    raw = json.loads((BUNDLED.parent / "examples" / "garage-motion.json").read_text())
+    raw["protoboard"] = {"board": "adafruit-perma-proto-full"}
+    placed, _ = with_placement(load_design(raw), lib)
+    nets = {p.label.split(" ", 1)[1]: p.net for p in resolve(placed, lib).pins if p.module}
+    assert nets["5V"] == "+5V" and nets["3V3"] == "+3V3"
 
 
 def test_auto_placement_notes_what_it_cannot_place():
